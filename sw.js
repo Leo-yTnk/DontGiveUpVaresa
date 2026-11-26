@@ -1,0 +1,62 @@
+const prefix = "varesa:" + self.registration.scope + ":",
+  cacheName = prefix + "1.0.0-r1";
+const files = [
+  "./",
+  "./index.html",
+  "./style.css",
+  "./manifest.webmanifest",
+  "./js/app.mjs",
+  "./js/forms.mjs",
+  "./js/core.mjs",
+  "./js/store.mjs",
+  "./js/validate.mjs",
+  "./assets/sigil.svg",
+  "./assets/terrain.svg",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./data/demo.json",
+  "./data/modelo.json",
+  "./data/questoes.json",
+];
+self.addEventListener("install", (event) =>
+  event.waitUntil(
+    caches
+      .open(cacheName)
+      .then((c) => c.addAll(files))
+      .then(() => self.skipWaiting()),
+  ),
+);
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith(prefix) && k !== cacheName)
+            .map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  ),
+);
+self.addEventListener("fetch", (event) => {
+  if (
+    event.request.method !== "GET" ||
+    !event.request.url.startsWith(self.registration.scope)
+  )
+    return;
+  event.respondWith(
+    caches
+      .open(cacheName)
+      .then(
+        async (cache) =>
+          (await cache.match(event.request)) ||
+          (await fetch(event.request).catch(() =>
+            event.request.mode === "navigate"
+              ? cache.match("./index.html")
+              : Response.error(),
+          )),
+      ),
+  );
+});

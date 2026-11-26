@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "kind": "profile",
+  "name": "Viajante",
+  "subjects": [
+    {
+      "id": "s0",
+      "name": "Matemática",
+      "element": "Electro",
+      "s1": 5.0,
+      "s2": 5.0,
+      "official": 5.0
+    },
+    {
+      "id": "s1",
+      "name": "Estatística",
+      "element": "Electro",
+      "s1": 5.12,
+      "s2": 5.12,
+      "official": 5.12
+    },
+    {
+      "id": "s2",
+      "name": "Economia e Matemática Financeira",
+      "element": "Geo",
+      "s1": 5.24,
+      "s2": 5.24,
+      "official": 5.24
+    },
+    {
+      "id": "s3",
+      "name": "Gestão de Varejo",
+      "element": "Geo",
+      "s1": 5.36,
+      "s2": 5.36,
+      "official": 5.36
+    },
+    {
+      "id": "s4",
+      "name": "Gestão de Processo e Excelência",
+      "element": "Anemo",
+      "s1": 5.48,
+      "s2": 5.48,
+      "official": 5.48,
+      "chain": {
+        "labels": [
+          "Vivência Bovinos Vídeo",
+          "Rendimento Aves e Bovinos",
+          "Segurança Alimentar"
+        ],
+        "values": [
+          7,
+          4,
+          8
+        ],
+        "weights": [
+          40,
+          30,
+          30
+        ],
+        "n2": 8,
+        "n1weight": 50
+      }
+    },
+    {
+      "id": "s5",
+      "name": "Língua Inglesa",
+      "element": "Hydro",
+      "s1": 5.6,
+      "s2": 5.6,
+      "official": 5.6
+    },
+    {
+      "id": "s6",
+      "name": "Contabilidade Fiscal",
+      "element": "Geo",
+      "s1": 5.72,
+      "s2": 5.72,
+      "official": 5.72
+    },
+    {
+      "id": "s7",
+      "name": "Língua Portuguesa",
+      "element": "Cryo",
+      "s1": 5.84,
+      "s2": 5.84,
+      "official": 5.84
+    },
+    {
+      "id": "s8",
+      "name": "Jurídico",
+      "element": "Pyro",
+      "s1": 5.96,
+      "s2": 5.96,
+      "official": 5.96
+    },
+    {
+      "id": "s9",
+      "name": "Ciências",
+      "element": "Dendro",
+      "s1": 6.08,
+      "s2": 6.08,
+      "official": 6.08
+    },
+    {
+      "id": "s10",
+      "name": "Arte – Chefia e Liderança",
+      "element": "Anemo",
+      "s1": null,
+      "s2": null,
+      "official": 8.5
+    },
+    {
+      "id": "s11",
+      "name": "Arte – Marketing",
+      "element": "Anemo",
+      "s1": null,
+      "s2": null,
+      "official": 8.5
+    },
+    {
+      "id": "s12",
+      "name": "Desafios Reais de Negócio",
+      "element": "Anemo",
+      "s1": null,
+      "s2": null,
+      "official": 8.5
+    },
+    {
+      "id": "s13",
+      "name": "Educação Financeira",
+      "element": "Anemo",
+      "s1": null,
+      "s2": null,
+      "official": 8.5
+    },
+    {
+      "id": "s14",
+      "name": "Gameficação para Aulas Práticas",
+      "element": "Anemo",
+      "s1": null,
+      "s2": null,
+      "official": 8.5
+    },
+    {
+      "id": "s15",
+      "name": "Geografia",
+      "element": "Anemo",
+      "s1": null,
+      "s2": null,
+      "official": 8.5
+    },
+    {
+      "id": "s16",
+      "name": "História",
+      "element": "Anemo",
+      "s1": null,
+      "s2": null,
+      "official": 8.5
+    },
+    {
+      "id": "s17",
+      "name": "Redes Sociais",
+      "element": "Anemo",
+      "s1": null,
+      "s2": null,
+      "official": 8.5
+    },
+    {
+      "id": "s18",
+      "name": "Tecnologias Digitais",
+      "element": "Anemo",
+      "s1": null,
+      "s2": null,
+      "official": 8.5
+    }
+  ]
+}
