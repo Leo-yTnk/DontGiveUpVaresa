@@ -200,7 +200,7 @@ function home() {
   const missions = active()
     .filter((mission) => !mission.defer || mission.defer <= today())
     .sort((a, b) => priority.indexOf(a.priority) - priority.indexOf(b.priority));
-  const [first, ...upcoming] = missions;
+  const first = missions[0];
   const { level, progress } = adventureRank();
   const approved = s.subjects.filter((subject) => grade(subject, s.prefs).passed).length;
   const dateLabel = new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(new Date());
@@ -223,9 +223,7 @@ function home() {
       </section>
       <section class="journal-slip">
         <h2>Missões</h2>
-        ${upcoming.slice(0, 2).map((mission) =>
-          row(mission.title, mission.minutes + " min", btn("mission", "Abrir", mission.id))
-        ).join("")}
+        <p class="muted">${missions.length} ${missions.length === 1 ? "disponível" : "disponíveis"} hoje</p>
         <a class="text-link" href="#2">Ver todas as missões <span aria-hidden="true">→</span></a>
       </section>
     </div>
@@ -897,7 +895,7 @@ function settings() {
         ${btn("reset", "Apagar dados locais")}
       </section>`,
     ) +
-    '<p class="app-version">Don’t give up Varesa! · 1.7.0 · Projeto de fã independente.</p>';
+    '<p class="app-version">Don’t give up Varesa! · 1.7.1 · Projeto de fã independente.</p>';
 }
 function download(filename, content, type) {
   let url = URL.createObjectURL(new Blob([content], { type })),

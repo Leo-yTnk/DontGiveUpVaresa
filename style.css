@@ -131,8 +131,8 @@ button:disabled { opacity: .55; cursor: default; }
   --paper-gutter: clamp(12px, 1.45vw, 24px);
   --reference-height: calc(var(--art-width) * 880 / 1598);
   --paper-trim-inline: calc(var(--art-width) * 25 / 1598);
-  --paper-trim-block: calc(var(--art-width) * 30 / 1598);
-  --paper-trim-bottom: calc(var(--art-width) * 30 / 1598);
+  --paper-trim-block: calc(var(--art-width) * 22 / 1598);
+  --paper-trim-bottom: calc(var(--art-width) * 22 / 1598);
   grid-template-columns:
     [tabs-left] var(--bookmark)
     [left] calc(var(--art-width) * 75 / 1598)
@@ -446,13 +446,13 @@ small, .muted, .eyebrow { color: var(--secondary); font-size: .84375rem; }
 .home-heading {
   display: grid;
   justify-items: center;
-  margin-bottom: clamp(12px, 1.7vw, 26px);
+  margin-bottom: clamp(11px, 1.25vw, 18px);
   text-align: center;
 }
 .home-heading::after {
   content: "";
   width: min(160px, 40%);
-  margin-top: 9px;
+  margin-top: 6px;
   border-bottom: 1px solid var(--control-border);
 }
 .home-date { color: var(--secondary); font-size: .8125rem; margin: 0 0 4px; }
@@ -467,7 +467,7 @@ small, .muted, .eyebrow { color: var(--secondary); font-size: .84375rem; }
 .home-column { display: grid; gap: clamp(9px, 1.25vw, 18px); }
 
 .journal-slip {
-  padding: clamp(10px, 1.2vw, 18px);
+  padding: clamp(10px, 1vw, 16px);
   border: 1px solid var(--line);
   background: var(--surface);
 }
@@ -475,7 +475,6 @@ small, .muted, .eyebrow { color: var(--secondary); font-size: .84375rem; }
 .journal-slip h2 { margin-bottom: 8px; font-size: 1rem; }
 .journal-slip .button, .journal-slip button { margin-top: 2px; }
 .journal-slip .text-link { display: table; }
-.journal-slip .row { flex-wrap: wrap; }
 .slip-title { font-weight: 650; }
 
 .portrait-page {
@@ -491,7 +490,7 @@ small, .muted, .eyebrow { color: var(--secondary); font-size: .84375rem; }
 .portrait-frame {
   display: grid;
   place-items: end center;
-  height: clamp(116px, 13vw, 190px);
+  height: clamp(110px, 11.75vw, 180px);
   overflow: hidden;
   background: #e4dce8;
 }
