@@ -11,7 +11,7 @@
   --font-body: "Plus Jakarta Sans Variable", system-ui, sans-serif;
   --font-title: Georgia, "Times New Roman", serif;
   --canvas: #273f3c;
-  --cover: #4c394d;
+  --cover: #5e4236;
   --paper: #eee8df;
   --surface: #f0e9dfd9;
   --surface-soft: #e8dfd1;
@@ -123,11 +123,9 @@ button:disabled { opacity: .55; cursor: default; }
   position: relative;
   display: grid;
   height: clamp(500px, calc(100dvh - 80px), 900px);
-  grid-template-columns: 4.6% minmax(0, 1fr) 4.6%;
-  grid-template-rows: 8.5% minmax(0, 1fr) 18%;
-  background:
-    url("./assets/study-folio.webp") center / 100% 100% no-repeat,
-    linear-gradient(var(--paper), var(--paper)) center / 82% 74% no-repeat;
+  grid-template-columns: 5.4% minmax(0, 1fr) 5.1%;
+  grid-template-rows: 3.8% minmax(0, 1fr) 6%;
+  background: url("./assets/study-folio.svg") center / 100% 100% no-repeat;
   filter: drop-shadow(0 15px 22px #17141370);
 }
 .book-paper {
@@ -138,8 +136,8 @@ button:disabled { opacity: .55; cursor: default; }
   min-width: 0;
   padding: clamp(13px, 1.4vw, 22px);
   border: 1px solid #b7a389;
-  border-radius: 3px;
-  background: #f5eee1;
+  border-radius: 5px;
+  background: linear-gradient(155deg, #f6f2ee, #ebe4df);
   outline: 1px solid #d9c7a9;
   outline-offset: -6px;
   box-shadow: 0 3px 8px #2d211937, inset 0 0 16px #c0a78725;
@@ -505,8 +503,8 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
     height: auto;
     padding: 1px;
     border: 8px solid var(--cover);
-    border-image: url("./assets/study-folio.webp") 61 76 160 76 / 8px stretch;
-    background: #e8d5b6 padding-box;
+    border-image: url("./assets/study-folio.svg") 58 90 65 90 / 8px stretch;
+    background: var(--cover) border-box;
   }
   .book-paper { grid-template-columns: minmax(0, 1fr); padding: 13px; }
   .book-index { padding: 2px 0 9px; margin: 0 0 12px; border: 0; border-bottom: 1px solid var(--line); }
