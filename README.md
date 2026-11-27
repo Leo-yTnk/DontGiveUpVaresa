@@ -1,4 +1,4 @@
-# Don’t give up Varesa! · 1.10.2
+# Don’t give up Varesa! · 1.10.3
 
 Every challenge is another step toward victory.
 
@@ -21,9 +21,9 @@ Sirva a raiz com `python3 -m http.server 8000` e abra http://localhost:8000. Nã
 - O backup de tipo `backup` reúne disciplinas, contatos, missões, sessões, calendário e histórico. A cor de destaque do diário é uma preferência do navegador. Backups podem conter dados pessoais. Guarde-os fora do repositório.
 - Para um retrato privado, use **Configurações → Imagem da companheira**. A opção **Restaurar Varesa** volta à ilustração padrão em `assets/varesa.webp`.
 - A interface usa HTML, CSS e módulos ES. `js/core.mjs` concentra os cálculos e a priorização, `js/validate.mjs` valida os arquivos, `js/store.mjs` cuida do IndexedDB e `js/forms.mjs` dos campos acessíveis.
-- A encadernação usa `assets/livro-varesa.svg` em todas as telas. No desktop, o livro usa uma proporção mais alta e o conteúdo tem rolagem interna. Em telas compactas, as duas extremidades preservam suas proporções e a faixa entre os fechos acompanha a altura do conteúdo.
+- A encadernação usa `assets/livro-varesa.svg` em todas as telas. No desktop, o livro mantém a proporção original do SVG, com rolagem interna para o conteúdo. Em telas compactas, as duas extremidades preservam suas proporções e a faixa entre os fechos acompanha a altura do conteúdo.
 
-- Os marcadores de navegação do livro usam [Font Awesome Free 6.7.2](https://fontawesome.com/) de Fonticons, Inc. Os ícones seguem a licença CC BY 4.0. Consulte [LICENSE-Font-Awesome.txt](assets/icons/LICENSE-Font-Awesome.txt).
+- Os marcadores de navegação na margem esquerda do livro usam [Font Awesome Free 6.7.2](https://fontawesome.com/) de Fonticons, Inc. Os ícones seguem a licença CC BY 4.0. Consulte [LICENSE-Font-Awesome.txt](assets/icons/LICENSE-Font-Awesome.txt).
 
 - As fontes Alegreya e Inter são servidas localmente. Consulte as licenças [Alegreya](assets/fonts/OFL-Alegreya.txt) e [Inter](assets/fonts/OFL-Inter.txt).
 

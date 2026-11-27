@@ -219,10 +219,15 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
 }
 
 .book-nav {
+  grid-area: paper-top / left / paper-bottom / paper-left;
+  align-self: start;
+  justify-self: end;
+  z-index: 3;
   display: grid;
-  align-content: start;
   gap: var(--space-2);
-  padding-block-start: var(--space-2);
+  inline-size: clamp(100px, 10cqi, 132px);
+  margin-block-start: clamp(14px, 3cqi, 42px);
+  margin-inline-end: max(3px, calc(var(--art-width) * 8 / 1598));
 }
 
 .book-nav-link {
@@ -232,8 +237,9 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   align-items: center;
   min-block-size: var(--control-height);
   padding: var(--space-2);
+  padding-inline-end: var(--space-4);
   border: 1px solid var(--nav-border);
-  border-radius: 2px 8px 8px 2px;
+  border-radius: 8px 0 0 8px;
   background: var(--nav-bg);
   color: var(--nav-ink);
   box-shadow: inset 0 0 0 2px rgb(255 240 213 / 13%), var(--paper-shadow);
@@ -244,6 +250,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
 
 .book-nav-link .icon { flex: none; width: 1rem; height: 1rem; fill: currentColor; }
 .book-nav-link:hover { background: var(--nav-hover); }
+.book-nav-link:focus-visible { outline-color: var(--nav-ink); }
 .book-nav-link[aria-current] { border-color: var(--accent-dark); background: var(--accent); }
 .book-nav-link[aria-current]::after {
   position: absolute;
@@ -255,21 +262,17 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   transform: rotate(45deg);
 }
 
-@container (max-width: 800px) {
-  .book-nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(3px, 1vw, var(--space-2));
-    padding-block: 0 var(--space-2);
-  }
+@media (max-width: 900px), (max-height: 600px) {
+  .book-nav { inline-size: clamp(49px, 10cqi, 65px); gap: 5px; }
   .book-nav-link {
     flex-direction: column;
     justify-content: center;
-    gap: var(--space-1);
-    padding-inline: 0;
-    border-radius: 3px 3px 7px 7px;
-    font-size: clamp(.75rem, 2.9cqi, .95rem);
+    gap: 3px;
+    padding: 5px 1px;
+    font-size: clamp(.625rem, 2.4cqi, .8rem);
+    overflow-wrap: normal;
   }
-  .book-nav-link[aria-current]::after { inset: 5px 5px auto auto; }
+  .book-nav-link[aria-current]::after { inset: 4px 4px auto auto; }
 }
 
 @media (max-width: 900px), (max-height: 600px) {

@@ -8,9 +8,9 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./assets/sigil.svg" />
     <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-    <link rel="stylesheet" href="./assets/css/tokens.css?v=1.10.2" />
-    <link rel="stylesheet" href="./assets/css/components.css?v=1.10.2" />
-    <link rel="stylesheet" href="./style.css?v=1.10.2" />
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=1.10.3" />
+    <link rel="stylesheet" href="./assets/css/components.css?v=1.10.3" />
+    <link rel="stylesheet" href="./style.css?v=1.10.3" />
   </head>
   <body>
     <a class="skip" id="skip-to-main" href="#main">Pular para o conteúdo</a>
@@ -22,26 +22,26 @@
     </header>
     <div class="book">
       <div class="book-spread">
+        <nav id="nav" class="book-nav" aria-label="Navegação principal">
+          <a class="book-nav-link" href="#0" data-section="home">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#house"></use></svg>
+            <span>Início</span>
+          </a>
+          <a class="book-nav-link" href="#2" data-section="plan">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#list-check"></use></svg>
+            <span>Planejar</span>
+          </a>
+          <a class="book-nav-link" href="#4" data-section="study">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#book-open"></use></svg>
+            <span>Estudar</span>
+          </a>
+          <a class="book-nav-link" href="#8" data-section="more">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#ellipsis"></use></svg>
+            <span>Diário</span>
+          </a>
+        </nav>
         <div class="book-paper">
           <div class="book-page-content">
-            <nav id="nav" class="book-nav" aria-label="Navegação principal">
-              <a class="book-nav-link" href="#0" data-section="home">
-                <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#house"></use></svg>
-                <span>Início</span>
-              </a>
-              <a class="book-nav-link" href="#2" data-section="plan">
-                <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#list-check"></use></svg>
-                <span>Planejar</span>
-              </a>
-              <a class="book-nav-link" href="#4" data-section="study">
-                <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#book-open"></use></svg>
-                <span>Estudar</span>
-              </a>
-              <a class="book-nav-link" href="#8" data-section="more">
-                <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#ellipsis"></use></svg>
-                <span>Diário</span>
-              </a>
-            </nav>
             <div class="book-reading">
               <nav id="section-nav" class="workspace-sections" aria-label="Nesta seção" hidden></nav>
               <main id="main" tabindex="-1">
@@ -54,6 +54,6 @@
     </div>
     <dialog id="modal"><section id="sheet"></section></dialog>
     <output id="notice" role="status"></output>
-    <script type="module" src="./js/app.mjs?v=1.10.2"></script>
+    <script type="module" src="./js/app.mjs?v=1.10.3"></script>
   </body>
 </html>
