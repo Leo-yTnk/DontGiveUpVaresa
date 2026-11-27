@@ -205,15 +205,6 @@ function home() {
             <a class="button" href="#4">Ir para a prática</a>`}
         <a class="record-action" href="#2">Ver missões <span aria-hidden="true">→</span></a>
       </section>
-      <section class="journal-slip surface">
-        <header class="record-heading"><h2>Agenda</h2></header>
-        ${next
-          ? `<p class="slip-title">${e(next.name)}</p>
-            <p class="muted">Próxima prova · ${date(next.date)}</p>
-            <a class="text-link" href="#3/${e(next.id)}">Ver disciplina <span aria-hidden="true">→</span></a>`
-          : `<p class="muted">Sem provas com data confirmada.</p>`}
-        <a class="record-action" href="#6">Calendário${todayEvents ? ` · ${todayEvents} hoje` : ""} <span aria-hidden="true">→</span></a>
-      </section>
     </div>
     <section class="portrait-page surface" aria-labelledby="home-rank">
       <div class="portrait-frame">
@@ -231,6 +222,15 @@ function home() {
     </section>
     <div class="home-column">
       ${dailyExpedition()}
+      <section class="journal-slip surface">
+        <header class="record-heading"><h2>Agenda</h2></header>
+        ${next
+          ? `<p class="slip-title">${e(next.name)}</p>
+            <p class="muted">Próxima prova · ${date(next.date)}</p>
+            <a class="text-link" href="#3/${e(next.id)}">Ver disciplina <span aria-hidden="true">→</span></a>`
+          : `<p class="muted">Sem provas com data confirmada.</p>`}
+        <a class="record-action" href="#6">Calendário${todayEvents ? ` · ${todayEvents} hoje` : ""} <span aria-hidden="true">→</span></a>
+      </section>
     </div>
   </div>
   ${s.isDemo ? `<p class="demo-line">Demonstração com dados fictícios.
@@ -884,7 +884,7 @@ function settings() {
         ${btn("reset", "Apagar dados locais")}
       </section>`,
     ) +
-    '<p class="app-version">Don’t give up Varesa! · 1.10.0 · Projeto de fã independente.</p>';
+    '<p class="app-version">Don’t give up Varesa! · 1.10.1 · Projeto de fã independente.</p>';
 }
 function download(filename, content, type) {
   let url = URL.createObjectURL(new Blob([content], { type })),

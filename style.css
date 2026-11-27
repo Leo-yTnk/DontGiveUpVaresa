@@ -81,7 +81,7 @@ body::before {
   content: "";
   grid-area: top / left / bottom / right;
   z-index: 2;
-  background: url("./assets/livro-varesa.svg?v=1.10.0") center / 100% 100% no-repeat;
+  background: url("./assets/livro-varesa.svg?v=1.10.1") center / 100% 100% no-repeat;
   pointer-events: none;
 }
 .book-paper {
@@ -125,7 +125,7 @@ main:focus-visible { outline-offset: -2px; }
 .home-heading {
   display: grid;
   justify-items: center;
-  margin-bottom: clamp(11px, 1.25vw, 18px);
+  margin-bottom: clamp(8px, .9vw, 14px);
   text-align: center;
 }
 .home-heading::after {
@@ -144,10 +144,9 @@ main:focus-visible { outline-offset: -2px; }
   gap: clamp(9px, 1.45vw, 24px);
 }
 .home-column { display: grid; gap: clamp(9px, 1.25vw, 18px); }
-.home-column:last-child { padding-block-start: var(--space-4); }
 
 .journal-slip {
-  padding: clamp(10px, 1vw, 16px);
+  padding: clamp(8px, .85vw, 13px);
 }
 .record-heading {
   display: flex;
@@ -400,9 +399,9 @@ main:focus-visible { outline-offset: -2px; }
   /* Preserve both illustrated ends. Only the strip between the clasps stretches. */
   .book-spread::before {
     background:
-      url("./assets/livro-varesa.svg?v=1.10.0#mobile-top") center top / 100% var(--art-top) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.10.0#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.10.0#mobile-middle")
+      url("./assets/livro-varesa.svg?v=1.10.1#mobile-top") center top / 100% var(--art-top) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.10.1#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.10.1#mobile-middle")
         center top calc(var(--art-top) - 1px) / 100% calc(100% - var(--art-top) - var(--art-bottom) + 2px) no-repeat;
   }
   .book-paper { grid-template-rows: auto; }
