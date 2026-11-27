@@ -1,4 +1,4 @@
-# Don’t give up Varesa! · 1.3.0
+# Don’t give up Varesa! · 1.4.0
 
 Every challenge is another step toward victory.
 

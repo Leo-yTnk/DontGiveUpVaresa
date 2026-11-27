@@ -209,7 +209,7 @@ function journalSummary() {
     '<section class="journal-summary" aria-labelledby="adventure-progress-title">' +
     '<img class="journal-portrait" src="./assets/varesa.webp" width="633" height="1000" data-portrait alt="Varesa, personagem de Genshin Impact">' +
     '<h2 id="adventure-progress-title">Rank de aventura</h2>' +
-    '<p class="rank-value">' + level + '<span>' + xp + ' EXP total</span></p>' +
+    '<p class="rank-value"><strong>' + level + '</strong><span>' + xp + ' EXP total</span></p>' +
     '<progress aria-label="EXP para o próximo rank" value="' + (xp % 300) + '" max="300"></progress>' +
     '<p class="rank-caption">' + (xp % 300) + ' / 300 EXP para o próximo rank</p>' +
     '<dl><div><dt>Disciplinas aprovadas</dt><dd>' + passed + ' / ' + s.subjects.length + '</dd></div>' +
@@ -238,27 +238,26 @@ function home() {
             "Respira. Escolha um desafio pequeno e eu vou com você.",
             "Até as grandes travessias começam com um passo curtinho.",
           ][new Date().getDate() % 3];
-  const nextMission = ms[0];
   return (
     '<section class="welcome" aria-labelledby="welcome-title"><p class="welcome-date">' +
     e(new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(new Date())) +
     '</p><h1 id="welcome-title">Olá, ' + e(s.name) + '!</h1>' +
-    '<p>' + e(msg) + '</p></section>' +
+    '<p class="welcome-message">' + e(msg) + '</p></section>' +
     (s.isDemo
       ? '<p class="demo-line">Demonstração com notas fictícias. <a href="#9">Importar meu perfil</a></p>'
       : "") +
-    '<div class="dashboard-grid">' +
-    '<section class="focus-card"><h2>Próximo passo</h2><h3>' +
-    e(nextMission?.title || "Escolher uma prática") + '</h3>' +
-    (nextMission
-      ? '<p>' + e(nextMission.category + " · " + nextMission.minutes + " min") + '</p>'
-      : "") +
-    btn(
-      nextMission ? "mission" : "go",
-      nextMission ? "Abrir missão" : "Começar a praticar",
-      nextMission?.id || "4",
-      false,
-    ) + '</section>' +
+    '<div class="dashboard-grid"><section class="mission-ledger" aria-labelledby="mission-ledger-title">' +
+    '<header><h2 id="mission-ledger-title">Missões prioritárias</h2><a href="#2">Ver todas</a></header>' +
+    (ms.length
+      ? '<ul>' + ms.slice(0, 5).map((m, i) =>
+          '<li><div>' +
+          (i === 0 ? '<small class="next-mission-label">Próximo passo</small>' : '') +
+          '<h3>' + e(m.title) + '</h3><small>' + e(m.category + ' · ' + m.minutes + ' min') +
+          '</small></div><span class="mission-exp">' + e(m.xp) + ' EXP</span>' +
+          btn("mission", "Abrir", m.id, i !== 0) + '</li>',
+        ).join("") + '</ul>'
+      : empty("Nenhuma missão pendente para hoje.") + btn("go", "Começar a praticar", "4", false)) +
+    '</section>' +
     panel(
       "Agenda",
       row(
@@ -274,19 +273,6 @@ function home() {
             " eventos",
           btn("go", "Calendário", "6"),
         ),
-    ) +
-    panel(
-      "Outras missões prioritárias",
-      ms
-        .slice(1, 4)
-        .map((m) =>
-          row(
-            m.title,
-            m.category + " · " + m.minutes + " min",
-            btn("mission", "Detalhes", m.id),
-          ),
-        )
-        .join("") || empty("Nenhuma outra missão prioritária."),
     ) + "</div>"
   );
 }
@@ -1072,7 +1058,7 @@ function settings() {
       ) + btn("reset", "Apagar dados locais"),
     ) +
     empty(
-      "Don’t give up Varesa! · 1.3.0 · Projeto de fã independente, sem vínculo com a HoYoverse.",
+      "Don’t give up Varesa! · 1.4.0 · Projeto de fã independente, sem vínculo com a HoYoverse.",
     )
   );
 }
