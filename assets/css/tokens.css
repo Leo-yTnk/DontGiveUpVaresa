@@ -1,0 +1,68 @@
+@font-face {
+  font-family: Alegreya;
+  src: url("../fonts/alegreya-variable.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url("../fonts/inter-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-title: Alegreya, Georgia, serif;
+  --text-body: .9375rem;
+  --text-ui: .875rem;
+  --text-meta: .8125rem;
+  --text-section: 1.375rem;
+  --text-entry: 1.125rem;
+  --ink: #352e2a;
+  --secondary: #62554d;
+  --line: #b19d8580;
+  --control-border: #ab9580;
+  --surface: #fcf6ec;
+  --surface-soft: #f3eadc;
+  --canvas: #272938;
+  --accent: #654465;
+  --accent-dark: #4a304b;
+  --accent-soft: #ecdeeb;
+  --positive: #3c5a39;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-control: 6px;
+  --radius-surface: 8px;
+  --radius-tab: 10px;
+  --control-height: 44px;
+  --control-ink: #fff9ef;
+  --tab-idle: #433b4b;
+  --tab-idle-border: #685d6c;
+  --tab-active: #9d4b5e;
+  --tab-active-border: #a96071;
+  --tab-ink: #f9e7ce;
+  --tab-focus: #fbdf9e;
+  --overlay: #1b162292;
+  --shadow-dialog: 0 14px 38px #251d1c59;
+  --time-quick: 160ms;
+}
+
+body[data-theme="aurora"] {
+  --accent: #405f32;
+  --accent-dark: #2a4821;
+  --accent-soft: #e4edd4;
+}
+
+body[data-theme="rosa"] {
+  --accent: #7a414d;
+  --accent-dark: #63313d;
+  --accent-soft: #f3e3df;
+}
+

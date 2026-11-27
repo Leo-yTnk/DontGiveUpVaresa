@@ -14,6 +14,7 @@ import {
 import { read, write } from "./store.mjs";
 import { f, fields, values, choices, marks, required } from "./forms.mjs";
 import { validate } from "./validate.mjs";
+import { btn, heading, panel, row, stats, folios, empty, kicker, progressMeter } from "./ui.mjs";
 const $ = (q) => document.querySelector(q),
   main = $("main"),
   view = $("#view"),
@@ -64,30 +65,6 @@ let s,
   noticeTimer,
   session = null,
   filter = "Todas";
-const btn = (action, label, id = "", light = true) =>
-  '<button type="button" class="' +
-  (light ? "light" : "") +
-  '" data-a="' +
-  action +
-  '" data-id="' +
-  e(id) +
-  '">' +
-  e(label) +
-  "</button>";
-const panel = (title, body, actions = "") =>
-  `<section class="panel"><header class="section-heading">
-    <h2>${e(title)}</h2>${actions ? `<div class="actions">${actions}</div>` : ""}
-  </header>${body}</section>`;
-const empty = (t) => t ? `<p class="muted">${e(t)}</p>` : "";
-const kicker = (t) => `<p class="eyebrow">${e(t)}</p>`;
-const row = (title, subtitle = "", actions = "") =>
-  `<div class="row"><div><strong>${e(title)}</strong>${
-    subtitle ? `<small>${e(subtitle)}</small>` : ""
-  }</div>${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
-const stats = (...pairs) =>
-  `<dl class="stats">${pairs.map(([label, value]) => `<div>
-    <dt>${e(label)}</dt><dd>${e(value)}</dd>
-  </div>`).join("")}</dl>`;
 const sub = (id) => s.subjects.find((x) => x.id === id),
   selSub = (optional = false) =>
     choices("sid", "Disciplina", [
@@ -140,12 +117,6 @@ dialog.addEventListener("submit", (ev) => {
     notify(err.message);
   }
 });
-const heading = (title, actions = "") =>
-  `<header class="page-heading"><h1>${e(title)}</h1>${
-    actions ? `<div class="actions">${actions}</div>` : ""
-  }</header>`;
-const folios = (left, right) =>
-  `<div class="folios"><div>${left}</div><div>${right}</div></div>`;
 function render() {
   const [p, id] = location.hash.slice(1).split("/");
   page = Number(p) || 0;
@@ -212,7 +183,7 @@ function home() {
   </header>
   <div class="home-board">
     <div class="home-column">
-      <section class="journal-slip featured-slip">
+      <section class="journal-slip surface featured-slip">
         <h2>Próximo passo</h2>
         ${first
           ? `<p class="slip-title">${e(first.title)}</p>
@@ -221,13 +192,13 @@ function home() {
           : `<p class="muted">Nenhuma missão disponível para hoje.</p>
             <a class="button" href="#4">Ir para a prática</a>`}
       </section>
-      <section class="journal-slip">
+      <section class="journal-slip surface">
         <h2>Missões</h2>
         <p class="muted">${missions.length} ${missions.length === 1 ? "disponível" : "disponíveis"} hoje</p>
         <a class="text-link" href="#2">Ver todas as missões <span aria-hidden="true">→</span></a>
       </section>
     </div>
-    <section class="portrait-page" aria-labelledby="home-rank">
+    <section class="portrait-page surface" aria-labelledby="home-rank">
       <div class="portrait-frame">
         <img src="${s.portrait ? e(s.portrait) : "./assets/varesa.webp"}"
           ${s.portrait ? "data-custom-portrait" : ""}
@@ -235,13 +206,13 @@ function home() {
       </div>
       <div class="portrait-caption">
         <h2 id="home-rank">Rank de aventura <strong>${level}</strong></h2>
-        <progress aria-label="EXP para o próximo rank" max="300" value="${progress}"></progress>
+        ${progressMeter("EXP para o próximo rank", progress, 300)}
         <p class="muted">${progress} / 300 EXP</p>
         <a class="text-link" href="#8">Ver conquistas <span aria-hidden="true">→</span></a>
       </div>
     </section>
     <div class="home-column">
-      <section class="journal-slip">
+      <section class="journal-slip surface">
         <h2>Agenda</h2>
         ${next
           ? `<p class="slip-title">${e(next.name)}</p>
@@ -250,7 +221,7 @@ function home() {
           : `<p class="muted">Sem provas com data confirmada.</p>`}
         <a class="text-link" href="#6">Calendário${todayEvents ? ` · ${todayEvents} hoje` : ""} <span aria-hidden="true">→</span></a>
       </section>
-      <section class="journal-slip">
+      <section class="journal-slip surface">
         <h2>Disciplinas</h2>
         <p class="slip-title">${approved} de ${s.subjects.length} aprovadas</p>
         <a class="text-link" href="#3">Ver disciplinas <span aria-hidden="true">→</span></a>
@@ -377,7 +348,7 @@ function subjects() {
   if (!subject) {
     const entries = s.subjects.map((item) => {
       const result = grade(item, s.prefs);
-      return `<a class="subject-tile" data-element="${e(item.element)}" href="#3/${e(item.id)}">
+      return `<a class="subject-tile surface" data-element="${e(item.element)}" href="#3/${e(item.id)}">
         <div class="subject-mark">${elementIcon(item.element)}</div>
         <div class="subject-info">
           <h2>${e(item.name)}</h2>
@@ -472,7 +443,7 @@ function domains() {
     ${btn("focus", s.focus ? "Configurar sessão" : "Iniciar sessão", "", !s.focus)}
     ${s.focus ? btn("pause", s.focus.end ? "Pausar" : "Retomar", "", false) + btn("endfocus", "Encerrar") : ""}
   </div>`;
-  const training = `<section class="practice-start">
+  const training = `<section class="practice-start surface">
     <h2>Recuperação ativa</h2>
     <p>Tente responder de memória antes de conferir o gabarito.</p>
     <div class="actions">${btn("start", "Praticar", "normal", false)}${btn("start", "Simulado", "exam")}</div>
@@ -555,7 +526,7 @@ function practice() {
           )) +
       "<button>Conferir resposta</button></form>";
   }
-  return `<section class="challenge" aria-label="Desafio em andamento">
+  return `<section class="challenge surface" aria-label="Desafio em andamento">
     ${body}<footer>${btn("stopPractice", "Encerrar treino")}</footer>
   </section>`;
 }
@@ -610,7 +581,7 @@ const goals = [
 ];
 function teachers() {
   const entries = s.contacts.map((contact) =>
-    `<li class="contact-record">
+    `<li class="contact-record surface">
       <div><h2>${e(contact.name || "Professor a identificar")}</h2>
       <p class="muted">${e(sub(contact.sid)?.name || "")}</p></div>
       <dl class="contact-meta"><div><dt>Situação</dt><dd>${e(contact.status)}</dd></div>
@@ -707,11 +678,11 @@ function calendar() {
   return heading("Calendário", btn("event", "Adicionar evento", "", false)) +
     `<div class="control-bar calendar-controls">${controls}</div>` +
     folios(
-      `<section class="period-sheet" aria-label="Selecionar período">
+      `<section class="period-sheet surface" aria-label="Selecionar período">
         <div class="period-heading">
-          <button type="button" class="light period-button" data-a="period" data-id="-1" aria-label="Período anterior">‹</button>
+          <button type="button" class="button button--secondary period-button" data-a="period" data-id="-1" aria-label="Período anterior">‹</button>
           <h2>${e(periodLabel)}</h2>
-          <button type="button" class="light period-button" data-a="period" data-id="1" aria-label="Próximo período">›</button>
+          <button type="button" class="button button--secondary period-button" data-a="period" data-id="1" aria-label="Próximo período">›</button>
         </div>${calendarGrid}
       </section>`,
       panel(calModeState === "Dia" ? "Agenda do dia" : "Agenda do período",
@@ -861,9 +832,9 @@ function achievements() {
   ).join("");
   return heading("Conquistas") +
     folios(
-      `<section class="rank-plate">
+      `<section class="rank-plate surface">
         <h2>Rank de aventura</h2><p class="rank-number">${level}</p>
-        <progress aria-label="Progresso do rank" max="300" value="${progress}"></progress>
+        ${progressMeter("Progresso do rank", progress, 300)}
         <p class="muted">${progress} / 300 EXP para o próximo rank</p>
       </section>` +
       stats(
@@ -895,7 +866,7 @@ function settings() {
         ${btn("reset", "Apagar dados locais")}
       </section>`,
     ) +
-    '<p class="app-version">Don’t give up Varesa! · 1.7.2 · Projeto de fã independente.</p>';
+    '<p class="app-version">Don’t give up Varesa! · 1.8.0 · Projeto de fã independente.</p>';
 }
 function download(filename, content, type) {
   let url = URL.createObjectURL(new Blob([content], { type })),

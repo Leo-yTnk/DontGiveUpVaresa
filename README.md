@@ -1,4 +1,4 @@
-# Don’t give up Varesa! · 1.7.2
+# Don’t give up Varesa! · 1.8.0
 
 Every challenge is another step toward victory.
 
@@ -23,9 +23,16 @@ Sirva a raiz com `python3 -m http.server 8000` e abra http://localhost:8000. Nã
 - A interface usa HTML, CSS e módulos ES. `js/core.mjs` concentra os cálculos e a priorização, `js/validate.mjs` valida os arquivos, `js/store.mjs` cuida do IndexedDB e `js/forms.mjs` dos campos acessíveis.
 - A encadernação usa `assets/livro-varesa.svg` em todas as telas. No desktop, a arte mantém sua proporção e o conteúdo tem rolagem interna. Em telas compactas, as duas extremidades preservam suas proporções e a faixa entre os fechos acompanha a altura do conteúdo.
 
-- As abas usam [Bootstrap Icons](https://icons.getbootstrap.com/) 1.13.1. Consulte a [licença MIT](assets/LICENSE-Bootstrap-Icons.txt).
+- As abas usam [Font Awesome Free 6.7.2](https://fontawesome.com/) de Fonticons, Inc. Os ícones seguem a licença CC BY 4.0. Consulte [LICENSE-Font-Awesome.txt](assets/icons/LICENSE-Font-Awesome.txt).
 
 - As fontes Alegreya e Inter são servidas localmente. Consulte as licenças [Alegreya](assets/fonts/OFL-Alegreya.txt) e [Inter](assets/fonts/OFL-Inter.txt).
+
+## Design system
+
+- `assets/css/tokens.css` define fontes, escala tipográfica, paletas, espaçamentos, raios e estados. Os temas alteram os tokens de destaque.
+- `assets/css/components.css` aplica esses tokens em abas, botões, campos, superfícies, listas, indicadores e diálogos. `style.css` define o livro, a distribuição do conteúdo e as composições específicas de cada página.
+- `js/ui.mjs` renderiza cabeçalhos, painéis, linhas, ações, métricas e barras de progresso. Passe textos simples nos rótulos. Use HTML produzido pelos componentes nos espaços de conteúdo. `js/forms.mjs` continua responsável por renderizar campos a partir dos esquemas.
+- Para uma ação dentro de um painel, combine `panel("Preparação", row("Prova", data, btn("event", "Editar", id)))`. Use `.surface` em seções com fundo de papel e `.button--secondary` para ações secundárias.
 
 ## Cálculos e planejamento
 

@@ -8,7 +8,9 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./assets/sigil.svg" />
     <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-    <link rel="stylesheet" href="./style.css?v=1.7.2" />
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=1.8.0" />
+    <link rel="stylesheet" href="./assets/css/components.css?v=1.8.0" />
+    <link rel="stylesheet" href="./style.css?v=1.8.0" />
   </head>
   <body>
     <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -21,21 +23,17 @@
     <div class="book">
       <div class="book-spread">
         <nav id="nav" class="book-tabs" aria-label="Navegação principal">
-          <a href="#0" data-section="home" aria-label="Início" title="Início">
-            <span class="book-tab-surface" aria-hidden="true"><span class="book-tab-fold"></span></span>
-            <span class="book-tab-icon book-tab-icon--home" aria-hidden="true"></span>
+          <a class="book-tab" href="#0" data-section="home" aria-label="Início" title="Início">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#house"></use></svg>
           </a>
-          <a href="#2" data-section="plan" aria-label="Planejar" title="Planejar">
-            <span class="book-tab-surface" aria-hidden="true"><span class="book-tab-fold"></span></span>
-            <span class="book-tab-icon book-tab-icon--plan" aria-hidden="true"></span>
+          <a class="book-tab" href="#2" data-section="plan" aria-label="Planejar" title="Planejar">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#list-check"></use></svg>
           </a>
-          <a href="#4" data-section="study" aria-label="Estudar" title="Estudar">
-            <span class="book-tab-surface" aria-hidden="true"><span class="book-tab-fold"></span></span>
-            <span class="book-tab-icon book-tab-icon--study" aria-hidden="true"></span>
+          <a class="book-tab" href="#4" data-section="study" aria-label="Estudar" title="Estudar">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#book-open"></use></svg>
           </a>
-          <a href="#8" data-section="more" aria-label="Mais" title="Mais">
-            <span class="book-tab-surface" aria-hidden="true"><span class="book-tab-fold"></span></span>
-            <span class="book-tab-icon book-tab-icon--more" aria-hidden="true"></span>
+          <a class="book-tab" href="#8" data-section="more" aria-label="Mais" title="Mais">
+            <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#ellipsis"></use></svg>
           </a>
         </nav>
         <div class="book-paper">
@@ -50,6 +48,6 @@
     </div>
     <dialog id="modal"><section id="sheet"></section></dialog>
     <output id="notice" role="status"></output>
-    <script type="module" src="./js/app.mjs?v=1.7.2"></script>
+    <script type="module" src="./js/app.mjs?v=1.8.0"></script>
   </body>
 </html>
