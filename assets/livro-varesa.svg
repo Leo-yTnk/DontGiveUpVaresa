@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="74 30 1598 880" role="img" aria-label="Livro ilustrado com capa marrom, fechos laterais, cartão azul com medalhão dourado e marcador vermelho">
   <title id="titulo">Livro de Varesa</title>
   <desc id="descricao">Livro ilustrado com capa marrom, folha em branco de borda ornamental, dois fechos laterais, cartão azul com medalhão dourado e marcador de fita vermelha.</desc>
+  <view id="mobile-top" viewBox="74 30 1598 370" preserveAspectRatio="none"/>
+  <view id="mobile-middle" viewBox="74 400 1598 130" preserveAspectRatio="none"/>
+  <view id="mobile-bottom" viewBox="74 530 1598 380" preserveAspectRatio="none"/>
   <defs>
     <linearGradient id="capa-marrom" x2=".10" y2="1" x1=".05" y1="0">
       <stop stop-color="#654129"/><stop offset=".11" stop-color="#422917"/>
