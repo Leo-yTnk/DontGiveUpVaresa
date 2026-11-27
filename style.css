@@ -123,12 +123,12 @@ button:disabled { opacity: .55; cursor: default; }
   display: grid;
   grid-template-columns: minmax(170px, 29%) minmax(0, 1fr);
   height: clamp(470px, 75dvh, 820px);
-  padding: clamp(24px, 4.2vh, 52px) clamp(22px, 3.4vw, 64px);
+  padding: clamp(34px, 6.1vh, 68px) clamp(28px, 4.1vw, 70px);
   border-radius: 12px;
   background:
     url("./assets/book-binding.webp") center / 100% 100% no-repeat,
-    linear-gradient(var(--paper), var(--paper)) center / 97% 96% no-repeat;
-  box-shadow: 0 16px 38px #17141373;
+    linear-gradient(var(--paper), var(--paper)) center / 86% 76% no-repeat;
+  filter: drop-shadow(0 14px 20px #17141373);
 }
 .book-index {
   min-width: 0;
@@ -503,7 +503,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
     height: auto;
     padding: 3px;
     border: 10px solid var(--cover);
-    border-image: url("./assets/book-binding.webp") 65 85 / 12px stretch;
+    border-image: url("./assets/book-binding.webp") 140 146 / 14px stretch;
     background: var(--paper) padding-box;
   }
   .book-index { padding: 12px; margin: 0; outline: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
