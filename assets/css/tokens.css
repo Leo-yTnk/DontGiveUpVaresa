@@ -21,25 +21,33 @@
   --text-meta: .8125rem;
   --text-section: 1.375rem;
   --text-entry: 1.125rem;
-  --ink: #352e2a;
-  --secondary: #62554d;
-  --line: #b19d8580;
-  --control-border: #ab9580;
-  --surface: #fcf6ec;
-  --surface-soft: #f3eadc;
-  --canvas: #272938;
-  --accent: #654465;
-  --accent-dark: #4a304b;
-  --accent-soft: #ecdeeb;
-  --positive: #3c5a39;
+  --ink: #372f2d;
+  --secondary: #63554c;
+  --line: #d4c5ad;
+  --control-border: #9c856e;
+  --surface: #faf4e8;
+  --surface-soft: #efe5d4;
+  --surface-inset: #fffaf0;
+  --canvas: #232943;
+  --nav-ink: #fff0d5;
+  --nav-bg: #383148;
+  --nav-hover: #4a3c55;
+  --nav-border: #79677b;
+  --accent: #8a435d;
+  --accent-dark: #663047;
+  --accent-soft: #f3e0e6;
+  --positive: #365738;
+  --positive-soft: #e6edda;
+  --portrait-mat: #d9e8f0;
+  --paper-shadow: 2px 3px 0 #69523f18;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
-  --radius-control: 6px;
-  --radius-surface: 8px;
+  --radius-control: 4px;
+  --radius-surface: 3px;
   --control-height: 44px;
   --control-ink: #fff9ef;
   --overlay: #1b162292;
@@ -54,8 +62,8 @@ body[data-theme="aurora"] {
 }
 
 body[data-theme="rosa"] {
-  --accent: #7a414d;
-  --accent-dark: #63313d;
-  --accent-soft: #f3e3df;
+  --accent: #995354;
+  --accent-dark: #763b3e;
+  --accent-soft: #f5e4dc;
 }
 

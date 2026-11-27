@@ -18,6 +18,7 @@ import { btn, heading, panel, row, stats, folios, empty, kicker, progressMeter }
 const $ = (q) => document.querySelector(q),
   main = $("main"),
   view = $("#view"),
+  nav = $("#nav"),
   sectionNav = $("#section-nav"),
   dialog = $("dialog"),
   sheet = $("#sheet");
@@ -124,12 +125,13 @@ function render() {
   page = Number(p) || 0;
   if (!Number.isInteger(page) || !pages[page]) page = 0;
   detail = id || "";
+  document.title = page ? `${pages[page]} · Don’t give up Varesa!` : "Don’t give up Varesa!";
   const [section, destinations] = Object.entries(sections).find(([, ids]) =>
     ids.includes(page),
   );
-  for (const control of $("#nav").children) {
+  for (const control of nav.children) {
     if (control.dataset.section === section)
-      control.setAttribute("aria-current", page === destinations[0] ? "page" : "true");
+      control.setAttribute("aria-current", page === destinations[0] && !detail ? "page" : "location");
     else control.removeAttribute("aria-current");
   }
   sectionNav.hidden = section === "home";
@@ -159,8 +161,8 @@ const active = () =>
   );
 function dailyExpedition() {
   const { goals, progress, rewarded } = expedition(s);
-  return `<section class="journal-slip surface expedition-slip">
-    <header class="section-heading">
+  return `<section class="journal-slip surface expedition-slip"${rewarded ? " data-completed" : ""}>
+    <header class="record-heading">
       <h2>Expedição diária</h2><strong class="rank-title">+${DAILY_REWARD} EXP</strong>
     </header>
     ${progressMeter("Progresso da expedição diária", progress, DAILY_TARGET)}
@@ -194,14 +196,23 @@ function home() {
   <div class="home-board">
     <div class="home-column">
       <section class="journal-slip surface featured-slip">
-        <h2>Próximo passo</h2>
+        <header class="record-heading"><h2>Próximo passo</h2></header>
         ${first
           ? `<p class="slip-title">${e(first.title)}</p>
             <p class="muted">${e(first.minutes)} min · ${e(first.xp)} EXP</p>
             ${btn("mission", "Abrir missão", first.id, false)}`
           : `<p class="muted">Nenhuma missão disponível para hoje.</p>
             <a class="button" href="#4">Ir para a prática</a>`}
-        <a class="text-link" href="#2">Ver missões <span aria-hidden="true">→</span></a>
+        <a class="record-action" href="#2">Ver missões <span aria-hidden="true">→</span></a>
+      </section>
+      <section class="journal-slip surface">
+        <header class="record-heading"><h2>Agenda</h2></header>
+        ${next
+          ? `<p class="slip-title">${e(next.name)}</p>
+            <p class="muted">Próxima prova · ${date(next.date)}</p>
+            <a class="text-link" href="#3/${e(next.id)}">Ver disciplina <span aria-hidden="true">→</span></a>`
+          : `<p class="muted">Sem provas com data confirmada.</p>`}
+        <a class="record-action" href="#6">Calendário${todayEvents ? ` · ${todayEvents} hoje` : ""} <span aria-hidden="true">→</span></a>
       </section>
     </div>
     <section class="portrait-page surface" aria-labelledby="home-rank">
@@ -220,15 +231,6 @@ function home() {
     </section>
     <div class="home-column">
       ${dailyExpedition()}
-      <section class="journal-slip surface">
-        <h2>Agenda</h2>
-        ${next
-          ? `<p class="slip-title">${e(next.name)}</p>
-            <p class="muted">Próxima prova · ${date(next.date)}</p>
-            <a class="text-link" href="#3/${e(next.id)}">Ver disciplina <span aria-hidden="true">→</span></a>`
-          : `<p class="muted">Sem provas com data confirmada.</p>`}
-        <a class="text-link" href="#6">Calendário${todayEvents ? ` · ${todayEvents} hoje` : ""} <span aria-hidden="true">→</span></a>
-      </section>
     </div>
   </div>
   ${s.isDemo ? `<p class="demo-line">Demonstração com dados fictícios.
@@ -882,7 +884,7 @@ function settings() {
         ${btn("reset", "Apagar dados locais")}
       </section>`,
     ) +
-    '<p class="app-version">Don’t give up Varesa! · 1.9.0 · Projeto de fã independente.</p>';
+    '<p class="app-version">Don’t give up Varesa! · 1.10.0 · Projeto de fã independente.</p>';
 }
 function download(filename, content, type) {
   let url = URL.createObjectURL(new Blob([content], { type })),
@@ -1627,6 +1629,10 @@ const demo = async () => {
   if (!r.ok) throw Error("Demonstração indisponível");
   return r.json();
 };
+$("#skip-to-main").addEventListener("click", (event) => {
+  event.preventDefault();
+  main.focus();
+});
 window.addEventListener("hashchange", () => {
   if (!s) return;
   if (dialog.open) dialog.close();

@@ -18,7 +18,7 @@ body::before {
   z-index: -1;
   inset: -8px;
   filter: blur(7px);
-  background: linear-gradient(rgb(29 28 51 / 52%), rgb(25 22 37 / 62%)),
+  background: linear-gradient(165deg, rgb(32 33 65 / 73%), rgb(36 52 87 / 63%) 55%, rgb(64 65 89 / 68%)),
     url("./assets/collective-of-plenty.webp") center / cover no-repeat;
 }
 
@@ -52,7 +52,7 @@ body::before {
 
 .book {
   container-type: inline-size;
-  width: min(calc(100% - 48px), 90vw, 1560px, calc((100dvh - 98px) * 1598 / 880));
+  width: min(calc(100% - 48px), 90vw, 1560px, calc((100dvh - 77px) * 1598 / 947));
   margin: auto;
 }
 
@@ -60,7 +60,7 @@ body::before {
 .book-spread {
   --art-width: 100cqi;
   --paper-gutter: clamp(12px, 1.45vw, 24px);
-  --reference-height: calc(var(--art-width) * 880 / 1598);
+  --reference-height: calc(var(--art-width) * 947 / 1598);
   --paper-trim-inline: calc(var(--art-width) * 25 / 1598);
   --paper-trim-block: calc(var(--art-width) * 22 / 1598);
   --paper-trim-bottom: calc(var(--art-width) * 22 / 1598);
@@ -69,9 +69,9 @@ body::before {
     [paper-left] minmax(0, 1fr)
     [paper-right] calc(var(--art-width) * 160 / 1598) [right];
   grid-template-rows:
-    [top] calc(var(--art-width) * 83 / 1598)
+    [top] calc(var(--reference-height) * 83 / 880)
     [paper-top] minmax(0, 1fr)
-    [paper-bottom] calc(var(--art-width) * 100 / 1598) [bottom];
+    [paper-bottom] calc(var(--reference-height) * 100 / 880) [bottom];
   display: grid;
   isolation: isolate;
   min-width: 0;
@@ -81,7 +81,7 @@ body::before {
   content: "";
   grid-area: top / left / bottom / right;
   z-index: 2;
-  background: url("./assets/livro-varesa.svg?v=1.6.4") center / 100% 100% no-repeat;
+  background: url("./assets/livro-varesa.svg?v=1.10.0") center / 100% 100% no-repeat;
   pointer-events: none;
 }
 .book-paper {
@@ -95,11 +95,20 @@ body::before {
 .book-page-content {
   z-index: 4;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: clamp(94px, 10cqi, 134px) minmax(0, 1fr);
+  gap: var(--space-3);
   min-width: 0;
   min-height: 0;
   padding: calc(var(--paper-trim-block) + var(--paper-gutter)) calc(var(--paper-trim-inline) + var(--paper-gutter));
   padding-block-end: calc(var(--paper-trim-bottom) + var(--paper-gutter));
+}
+
+.book-reading {
+  container: reading / inline-size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
 }
 
 main {
@@ -135,13 +144,47 @@ main:focus-visible { outline-offset: -2px; }
   gap: clamp(9px, 1.45vw, 24px);
 }
 .home-column { display: grid; gap: clamp(9px, 1.25vw, 18px); }
+.home-column:last-child { padding-block-start: var(--space-4); }
 
 .journal-slip {
   padding: clamp(10px, 1vw, 16px);
 }
-.featured-slip { border-inline-start: 3px solid var(--accent); }
-.featured-slip .text-link { margin-top: var(--space-1); }
-.journal-slip h2 { margin-bottom: 7px; font-size: 1.3125rem; }
+.record-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+.record-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin-top: var(--space-2);
+  padding: 4px 7px;
+  border-top: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font: 700 1rem/1.2 var(--font-title);
+  text-decoration: none;
+}
+.record-action:hover { background: var(--surface-soft); text-decoration: underline; }
+.record-action span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--control-ink);
+}
+.journal-slip h2 { font-size: 1.3125rem; }
 .journal-slip .button, .journal-slip button { margin-top: 2px; }
 .journal-slip .text-link { display: table; }
 .slip-title { font-weight: 625; line-height: 1.38; }
@@ -153,17 +196,20 @@ main:focus-visible { outline-offset: -2px; }
   justify-self: center;
   margin-top: 1px;
   padding: 7px;
+  background: var(--surface-inset);
+  border: 1px solid var(--control-border);
 }
 .portrait-frame {
   display: grid;
   place-items: end center;
   height: clamp(110px, 11.75vw, 180px);
   overflow: hidden;
-  background: #e4dce8;
+  border: 1px solid var(--line);
+  background: var(--portrait-mat);
 }
 .portrait-frame img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .portrait-frame img[data-custom-portrait] { object-fit: cover; object-position: center; }
-.portrait-caption { padding: 9px 5px 3px; text-align: center; }
+.portrait-caption { margin-top: 5px; padding: 9px 5px 3px; border: 1px solid var(--line); background: var(--surface); text-align: center; }
 .portrait-caption h2 { font-size: clamp(1rem, 1.55vw, 1.25rem); }
 .portrait-caption strong { margin-inline-start: 3px; color: var(--accent); }
 .portrait-caption p { margin: 0; }
@@ -204,7 +250,8 @@ main:focus-visible { outline-offset: -2px; }
   padding: 9px;
   text-decoration: none;
 }
-.subject-tile:hover { border-color: var(--element); }
+.subject-tile:hover { border-color: var(--element); background: var(--element-paper); }
+.subject-tile:focus-visible { outline-color: var(--element); }
 .subject-mark {
   display: grid;
   place-items: center;
@@ -353,20 +400,24 @@ main:focus-visible { outline-offset: -2px; }
   /* Preserve both illustrated ends. Only the strip between the clasps stretches. */
   .book-spread::before {
     background:
-      url("./assets/livro-varesa.svg?v=1.6.4#mobile-top") center top / 100% var(--art-top) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.6.4#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.6.4#mobile-middle")
+      url("./assets/livro-varesa.svg?v=1.10.0#mobile-top") center top / 100% var(--art-top) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.10.0#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.10.0#mobile-middle")
         center top calc(var(--art-top) - 1px) / 100% calc(100% - var(--art-top) - var(--art-bottom) + 2px) no-repeat;
   }
   .book-paper { grid-template-rows: auto; }
-  .book-page-content { display: block; }
+  .book-page-content, .book-reading { display: block; }
   main { overflow: visible; padding: 8px 2px 14px; }
   .workspace-sections { margin-inline: 0; }
   .workspace-sections a { min-height: 44px; }
 }
 
-@container (max-width: 630px) {
-  .home-board { grid-template-columns: minmax(0, 1fr); }
+@container (max-width: 800px) {
+  .book-page-content { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 0; }
+}
+
+@container reading (max-width: 650px) {
+  .home-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-column { display: contents; }
   .portrait-page {
     display: grid;
@@ -380,9 +431,10 @@ main:focus-visible { outline-offset: -2px; }
   .portrait-caption h2 { font-size: 1.125rem; }
 }
 
+@container reading (max-width: 500px) {
+  .home-board { grid-template-columns: minmax(0, 1fr); }
+}
 
-.expedition-slip .section-heading { gap: var(--space-1) var(--space-2); margin-bottom: 0; }
-.expedition-slip h2 { margin-bottom: 0; }
 .expedition-goals { list-style: none; margin: var(--space-2) 0; padding: 0; }
 .expedition-goals li {
   display: grid;
@@ -394,6 +446,13 @@ main:focus-visible { outline-offset: -2px; }
 }
 .expedition-goals li > span:first-child { text-align: center; }
 .expedition-goals .status-done { font-weight: 600; }
+.expedition-slip[data-completed] .record-heading { border-color: var(--positive); }
+.expedition-slip[data-completed] > .muted {
+  padding: 4px 7px;
+  background: var(--positive-soft);
+  color: var(--positive);
+  font-weight: 650;
+}
 .rank-title { color: var(--accent); font-weight: 650; }
 .rank-plate .rank-title { margin-block: 0 var(--space-2); }
 .medal-list { list-style: none; padding: 0; margin: 0; }
