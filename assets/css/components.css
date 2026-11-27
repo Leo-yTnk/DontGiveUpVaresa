@@ -225,7 +225,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   z-index: 3;
   display: grid;
   gap: var(--space-2);
-  inline-size: clamp(100px, 10cqi, 132px);
+  inline-size: 72px;
   margin-block-start: clamp(14px, 3cqi, 42px);
   margin-inline-end: max(3px, calc(var(--art-width) * 8 / 1598));
 }
@@ -235,9 +235,9 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   display: flex;
   gap: var(--space-2);
   align-items: center;
-  min-block-size: var(--control-height);
-  padding: var(--space-2);
-  padding-inline-end: var(--space-4);
+  block-size: 60px;
+  justify-content: center;
+  padding: 0;
   border: 1px solid var(--nav-border);
   border-radius: 8px 0 0 8px;
   background: var(--nav-bg);
@@ -248,7 +248,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   transition: background-color var(--time-quick), border-color var(--time-quick);
 }
 
-.book-nav-link .icon { flex: none; width: 1rem; height: 1rem; fill: currentColor; }
+.book-nav-link .icon { flex: none; width: 1.375rem; height: 1.375rem; fill: currentColor; }
 .book-nav-link:hover { background: var(--nav-hover); }
 .book-nav-link:focus-visible { outline-color: var(--nav-ink); }
 .book-nav-link[aria-current] { border-color: var(--accent-dark); background: var(--accent); }
@@ -264,14 +264,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
 
 @media (max-width: 900px), (max-height: 600px) {
   .book-nav { inline-size: clamp(49px, 10cqi, 65px); gap: 5px; }
-  .book-nav-link {
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    padding: 5px 1px;
-    font-size: clamp(.625rem, 2.4cqi, .8rem);
-    overflow-wrap: normal;
-  }
+  .book-nav-link .icon { width: 1.125rem; height: 1.125rem; }
   .book-nav-link[aria-current]::after { inset: 4px 4px auto auto; }
 }
 

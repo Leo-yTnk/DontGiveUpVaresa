@@ -83,7 +83,7 @@ body::before {
   content: "";
   grid-area: top / left / bottom / right;
   z-index: 2;
-  background: url("./assets/livro-varesa.svg?v=1.10.3") center / contain no-repeat;
+  background: url("./assets/livro-varesa.svg?v=1.10.4") center / contain no-repeat;
   pointer-events: none;
 }
 .book-paper {
@@ -400,9 +400,9 @@ main:focus-visible { outline-offset: -2px; }
   /* Preserve both illustrated ends. Only the strip between the clasps stretches. */
   .book-spread::before {
     background:
-      url("./assets/livro-varesa.svg?v=1.10.3#mobile-top") center top / 100% var(--art-top) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.10.3#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.10.3#mobile-middle")
+      url("./assets/livro-varesa.svg?v=1.10.4#mobile-top") center top / 100% var(--art-top) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.10.4#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.10.4#mobile-middle")
         center top calc(var(--art-top) - 1px) / 100% calc(100% - var(--art-top) - var(--art-bottom) + 2px) no-repeat;
   }
   .book-paper { grid-template-rows: auto; }
