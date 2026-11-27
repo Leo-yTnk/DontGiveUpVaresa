@@ -17,6 +17,7 @@ import { validate } from "./validate.mjs";
 const $ = (q) => document.querySelector(q),
   main = $("main"),
   view = $("#view"),
+  flyleaf = $("#flyleaf"),
   sectionNav = $("#section-nav"),
   dialog = $("dialog"),
   sheet = $("#sheet");
@@ -38,6 +39,7 @@ const sections = {
   study: [4, 3, 5, 7],
   more: [8, 9],
 };
+const sectionLabels = { plan: "Planejamento", study: "Estudos", more: "Meu diário" };
 const icons = [
   "M3 11 12 3l9 8v10h-6v-7H9v7H3Z",
   "M3 4q6-2 9 2 4-4 9-2v15q-5-2-9 2-4-4-9-2Zm9 2v15",
@@ -164,16 +166,17 @@ function render() {
   const [section, destinations] = Object.entries(sections).find(([, ids]) =>
     ids.includes(page),
   );
-  for (const control of $("#nav").children)
-    control.toggleAttribute("data-active", control.dataset.section === section);
-  for (const control of $("#nav").querySelectorAll("a")) {
+  for (const control of $("#nav").children) {
     if (control.dataset.section === section)
       control.setAttribute("aria-current", page === destinations[0] ? "page" : "true");
     else control.removeAttribute("aria-current");
   }
-  sectionNav.hidden = section === "home" || section === "more";
-  sectionNav.innerHTML = sectionNav.hidden ? "" : destinations.map((i) => link(i)).join("");
-  main.dataset.page = page;
+  sectionNav.hidden = section === "home";
+  sectionNav.innerHTML = sectionNav.hidden ? "" : destinations.map((i) => link(i, true)).join("");
+  document.querySelector(".book").dataset.section = section;
+  flyleaf.innerHTML = section === "home"
+    ? journalSummary()
+    : '<h2 class="index-title">' + e(sectionLabels[section]) + "</h2>";
   view.innerHTML = [
     home,
     manual,
@@ -186,8 +189,8 @@ function render() {
     achievements,
     settings,
   ][page]();
-  if (page === 0 && s.portrait) {
-    const portrait = view.querySelector("[data-portrait]");
+  if (section === "home" && s.portrait) {
+    const portrait = flyleaf.querySelector("[data-portrait]");
     portrait.src = s.portrait;
     portrait.alt = "Imagem da companheira escolhida pelo estudante";
   }
@@ -199,10 +202,23 @@ const active = () =>
       !m.done &&
       (!m.dependency || s.missions.find((z) => z.id === m.dependency)?.done),
   );
+function journalSummary() {
+  const xp = exp(s), level = 1 + Math.floor(xp / 300);
+  const passed = s.subjects.filter((x) => grade(x, s.prefs).passed).length;
+  return (
+    '<section class="journal-summary" aria-labelledby="adventure-progress-title">' +
+    '<img class="journal-portrait" src="./assets/varesa.webp" width="633" height="1000" data-portrait alt="Varesa, personagem de Genshin Impact">' +
+    '<h2 id="adventure-progress-title">Rank de aventura</h2>' +
+    '<p class="rank-value">' + level + '<span>' + xp + ' EXP total</span></p>' +
+    '<progress aria-label="EXP para o próximo rank" value="' + (xp % 300) + '" max="300"></progress>' +
+    '<p class="rank-caption">' + (xp % 300) + ' / 300 EXP para o próximo rank</p>' +
+    '<dl><div><dt>Disciplinas aprovadas</dt><dd>' + passed + ' / ' + s.subjects.length + '</dd></div>' +
+    '<div><dt>Em recuperação</dt><dd>' + (s.subjects.length - passed) + '</dd></div></dl>' +
+    '<a href="#8">Ver conquistas</a></section>'
+  );
+}
 function home() {
-  let passed = s.subjects.filter((x) => grade(x, s.prefs).passed).length,
-    remaining = s.subjects.length - passed,
-    next = rankSubjects(s)
+  let next = rankSubjects(s)
       .filter((x) => x.date >= today())
       .sort((a, b) => a.date.localeCompare(b.date))[0],
     ms = active()
@@ -222,22 +238,17 @@ function home() {
             "Respira. Escolha um desafio pequeno e eu vou com você.",
             "Até as grandes travessias começam com um passo curtinho.",
           ][new Date().getDate() % 3];
-  const xp = exp(s),
-    level = 1 + Math.floor(xp / 300),
-    nextMission = ms[0];
+  const nextMission = ms[0];
   return (
-    '<section class="hero surface" aria-labelledby="welcome-title">' +
-    '<div class="hero-intro"><p class="welcome-date">' +
+    '<section class="welcome" aria-labelledby="welcome-title"><p class="welcome-date">' +
     e(new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(new Date())) +
     '</p><h1 id="welcome-title">Olá, ' + e(s.name) + '!</h1>' +
-    '<p>' + e(msg) + '</p></div>' +
-    '<img class="hero-portrait" src="./assets/varesa.webp" width="633" height="1000" data-portrait alt="Varesa, personagem de Genshin Impact">' +
-    '</section>' +
+    '<p>' + e(msg) + '</p></section>' +
     (s.isDemo
       ? '<p class="demo-line">Demonstração com notas fictícias. <a href="#9">Importar meu perfil</a></p>'
       : "") +
     '<div class="dashboard-grid">' +
-    '<section class="focus-card surface"><h2>Próximo passo</h2><h3>' +
+    '<section class="focus-card"><h2>Próximo passo</h2><h3>' +
     e(nextMission?.title || "Escolher uma prática") + '</h3>' +
     (nextMission
       ? '<p>' + e(nextMission.category + " · " + nextMission.minutes + " min") + '</p>'
@@ -248,13 +259,6 @@ function home() {
       nextMission?.id || "4",
       false,
     ) + '</section>' +
-    '<section class="adventure-progress surface" aria-labelledby="adventure-progress-title">' +
-    '<div class="progress-heading"><h2 id="adventure-progress-title">Progresso</h2><a href="#8">Ver conquistas</a></div>' +
-    '<p class="rank-value">Rank ' + level + ' <span>· ' + xp + ' EXP total</span></p>' +
-    '<progress aria-label="EXP para o próximo rank" value="' + (xp % 300) + '" max="300"></progress>' +
-    '<p class="rank-caption">' + (xp % 300) + ' / 300 EXP para o próximo rank</p>' +
-    '<dl><div><dt>Disciplinas aprovadas</dt><dd>' + passed + ' / ' + s.subjects.length + '</dd></div>' +
-    '<div><dt>Em recuperação</dt><dd>' + remaining + '</dd></div></dl></section>' +
     panel(
       "Agenda",
       row(
@@ -1068,7 +1072,7 @@ function settings() {
       ) + btn("reset", "Apagar dados locais"),
     ) +
     empty(
-      "Don’t give up Varesa! · 1.2.1 · Projeto de fã independente, sem vínculo com a HoYoverse.",
+      "Don’t give up Varesa! · 1.3.0 · Projeto de fã independente, sem vínculo com a HoYoverse.",
     )
   );
 }
@@ -1164,13 +1168,6 @@ async function act(a, id) {
   switch (a) {
     case "close":
       dialog.close();
-      break;
-    case "menu":
-      show(
-        "Mais",
-        '<nav class="more-links" aria-label="Mais páginas">' +
-          sections.more.map((i) => link(i, true)).join("") + "</nav>",
-      );
       break;
     case "go":
       location.hash = id;
@@ -1725,7 +1722,7 @@ document.addEventListener("click", (ev) => {
   if (ev.target.closest(".skip")) {
     ev.preventDefault();
     main.focus();
-    main.scrollIntoView();
+    main.scrollIntoView({ block: "start" });
   }
 });
 document.addEventListener("change", (ev) => {
@@ -1826,7 +1823,8 @@ window.addEventListener("hashchange", () => {
   if (!s) return;
   if (dialog.open) dialog.close();
   render();
-  main.focus();
+  main.scrollTop = 0;
+  main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 });
 try {
