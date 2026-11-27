@@ -1,17 +1,17 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "1.5.5";
+  cacheName = prefix + "1.5.6";
 const files = [
   "./",
   "./index.html",
-  "./style.css?v=1.5.5",
+  "./style.css?v=1.5.6",
   "./manifest.webmanifest",
-  "./js/app.mjs?v=1.5.5",
+  "./js/app.mjs?v=1.5.6",
   "./js/forms.mjs",
   "./js/core.mjs",
   "./js/store.mjs",
   "./js/validate.mjs",
   "./assets/sigil.svg",
-  "./assets/fonts/plus-jakarta-sans.woff2",
+  "./assets/fonts/prata-latin.woff2",
   "./assets/varesa.webp",
   "./assets/collective-of-plenty.webp",
   "./assets/icon-192.png",

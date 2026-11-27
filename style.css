@@ -1,15 +1,15 @@
 @font-face {
-  font-family: "Plus Jakarta Sans Variable";
-  src: url("./assets/fonts/plus-jakarta-sans.woff2") format("woff2");
-  font-weight: 200 800;
+  font-family: Prata;
+  src: url("./assets/fonts/prata-latin.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 
 /* The journal's paper, bookcloth and ink palette. */
 :root {
   color-scheme: light;
-  --font-body: "Plus Jakarta Sans Variable", system-ui, sans-serif;
-  --font-title: Georgia, "Times New Roman", serif;
+  --font-body: Prata, Georgia, "Times New Roman", serif;
+  --font-title: var(--font-body);
   --canvas: #273f3c;
   --cover: #452919;
   --paper: #efe5e0;
@@ -64,7 +64,8 @@ body {
   isolation: isolate;
   color: var(--ink);
   font: 400 1rem/1.55 var(--font-body);
-  font-synthesis: none;
+  font-synthesis: weight;
+  text-align: start;
   overflow-wrap: anywhere;
 }
 body::before {
@@ -445,7 +446,7 @@ button:disabled { opacity: .55; cursor: default; }
   --tab-glint: #705d76;
   --tab-trim: #b69a89;
   display: grid;
-  grid-template: 25% minmax(0, 1fr) 19.75% / 18% minmax(0, 1fr) var(--tab-covered);
+  grid-template: 25% minmax(0, 1fr) 19.75% / 14% minmax(0, 1fr) var(--tab-covered);
   min-width: 0;
   block-size: clamp(66px, 5.8vw, 88px);
 }
@@ -474,10 +475,6 @@ button:disabled { opacity: .55; cursor: default; }
   stroke: #f1d4a8;
   stroke-width: .42;
   stroke-linejoin: round;
-}
-@media (hover: hover) {
-  .book-tabs a:hover { --tab-face: #54415c; }
-  .book-tabs a[aria-current]:hover { --tab-face: #aa4d66; }
 }
 .book-tabs a:focus-visible { outline-color: #fbdf9e; outline-offset: 1px; }
 
@@ -549,17 +546,27 @@ p { margin: 0 0 var(--space-3); }
 .journal-summary {
   margin-top: 17px;
   padding: 12px 0;
-  text-align: center;
 }
 .journal-portrait {
   display: block;
-  width: 100%;
-  height: clamp(85px, 17dvh, 166px);
-  margin: 0 auto 11px;
+  inline-size: min(100%, 11rem);
+  block-size: auto;
+  aspect-ratio: 633 / 424;
+  margin: 0 0 11px;
+  object-fit: cover;
+  object-position: left top;
+}
+.journal-portrait[data-custom-portrait] {
+  block-size: clamp(85px, 17dvh, 166px);
+  aspect-ratio: auto;
   object-fit: contain;
+  object-position: left center;
 }
 .journal-summary h2 { margin-bottom: 5px; }
 .rank-value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: var(--accent-dark);
   font: 700 2.125rem/1.05 var(--font-title);
   margin-bottom: 7px;
@@ -573,7 +580,6 @@ p { margin: 0 0 var(--space-3); }
 .journal-summary dl > div {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: 7px;
   border-top: 1px solid var(--line);
   padding: 6px 0;
@@ -596,7 +602,7 @@ progress {
 progress::-webkit-progress-bar { background: var(--line); border-radius: 3px; }
 progress::-webkit-progress-value { background: var(--accent); border-radius: 3px; }
 progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
-.welcome { border-bottom: 1px solid var(--line); margin-bottom: 13px; text-align: end; }
+.welcome { border-bottom: 1px solid var(--line); margin-bottom: 13px; }
 .welcome-date::first-letter { text-transform: uppercase; }
 .welcome-date { color: var(--secondary); font-size: var(--text-caption); font-weight: 700; margin-bottom: 7px; }
 .welcome h1 { margin: 0 0 5px; }
@@ -612,7 +618,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
 }
 .mission-ledger header {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
   padding: 3px 6px 8px;
@@ -649,7 +655,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
   width: 1.7em;
   aspect-ratio: 1;
   place-items: center;
-  margin: 0 auto 5px;
+  flex: none;
   border: 1px solid var(--line);
   outline: 1px solid #b7a58b;
   outline-offset: 2px;
@@ -838,27 +844,14 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   .workspace-sections { display: flex; flex-wrap: wrap; gap: 2px 4px; }
   .workspace-sections a { min-height: 44px; font-size: var(--text-caption); padding-inline: 6px; }
   .workspace-sections svg { display: none; }
-  .journal-summary {
-    display: grid;
-    grid-template-columns: minmax(62px, 28%) minmax(0, 1fr);
-    column-gap: 10px;
-    margin: 10px 0 0;
-    padding: 0;
-    align-items: center;
-    text-align: start;
-  }
-  .journal-summary > :not(img) { grid-column: 2; }
-  .journal-portrait { grid-row: 1 / span 6; height: 130px; margin: 0; }
-  .journal-summary h2 { font-size: 1rem; margin: 0; }
+  .journal-summary { margin: 12px 0 0; padding: 0; }
+  .journal-portrait { inline-size: min(100%, 9rem); }
+  .journal-summary h2 { font-size: 1rem; }
   .rank-value { font-size: 1.45rem; }
-  .rank-value strong { display: inline-grid; margin: 0; }
-  .rank-value span { display: inline; margin-inline-start: 8px; }
-  .journal-summary dl { margin: 0 0 4px; }
   .journal-summary a { font-size: var(--text-caption); }
-  .welcome { text-align: start; }
   .mission-ledger li { gap: 5px 8px; grid-template-columns: minmax(0, 1fr) auto; }
   .mission-ledger li > div { grid-row: span 2; }
-  .mission-ledger .mission-exp { justify-self: center; }
+  .mission-ledger .mission-exp { justify-self: start; }
   .mission-ledger li button { padding-inline: 10px; }
   main { overflow: visible; padding: 15px 7px 16px; }
   #view input:not([type="checkbox"]), #view select, #view textarea, dialog input, dialog select, dialog textarea { font-size: 1rem; }

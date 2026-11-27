@@ -192,6 +192,7 @@ function render() {
   if (section === "home" && s.portrait) {
     const portrait = flyleaf.querySelector("[data-portrait]");
     portrait.src = s.portrait;
+    portrait.setAttribute("data-custom-portrait", "");
     portrait.alt = "Imagem da companheira escolhida pelo estudante";
   }
   clock();
@@ -1058,7 +1059,7 @@ function settings() {
       ) + btn("reset", "Apagar dados locais"),
     ) +
     empty(
-      "Don’t give up Varesa! · 1.5.5 · Projeto de fã independente, sem vínculo com a HoYoverse.",
+      "Don’t give up Varesa! · 1.5.6 · Projeto de fã independente, sem vínculo com a HoYoverse.",
     )
   );
 }
