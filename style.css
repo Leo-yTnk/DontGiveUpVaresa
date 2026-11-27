@@ -445,10 +445,7 @@ button:disabled { opacity: .55; cursor: default; }
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   min-width: 0;
-  block-size: clamp(57px, 5.3vw, 79px);
-  color: #fff1d8;
-  font: bold clamp(.85rem, 1.15vw, 1.05rem)/1.1 var(--font-title);
-  text-decoration: none;
+  block-size: clamp(66px, 5.8vw, 88px);
 }
 .book-tabs a[aria-current] {
   --tab-face: #9b435c;
@@ -457,7 +454,7 @@ button:disabled { opacity: .55; cursor: default; }
   --tab-trim: #e9b99c;
 }
 .book-tab-shape,
-.book-tab-label { grid-area: 1 / 1; }
+.book-tab-icon { grid-area: 1 / 1; }
 .book-tabs .book-tab-shape {
   z-index: 0;
   width: 100%;
@@ -466,18 +463,12 @@ button:disabled { opacity: .55; cursor: default; }
   fill: initial;
   stroke: none;
 }
-.book-tab-label {
+.book-tabs .book-tab-icon {
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(4px, .45vw, 7px);
-  padding: 6px 19% 5px 23%;
-  white-space: nowrap;
-}
-.book-tab-label .book-tab-icon {
-  width: clamp(15px, 1.5vw, 23px);
-  height: clamp(15px, 1.5vw, 23px);
+  place-self: center;
+  width: clamp(23px, 2vw, 30px);
+  height: clamp(23px, 2vw, 30px);
+  transform: translate(-4px, 2px);
   stroke: #f1d4a8;
   stroke-width: 1.45;
 }
@@ -792,14 +783,8 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
     gap: clamp(4px, 1.6vw, 10px);
     margin-inline: 4px;
   }
-  .book-tabs a { block-size: 58px; font-size: clamp(.73rem, 3.3vw, 1rem); }
-  .book-tab-label {
-    flex-direction: column;
-    gap: 2px;
-    padding: 7px 5% 6px 17%;
-    text-align: center;
-  }
-  .book-tab-label .book-tab-icon { width: 18px; height: 18px; }
+  .book-tabs a { block-size: 66px; }
+  .book-tabs .book-tab-icon { width: 25px; height: 25px; transform: translate(3px, 2px); }
   .book-spread {
     --paper-frame: 5px;
     --paper-gutter: 6px;
@@ -807,7 +792,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
     --reference-height: 0px;
     grid-template-columns: [left] 8px [paper-left] minmax(0, 1fr) [paper-right cover-right] 8px [right];
     grid-template-rows:
-      [tabs-top] 61px [top] 22px [cover-top] 8px [paper-top] auto
+      [tabs-top] 69px [top] 22px [cover-top] 8px [paper-top] auto
       [paper-bottom] 8px [cover-bottom] 18px [bottom];
   }
   .book-cover { grid-column-end: right; }
