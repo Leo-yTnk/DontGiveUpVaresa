@@ -1059,7 +1059,7 @@ function settings() {
       ) + btn("reset", "Apagar dados locais"),
     ) +
     empty(
-      "Don’t give up Varesa! · 1.6.2 · Projeto de fã independente, sem vínculo com a HoYoverse.",
+      "Don’t give up Varesa! · 1.6.3 · Projeto de fã independente, sem vínculo com a HoYoverse.",
     )
   );
 }

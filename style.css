@@ -111,7 +111,7 @@ button:disabled { opacity: .55; cursor: default; }
 .book {
   --bookmark: clamp(86px, 7.6vw, 116px);
   container-type: inline-size;
-  width: min(calc(100% - 48px), 90vw, 1560px, calc((100dvh - 64px) * 1.83 + var(--bookmark)));
+  width: min(calc(100% - 48px), 90vw, 1560px, calc((100dvh - 64px) * 1598 / 880 + var(--bookmark)));
   margin: max(26px, env(safe-area-inset-top)) auto max(26px, env(safe-area-inset-bottom));
 }
 /* Reference artwork bounds: x 82–1655, y 34–892. */
@@ -798,6 +798,42 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
 .exit { float: right; }
 .complete { text-decoration: line-through; opacity: .7; }
 .timer { font-size: 2.75rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+/* The content grid follows the page bounds in livro-varesa.svg. */
+@media (min-width: 901px) and (min-height: 601px) {
+  .book-spread {
+    --reference-height: calc(var(--art-width) * 880 / 1598);
+    --paper-trim-inline: calc(var(--art-width) * 25 / 1598);
+    --paper-trim-block: calc(var(--art-width) * 30 / 1598);
+    --paper-trim-bottom: calc(var(--art-width) * 30 / 1598);
+    grid-template-columns:
+      [tabs-left] var(--bookmark)
+      [left] calc(var(--art-width) * 75 / 1598)
+      [paper-left] minmax(0, 1fr)
+      [paper-right] calc(var(--art-width) * 160 / 1598) [right];
+    grid-template-rows:
+      [top] calc(var(--art-width) * 83 / 1598)
+      [paper-top] minmax(0, 1fr)
+      [paper-bottom] calc(var(--art-width) * 100 / 1598) [bottom];
+  }
+  .book-spread::before {
+    content: "";
+    grid-area: top / left / bottom / right;
+    background: url("./assets/livro-varesa.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  .book-cover,
+  .book-header-fittings,
+  .book-footer-fittings,
+  .book-clasps,
+  .book-paper-skin,
+  .book-paper-leaf,
+  .book-paper-ornaments { display: none; }
+  .book-tabs {
+    --tab-covered: var(--tab-overlap);
+    margin-inline-end: 0;
+  }
+}
 
 @media (max-width: 900px), (max-height: 600px) {
   body { align-content: start; }

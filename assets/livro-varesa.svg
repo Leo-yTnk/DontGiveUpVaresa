@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="74 30 1598 880" role="img" aria-label="Livro ilustrado com capa marrom, fechos laterais, cartão azul com medalhão dourado e marcador vermelho">
+  <title id="titulo">Livro de Varesa</title>
+  <desc id="descricao">Livro ilustrado com capa marrom, folha em branco de borda ornamental, dois fechos laterais, cartão azul com medalhão dourado e marcador de fita vermelha.</desc>
+  <defs>
+    <linearGradient id="capa-marrom" x2=".10" y2="1" x1=".05" y1="0">
+      <stop stop-color="#654129"/><stop offset=".11" stop-color="#422917"/>
+      <stop offset=".43" stop-color="#56351e"/><stop offset=".78" stop-color="#4a2c19"/>
+      <stop offset="1" stop-color="#36200f"/>
+    </linearGradient>
+    <linearGradient id="chanfro-capa" x1="0" y1="0" x2=".25" y2="1">
+      <stop stop-color="#be8a64"/><stop offset=".065" stop-color="#88573b"/>
+      <stop offset=".38" stop-color="#694229"/><stop offset=".78" stop-color="#855337"/>
+      <stop offset="1" stop-color="#9e694a"/>
+    </linearGradient>
+    <linearGradient id="couro-interno" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#794d32"/><stop offset=".52" stop-color="#604028"/><stop offset="1" stop-color="#75492d"/>
+    </linearGradient>
+    <linearGradient id="bordas-papel" x1="0" y1=".12" x2="0" y2="1">
+      <stop stop-color="#e5cba2"/><stop offset=".07" stop-color="#c69f67"/>
+      <stop offset=".48" stop-color="#cfaa74"/><stop offset=".9" stop-color="#dcbb86"/>
+      <stop offset="1" stop-color="#ae8454"/>
+    </linearGradient>
+    <linearGradient id="folhas-claras" x1="0" y1=".14" x2="1" y2=".8">
+      <stop stop-color="#dec19c"/><stop offset=".18" stop-color="#f7e9d6"/><stop offset=".49" stop-color="#e7d4bb"/>
+      <stop offset=".76" stop-color="#d2ab7d"/><stop offset="1" stop-color="#ead2ac"/>
+    </linearGradient>
+    <radialGradient id="papel" cx=".48" cy=".49" r=".72" gradientTransform="translate(0 .01)">
+      <stop stop-color="#f4ebe9"/><stop offset=".55" stop-color="#f3e9e6"/><stop offset=".84" stop-color="#f2e7e1"/><stop offset="1" stop-color="#eee1d5"/>
+    </radialGradient>
+    <linearGradient id="borda-papel-clara" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff7ed"/><stop offset=".35" stop-color="#f8ede2"/><stop offset=".7" stop-color="#fff7f1"/><stop offset="1" stop-color="#f9ede3"/>
+    </linearGradient>
+    <linearGradient id="tinta-moldura" x1="0" y1="0" x2="1" y2=".9">
+      <stop stop-color="#dfbea3"/><stop offset=".44" stop-color="#d8b79c"/><stop offset=".73" stop-color="#e0c2a9"/><stop offset="1" stop-color="#d9b99d"/>
+    </linearGradient>
+    <linearGradient id="metal-ouro" x1="0" y1=".25" x2="1" y2=".61">
+      <stop stop-color="#986331"/><stop offset=".09" stop-color="#e7b45e"/><stop offset=".21" stop-color="#f3d08a"/>
+      <stop offset=".43" stop-color="#ffe7a0"/><stop offset=".51" stop-color="#fff0bd"/>
+      <stop offset=".56" stop-color="#d5a451"/><stop offset=".75" stop-color="#f0c06b"/>
+      <stop offset=".91" stop-color="#d09a4e"/><stop offset="1" stop-color="#895728"/>
+    </linearGradient>
+    <linearGradient id="cartao-ouro" x1="0" y1="0" x2=".36" y2="1">
+      <stop stop-color="#f5d395"/><stop offset=".12" stop-color="#d6aa6b"/><stop offset=".53" stop-color="#bf8d50"/>
+      <stop offset=".76" stop-color="#efc68b"/><stop offset="1" stop-color="#a97849"/>
+    </linearGradient>
+    <linearGradient id="cartao-azul" x1="0" y1="0" x2=".68" y2="1">
+      <stop stop-color="#2b4861"/><stop offset=".32" stop-color="#365977"/>
+      <stop offset=".73" stop-color="#1b3651"/><stop offset="1" stop-color="#182b43"/>
+    </linearGradient>
+    <radialGradient id="medalhao-aro" cx=".43" cy=".29" r=".74">
+      <stop stop-color="#fff1b7"/><stop offset=".68" stop-color="#f5cc80"/><stop offset=".86" stop-color="#c58b46"/><stop offset="1" stop-color="#a46833"/>
+    </radialGradient>
+    <radialGradient id="medalhao-centro" cx=".37" cy=".27" r=".82">
+      <stop stop-color="#f1c47a"/><stop offset=".66" stop-color="#e1ab60"/><stop offset="1" stop-color="#c28a49"/>
+    </radialGradient>
+    <linearGradient id="marca-pata" x1=".35" y1="0" x2=".68" y2="1">
+      <stop stop-color="#c89155"/><stop offset="1" stop-color="#aa6c39"/>
+    </linearGradient>
+    <linearGradient id="fecho-correia" x1="0" y1="0" x2=".4" y2="1">
+      <stop stop-color="#986447"/><stop offset=".32" stop-color="#653f25"/><stop offset=".72" stop-color="#4e3018"/><stop offset="1" stop-color="#6d4a2b"/>
+    </linearGradient>
+    <linearGradient id="fecho-rebaixo" x1="0" y1="0" x2="1" y2=".36">
+      <stop stop-color="#241407"/><stop offset=".57" stop-color="#513515"/><stop offset=".91" stop-color="#493015"/><stop offset="1" stop-color="#271609"/>
+    </linearGradient>
+    <linearGradient id="fecho-espessura" x1="0" y1="0" x2="1" y2=".66">
+      <stop stop-color="#d9b087"/><stop offset=".4" stop-color="#b68761"/><stop offset=".72" stop-color="#9f6e4e"/><stop offset="1" stop-color="#795239"/>
+    </linearGradient>
+    <linearGradient id="fecho-face" x1="0" y1="0" x2="1" y2=".49">
+      <stop stop-color="#fff0d0"/><stop offset=".25" stop-color="#f0d1a9"/><stop offset=".68" stop-color="#e0b88c"/>
+      <stop offset="1" stop-color="#d9ae82"/>
+    </linearGradient>
+    <linearGradient id="rebite" x1="0" y1="0" x2="1" y2=".75">
+      <stop stop-color="#fff0c9"/><stop offset=".5" stop-color="#e7bf8b"/><stop offset="1" stop-color="#af7e4b"/>
+    </linearGradient>
+    <linearGradient id="fita-vermelha" x1="0" y1="0" x2=".22" y2="1">
+      <stop stop-color="#8f201b"/><stop offset=".14" stop-color="#a62522"/><stop offset=".28" stop-color="#b92d29"/>
+      <stop offset=".66" stop-color="#c4322e"/><stop offset="1" stop-color="#c03730"/>
+    </linearGradient>
+    <linearGradient id="fita-dobra" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#59120e" stop-opacity=".74"/><stop offset="1" stop-color="#8d211c" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="sombra-folhas" x="-.025" y="-.045" width="1.05" height="1.12">
+      <feGaussianBlur stdDeviation="3.6"/>
+    </filter>
+    <filter id="granulado" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".47" numOctaves="3" seed="27" result="ruido"/>
+      <feColorMatrix in="ruido" type="saturate" values="0" result="cinza"/>
+      <feComponentTransfer in="cinza" result="grao">
+        <feFuncA type="linear" slope=".18"/>
+      </feComponentTransfer>
+      <feComposite in="grao" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="fibras-suaves" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".014 .031" numOctaves="3" seed="13" result="fibras"/>
+      <feColorMatrix in="fibras" type="saturate" values="0" result="cinza"/>
+      <feComposite in="cinza" in2="SourceAlpha" operator="in"/>
+    </filter>
+
+    <path id="silhueta-capa" d="M101 87 C149 85 233 88 272 91 Q286 92 296 97 C611 98 1050 99 1368 97 Q1380 90 1395 90 C1460 88 1525 86 1565 87 Q1582 87 1579 106 C1562 191 1555 290 1552 395 C1546 575 1553 729 1571 836 Q1576 852 1562 855 C1251 844 1027 844 830 844 C589 843 338 846 100 856 Q81 858 85 841 C105 744 111 603 110 463 C111 337 104 199 85 109 Q82 90 101 87Z"/>
+    <path id="silhueta-pagina" d="M158 113 Q144 113 144 131 C147 245 149 356 149 465 C149 589 146 690 142 792 Q141 810 157 811 C442 813 648 811 826 810 C991 810 1233 813 1503 811 Q1519 811 1519 793 C1514 669 1512 577 1512 461 C1512 337 1515 226 1518 131 Q1519 113 1503 113 C1246 115 1001 115 832 115 C619 115 379 113 158 113Z"/>
+    <path id="folhas-traseiras" d="M150 111 C361 112 616 117 830 116 S1275 111 1512 112 Q1537 112 1536 133 C1531 235 1524 351 1523 464 C1521 595 1525 710 1535 792 Q1540 820 1516 821 C1250 825 1009 816 828 814 C647 816 409 825 145 821 Q120 822 123 797 C131 692 137 573 137 463 C137 359 133 236 128 138 Q126 114 150 111Z"/>
+    <path id="canto-flor" d="M167 128 C166 133 167 136 164 136 L160 133 C158 133 157 135 159 137 L162 140 L158 143 C156 145 157 147 160 146 L166 143 C169 145 169 148 170 151 C171 154 174 153 174 150 L174 145 C176 143 179 144 182 142 C185 139 182 137 178 137 C174 136 174 133 172 129 C171 126 168 125 167 128Z M159 150 C156 150 155 152 156 155 C158 159 162 159 164 156 C166 153 162 148 159 150Z M183 129 C184 126 187 125 189 126 C191 128 191 132 189 134 C186 136 182 132 183 129Z M181 146 C182 145 184 145 185 147 C186 149 183 152 180 151 C179 150 179 148 181 146Z"/>
+
+    <g id="modelo-fecho">
+      <path d="M1546 244 L1594 239 L1613 255 L1609 383 Q1591 392 1546 391 L1547 355 Q1558 354 1572 349 L1564 279 L1545 280Z" fill="url(#fecho-correia)" stroke="#38200e" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M1549 248 L1588 244 L1583 271 L1548 277Z M1548 357 L1572 351 L1590 377 Q1572 383 1547 381Z" fill="#b07b51" opacity=".28"/>
+      <path d="M1549 248 L1581 245 M1549 358 L1569 354 M1547 385 Q1579 384 1607 379" fill="none" stroke="#c19268" stroke-opacity=".43" stroke-width="2" stroke-linecap="round"/>
+      <path d="M1580 235 Q1585 222 1598 223 L1645 236 Q1653 238 1652 248 L1640 382 Q1638 389 1627 390 L1572 383 Q1564 381 1563 373 L1549 307 Q1548 303 1550 297Z" fill="#2e1b0c" stroke="#28170a" stroke-width="3.8"/>
+      <path d="M1593 247 L1645 253 L1636 372 L1578 374 L1566 308Z" fill="url(#fecho-rebaixo)"/>
+      <path d="M1600 257 L1643 264 L1631 362 L1626 366 L1637 269 L1599 261 L1582 308 L1594 347 L1590 350 L1576 307Z" fill="#26180a" opacity=".73"/>
+      <path d="M1577 232 Q1581 226 1588 226 L1594 225 L1644 237 Q1650 238 1649 245 L1647 261 Q1647 267 1641 269 L1599 260 L1583 304 L1594 348 L1634 355 Q1640 356 1640 363 L1638 380 Q1636 386 1630 387 L1576 381 Q1569 380 1568 373 L1552 308 Q1551 303 1553 298Z" fill="url(#fecho-espessura)" stroke="#805637" stroke-width="2"/>
+      <path d="M1577 233 Q1581 228 1592 226 L1565 302 L1552 304Z" fill="#d0aa85" opacity=".73"/>
+      <path d="M1553 307 L1566 306 L1583 374 L1572 378 Q1569 376 1568 371Z" fill="#a27253" opacity=".60"/>
+      <path d="M1589 232 Q1591 226 1597 227 L1643 238 Q1648 239 1648 245 L1646 261 Q1645 266 1641 265 L1602 257 Q1599 256 1598 260 L1583 302 Q1582 305 1583 308 L1593 349 Q1594 352 1598 352 L1633 356 Q1638 357 1638 363 L1636 379 Q1636 384 1630 384 L1588 378 Q1583 377 1582 373 L1566 308 Q1565 304 1567 300Z" fill="url(#fecho-face)" stroke="#b6855f" stroke-width="1.8"/>
+      <path d="M1642 240 L1598 229 Q1593 228 1591 234 L1569 301 Q1567 305 1568 309 L1584 371 Q1585 375 1589 375 M1596 352 L1632 358 Q1636 358 1636 363" fill="none" stroke="#fff2d2" stroke-opacity=".67" stroke-width="2.7" stroke-linecap="round"/>
+      <path d="M1598 255 Q1600 253 1605 254 L1642 262 M1589 375 L1630 381" fill="none" stroke="#b48560" stroke-opacity=".58" stroke-width="2" stroke-linecap="round"/>
+      <g transform="rotate(3 1605 304)">
+        <ellipse cx="1605" cy="305" rx="13.3" ry="21" fill="#251507" opacity=".88"/>
+        <ellipse cx="1605" cy="304" rx="10.1" ry="18.7" fill="url(#rebite)" stroke="#f3d4a5" stroke-width="1.65"/>
+        <ellipse cx="1605" cy="304" rx="7.15" ry="15.5" fill="none" stroke="#c99560" stroke-width=".9" opacity=".64"/>
+        <path d="M1598.6 298 C1600 289 1605 287 1608 289 M1608 316 Q1605 320 1601 318" fill="none" stroke="#fff3cd" stroke-width="1.4" stroke-linecap="round" opacity=".60"/>
+      </g>
+    </g>
+  </defs>
+
+  <g inkscape:groupmode="layer" id="capa" inkscape:label="Capa de couro" aria-label="Capa de couro">
+    <use href="#silhueta-capa" xlink:href="#silhueta-capa" fill="url(#capa-marrom)" stroke="#2e1a0c" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M102 95 C152 93 228 97 275 98 Q287 98 297 101 C630 105 1030 103 1368 101 Q1380 95 1396 96 L1557 94 Q1570 93 1566 109 C1549 204 1540 349 1540 464 C1539 614 1545 735 1559 834 Q1562 844 1551 844 C1306 836 1046 831 830 831 C603 831 349 835 109 845 Q98 845 101 833 C119 745 123 607 123 460 C120 315 117 196 101 113 Q98 98 102 95Z" fill="url(#chanfro-capa)" stroke="#56341e" stroke-width="2.6"/>
+    <path d="M114 104 C192 103 253 107 295 107 C635 110 1090 109 1369 107 Q1386 102 1400 102 L1550 102 Q1559 102 1556 111 C1539 214 1534 349 1533 463 C1531 597 1535 728 1552 830 Q1555 837 1547 838 C1292 830 1040 825 828 825 C594 826 338 831 113 838 Q106 839 109 830 C125 741 130 608 130 460 C128 328 123 200 109 116 Q106 105 114 104Z" fill="url(#couro-interno)" stroke="#b17a53" stroke-opacity=".24" stroke-width="2"/>
+    <path d="M96 92 Q133 88 273 94 M296 99 Q526 101 730 100 M1272 101 L1367 99 Q1380 92 1415 92 L1567 91 M108 121 Q123 234 125 359 M123 574 Q119 737 104 828 Q102 838 108 840 M110 842 Q428 831 754 832 M900 832 Q1237 830 1549 842 Q1559 842 1556 835 M1560 112 Q1550 163 1546 223" fill="none" stroke="#c08861" stroke-opacity=".39" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M91 122 Q110 222 113 383 M112 597 Q108 742 91 836 M1565 116 Q1554 177 1550 232 M1549 743 Q1556 791 1564 835 M108 851 Q443 839 751 839 M902 839 Q1249 840 1557 851" fill="none" stroke="#2b170a" stroke-opacity=".55" stroke-width="2"/>
+    <use href="#silhueta-capa" xlink:href="#silhueta-capa" fill="#fff" filter="url(#granulado)" opacity=".43"/>
+  </g>
+
+  <g inkscape:groupmode="layer" id="fechos-laterais" inkscape:label="Fechos laterais" aria-label="Fechos laterais">
+    <g id="fecho-superior"><use href="#modelo-fecho" xlink:href="#modelo-fecho"/></g>
+    <g id="fecho-inferior" transform="matrix(1.04 -.078 .027 1.065 -78.4 442.4)"><use href="#modelo-fecho" xlink:href="#modelo-fecho"/></g>
+  </g>
+
+  <g inkscape:groupmode="layer" id="encaixe-superior" inkscape:label="Encaixe dourado superior" aria-label="Encaixe dourado superior">
+    <path d="M732 101 Q732 90 744 88 Q750 86 757 91 C783 101 869 103 899 91 Q910 85 918 94 Q922 99 917 105 L892 120 L765 121Z" fill="#39200d" stroke="#301a0a" stroke-width="2"/>
+    <path d="M739 99 Q741 90 749 91 C774 101 798 101 831 102 C866 102 888 98 904 91 Q912 88 916 98 L915 101 Q907 100 902 106 C888 117 854 117 830 117 C791 117 765 115 754 106 Q748 101 739 102Z" fill="url(#metal-ouro)" stroke="#946235" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M743 98 Q744 92 749 94 C775 103 801 104 830 104 C861 104 890 100 906 94 Q912 92 913 97" stroke="#ffebad" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M757 102 C782 110 802 111 833 111 C866 111 890 107 901 102 C884 113 861 114 833 115 C804 115 773 113 757 102Z" fill="#a76e2c" opacity=".39"/>
+  </g>
+
+  <g inkscape:groupmode="layer" id="encaixe-inferior" inkscape:label="Encaixe dourado inferior" aria-label="Encaixe dourado inferior">
+    <path d="M750 816 C774 806 876 806 901 816 L911 840 C903 857 871 862 827 862 C785 861 753 855 744 842Z" fill="#281606" stroke="#34200d" stroke-width="2"/>
+    <path d="M750 834 C777 847 876 852 902 834 L910 840 C904 853 872 860 828 860 C788 860 755 853 746 842Z" fill="url(#metal-ouro)" stroke="#70451e" stroke-width="2.5"/>
+    <path d="M751 840 C777 854 875 858 905 840 M768 847 Q800 854 830 853 Q866 853 891 847" fill="none" stroke="#ffdb8e" stroke-opacity=".73" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M754 817 C778 807 881 808 899 816 L896 832 Q891 846 828 848 Q773 847 758 835Z" fill="#674321"/>
+    <path d="M768 814 C790 806 870 808 886 813 L885 830 C877 843 792 848 772 833Z" fill="#241408" stroke="#43260f" stroke-width="2.8"/>
+  </g>
+
+  <g inkscape:groupmode="layer" id="cartao" inkscape:label="Cartão azul com aro dourado" aria-label="Cartão azul com aro dourado">
+    <g transform="rotate(6.2 944 100)">
+      <path d="M940 143 L940 62 Q940 38 962 37 L1240 37 Q1260 37 1262 55 L1266 139Z" fill="#462b17" stroke="#332012" stroke-width="3"/>
+      <path d="M944 140 L944 61 Q944 42 962 41 L1240 41 Q1257 41 1258 58 L1262 139Z" fill="url(#cartao-ouro)" stroke="#b07e45" stroke-width="2.3"/>
+      <path d="M947 121 L947 62 Q947 45 963 44 H1239 Q1253 44 1255 57" fill="none" stroke="#ffe7b0" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M953 121 V64 Q953 50 966 50 H1240 Q1250 50 1250 63 V124" fill="none" stroke="#eac690" stroke-opacity=".53" stroke-width="1.3"/>
+      <path d="M960 141 L961 67 Q961 60 968 60 L1237 60 Q1244 60 1244 67 L1247 141Z" fill="url(#cartao-azul)" stroke="#634424" stroke-width="3.6"/>
+      <path d="M965 133 V69 Q965 65 970 65 H1236 Q1240 65 1240 70 L1242 127" fill="none" stroke="#56748a" stroke-opacity=".68" stroke-width="2.2"/>
+      <path d="M1000 92 V82 Q1000 75 1008 75 H1215 Q1224 75 1224 82 V91 M971 114 V102 Q971 98 978 96 L984 93" fill="none" stroke="#b59359" stroke-opacity=".95" stroke-width="3" stroke-linecap="round"/>
+      <path d="M974 73 Q980 75 987 74 Q984 81 989 87 Q981 85 975 86 Q977 80 974 73Z M990 86 L995 89 L993 93 L987 90Z" fill="#c09b5d"/>
+      <circle cx="993" cy="74" r="2.55" fill="#b89559"/>
+      <circle cx="975" cy="91" r="2.1" fill="#c49e60"/>
+      <path d="M995 118 L1128 68 H1175 L1040 125Z M1130 118 L1226 72 H1239 L1158 124Z" fill="#7293a5" opacity=".057"/>
+    </g>
+  </g>
+
+  <g inkscape:groupmode="layer" id="medalhao" inkscape:label="Medalhão com marca de pata" aria-label="Medalhão com marca de pata" transform="rotate(4 1180 104)">
+    <ellipse cx="1181" cy="104" rx="56.6" ry="56.2" fill="#6d4726" stroke="#3d2819" stroke-width="3.1"/>
+    <ellipse cx="1180" cy="104" rx="52.1" ry="52.7" fill="url(#medalhao-aro)" stroke="#ca9756" stroke-width="2.6"/>
+    <ellipse cx="1180" cy="104" rx="42" ry="43" fill="url(#medalhao-centro)" stroke="#c58d4e" stroke-width="1.5"/>
+    <path d="M1131 105 C1132 75 1151 55 1179 53 C1203 52 1224 69 1229 91" stroke="#ffefb5" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <path d="M1136 104 C1137 77 1156 58 1179 57 C1200 56 1219 71 1224 87" stroke="#fff0ad" stroke-opacity=".62" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <g fill="url(#marca-pata)" stroke="#a56b38" stroke-opacity=".34" stroke-width="1">
+      <path d="M1162 95 C1167 99 1163 107 1157 105 C1151 104 1148 99 1151 94 C1154 90 1159 91 1162 95Z"/>
+      <path d="M1176 83 C1180 87 1177 94 1173 94 C1167 94 1163 89 1164 84 C1165 78 1172 77 1176 83Z"/>
+      <path d="M1195 80 C1198 84 1197 91 1193 93 C1188 95 1183 90 1184 85 C1184 79 1190 76 1195 80Z"/>
+      <path d="M1208 92 C1211 95 1209 102 1205 104 C1200 106 1196 101 1198 97 C1199 92 1204 89 1208 92Z"/>
+      <path d="M1167 108 C1171 102 1178 97 1184 98 C1190 98 1197 102 1200 108 C1203 114 1200 122 1193 123 C1188 124 1185 120 1180 120 C1176 120 1171 124 1166 121 C1161 118 1163 112 1167 108Z"/>
+    </g>
+    <path d="M1164 113 Q1169 104 1178 101 M1152 95 Q1154 92 1158 94 M1166 85 Q1166 81 1170 81" fill="none" stroke="#efbd7d" stroke-opacity=".38" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+
+  <g inkscape:groupmode="layer" id="bloco-de-folhas" inkscape:label="Camadas de folhas" aria-label="Camadas de folhas">
+    <use href="#folhas-traseiras" xlink:href="#folhas-traseiras" fill="#281608" transform="translate(0 3)" filter="url(#sombra-folhas)" opacity=".76"/>
+    <use href="#folhas-traseiras" xlink:href="#folhas-traseiras" fill="url(#bordas-papel)" stroke="#9d784e" stroke-width="1.8"/>
+    <path d="M152 114 C370 114 614 118 830 117 C1039 117 1271 114 1509 114 Q1532 114 1532 134 C1527 235 1520 346 1519 463 C1518 597 1523 713 1531 795 Q1534 817 1515 818 C1262 820 1018 815 828 813 C646 814 410 821 146 818 Q125 818 128 796 C134 692 141 574 141 463 C141 351 139 233 132 138 Q130 116 152 114Z" fill="url(#folhas-claras)" stroke="#e3c496" stroke-width="1.5"/>
+    <path d="M151 116 C377 116 611 117 830 118 C1048 117 1282 115 1510 116 Q1526 116 1526 134 C1522 231 1516 356 1516 463 C1516 592 1520 709 1526 794 Q1528 815 1511 815 C1248 817 1000 813 828 812 C627 813 402 818 149 815 Q130 815 132 797 C139 683 144 570 144 462 C144 355 141 237 136 136 Q134 118 151 116Z" fill="#e8d4ba" stroke="#bb925d" stroke-opacity=".64" stroke-width="1.8"/>
+    <path d="M152 115 Q139 118 140 138 C145 252 146 379 146 469 C146 616 142 722 137 795 Q135 814 150 814 C395 818 640 813 829 812 C1021 814 1264 818 1510 815 Q1526 814 1524 795 C1517 694 1515 570 1515 459 C1515 343 1521 225 1523 135 Q1524 118 1509 115" fill="none" stroke="#f9ecd9" stroke-opacity=".69" stroke-width="2.4"/>
+    <path d="M130 730 L126 796 Q123 819 145 819 M1519 819 Q1534 818 1533 800 L1530 736 M416 820 Q630 816 721 814 M965 815 Q1173 819 1339 820" fill="none" stroke="#ad8254" stroke-width="1.3" stroke-opacity=".58" stroke-linecap="round"/>
+  </g>
+
+  <g inkscape:groupmode="layer" id="pagina-superior" inkscape:label="Página em branco" aria-label="Página em branco">
+    <use href="#silhueta-pagina" xlink:href="#silhueta-pagina" fill="url(#papel)"/>
+    <use href="#silhueta-pagina" xlink:href="#silhueta-pagina" fill="#fff" filter="url(#fibras-suaves)" opacity=".024"/>
+    <use href="#silhueta-pagina" xlink:href="#silhueta-pagina" fill="#fff" filter="url(#granulado)" opacity=".21"/>
+    <use href="#silhueta-pagina" xlink:href="#silhueta-pagina" fill="none" stroke="url(#borda-papel-clara)" stroke-width="3.1"/>
+    <path d="M148 174 L148 136 Q148 118 159 117 C393 117 621 118 828 118 C1050 118 1271 118 1501 117 Q1511 117 1513 126 M145 771 L145 792 Q144 807 159 807 C408 807 629 809 829 807 C1024 807 1227 810 1500 808 Q1514 808 1515 793" fill="none" stroke="#fffaf4" stroke-opacity=".68" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+
+  <g inkscape:groupmode="layer" id="ornamentos-pagina" inkscape:label="Moldura dupla e quatro ornamentos" aria-label="Moldura dupla e quatro ornamentos">
+    <g fill="none" stroke="url(#tinta-moldura)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M187 130 C399 131 610 131 831 131 C1033 131 1249 131 1476 130 M1502 155 C1501.5 272 1502 363 1502 460 C1502 558 1502 669 1502 768 M1476 791 C1261 790.5 1045 790 830 790 C620 790 393 791 187 791 M159 768 C159.5 656 159.5 557 159.5 460 C159.5 354 159.5 256 159 155" stroke-width="3.1" opacity=".88"/>
+      <path d="M190 139 C412 139.5 617 140 831 140 C1059 140 1265 139.7 1472 139 C1475 150 1485 157 1494 158 L1494 763 C1485 764 1476 771 1472 781 C1261 781.5 1044 781 830 781 C623 781 404 781 190 781 C187 771 178 764 168 763 L168 158 C178 157 186 150 190 139Z" stroke-width="2.65"/>
+      <path d="M196 142 C420 142 627 143 831 142.5 C1037 142 1240 142 1466 142 M1466 784 C1260 784.5 1055 784 830 784 C637 784 398 784 196 784 M171 165 V755 M1491 165 V755" stroke="#fff5ea" stroke-opacity=".48" stroke-width="1"/>
+    </g>
+    <g fill="url(#tinta-moldura)">
+      <use href="#canto-flor" xlink:href="#canto-flor"/>
+      <use href="#canto-flor" xlink:href="#canto-flor" transform="translate(1662 0) scale(-1 1)"/>
+      <use href="#canto-flor" xlink:href="#canto-flor" transform="translate(0 921) scale(1 -1)"/>
+      <use href="#canto-flor" xlink:href="#canto-flor" transform="translate(1662 921) scale(-1 -1)"/>
+    </g>
+  </g>
+
+  <g inkscape:groupmode="layer" id="marcador" inkscape:label="Marcador vermelho" aria-label="Marcador vermelho" transform="translate(38 0) scale(1 .9) translate(0 90)">
+    <path d="M1035 814 L1121 814 L1123 891 L1078 875 L1033 890Z" fill="#571610" opacity=".68" transform="translate(1 1)"/>
+    <path d="M1036 813.8 L1119.8 814 L1120.6 887.8 L1078.3 872.8 L1035 887.9Z" fill="url(#fita-vermelha)" stroke="#791e17" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M1038 814 L1119 814 L1119 829 Q1076 820 1037 830Z" fill="url(#fita-dobra)"/>
+    <path d="M1038 815 L1040 883 L1078 869 L1116 883 L1117 817" fill="none" stroke="#ed6554" stroke-opacity=".43" stroke-width="1.65" stroke-linejoin="round"/>
+    <path d="M1041 884 L1078 871 L1117 885" fill="none" stroke="#652018" stroke-opacity=".68" stroke-width="1.5"/>
+    <path d="M1037 814 H1119 V887 L1078 872 L1036 887Z" fill="#fff" filter="url(#granulado)" opacity=".20"/>
+  </g>
+</svg>
