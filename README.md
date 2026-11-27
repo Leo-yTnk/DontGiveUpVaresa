@@ -1,4 +1,4 @@
-# Don’t give up Varesa! · 1.4.1
+# Don’t give up Varesa! · 1.5.0
 
 Every challenge is another step toward victory.
 
@@ -21,6 +21,7 @@ Sirva a raiz com `python3 -m http.server 8000` e abra http://localhost:8000. Nã
 - O backup de tipo `backup` reúne disciplinas, contatos, missões, sessões, calendário e histórico. A cor de destaque do diário é uma preferência do navegador. Backups podem conter dados pessoais. Guarde-os fora do repositório.
 - Para um retrato privado, use **Configurações → Imagem da companheira**. A opção **Restaurar Varesa** volta à ilustração padrão em `assets/varesa.webp`.
 - A interface usa HTML, CSS e módulos ES. `js/core.mjs` concentra os cálculos e a priorização, `js/validate.mjs` valida os arquivos, `js/store.mjs` cuida do IndexedDB e `js/forms.mjs` dos campos acessíveis.
+- A encadernação vetorial fica em `index.html`. A versão compacta usa uma página de altura flexível em `style.css` e reutiliza os ornamentos do SVG no próprio HTML.
 
 ## Cálculos e planejamento
 
