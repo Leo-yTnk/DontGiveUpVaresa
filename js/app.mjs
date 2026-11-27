@@ -14,6 +14,9 @@ import { read, write } from "./store.mjs";
 import { f, fields, values, choices, marks, required } from "./forms.mjs";
 import { validate } from "./validate.mjs";
 import { adventure, awardExpedition, DAILY_REWARD, DAILY_TARGET, expedition, RANK_EXP } from "./expedition.mjs";
+import { recoverySchedule, recoveryStudy } from "./recovery.mjs";
+import { schoolSubject } from "../data/recuperacao-2026.mjs";
+import { studyGuides } from "../data/resumos-2026.mjs";
 import { btn, heading, panel, row, stats, folios, empty, kicker, progressMeter } from "./ui.mjs";
 const $ = (q) => document.querySelector(q),
   main = $("main"),
@@ -33,11 +36,13 @@ const pages = [
   "Simulador de notas",
   "Conquistas",
   "Configurações",
+  "Cronograma",
+  "Resumos",
 ];
 const sections = {
   home: [0],
-  plan: [2, 6, 1],
-  study: [4, 3, 5, 7],
+  plan: [2, 6, 10, 1],
+  study: [4, 11, 3, 5, 7],
   more: [8, 9],
 };
 const sectionLabels = {
@@ -149,6 +154,8 @@ function render() {
     simulator,
     achievements,
     settings,
+    () => recoverySchedule(s, detail),
+    () => recoveryStudy(detail),
   ][page]();
   clock();
 }
@@ -229,6 +236,7 @@ function home() {
             <p class="muted">Próxima prova · ${date(next.date)}</p>
             <a class="text-link" href="#3/${e(next.id)}">Ver disciplina <span aria-hidden="true">→</span></a>`
           : `<p class="muted">Sem provas com data confirmada.</p>`}
+        <a class="text-link" href="#10">Cronograma da recuperação →</a>
         <a class="record-action" href="#6">Calendário${todayEvents ? ` · ${todayEvents} hoje` : ""} <span aria-hidden="true">→</span></a>
       </section>
     </div>
@@ -366,6 +374,7 @@ function subjects() {
       (entries.length ? `<div class="subject-archive">${entries.join("")}</div>` : empty("Adicione uma disciplina para começar."));
   }
   const result = grade(subject, s.prefs);
+  const studyId = schoolSubject(subject.name);
   const contact = s.contacts.find((item) => item.sid === subject.id);
   const target = subject.target ?? (result.min == null ? null : Math.min(10, result.min + s.prefs.margin));
   const topics = (subject.topics || []).map((topic) =>
@@ -380,7 +389,10 @@ function subjects() {
     <header class="page-heading subject-heading" data-element="${e(subject.element)}">
       <div class="subject-mark">${elementIcon(subject.element)}</div>
       <div><p class="eyebrow">${e(subject.element)}</p><h1>${e(subject.name)}</h1></div>
-      <div class="actions">${btn("subjectEdit", "Editar disciplina", subject.id)}</div>
+      <div class="actions">
+        ${Object.hasOwn(studyGuides, studyId) ? `<a class="button button--secondary" href="#11/${studyId}">Ver resumo</a>` : ""}
+        ${btn("subjectEdit", "Editar disciplina", subject.id)}
+      </div>
     </header>` +
     stats(
       ["Média anual", num(result.ma)],
@@ -462,7 +474,7 @@ function domains() {
       btn("question", "Editar", question.id)),
   ).join("");
 
-  return heading("Prática") +
+  return heading("Prática", '<a class="text-link" href="#11">Resumos da recuperação →</a>') +
     folios(
       session ? practice() : training,
       panel("Sessão de foco", focus) +
@@ -680,7 +692,7 @@ function calendar() {
         '<span aria-hidden="true"></span>'.repeat(new Date(days[0] + "T12:00:00").getDay())
       }${dayButtons}</div>`
     : "";
-  return heading("Calendário", btn("event", "Adicionar evento", "", false)) +
+  return heading("Calendário", '<a class="text-link" href="#10">Cronograma da recuperação →</a>' + btn("event", "Adicionar evento", "", false)) +
     `<div class="control-bar calendar-controls">${controls}</div>` +
     folios(
       `<section class="period-sheet surface" aria-label="Selecionar período">
@@ -884,7 +896,7 @@ function settings() {
         ${btn("reset", "Apagar dados locais")}
       </section>`,
     ) +
-    '<p class="app-version">Don’t give up Varesa! · 1.11.2 · Projeto de fã independente.</p>';
+    '<p class="app-version">Don’t give up Varesa! · 1.12.0 · Projeto de fã independente.</p>';
 }
 function download(filename, content, type) {
   let url = URL.createObjectURL(new Blob([content], { type })),

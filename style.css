@@ -88,7 +88,7 @@ body::before {
   content: "";
   grid-area: top / left / bottom / right;
   z-index: 2;
-  background: url("./assets/livro-varesa.svg?v=1.11.2") center / contain no-repeat;
+  background: url("./assets/livro-varesa.svg?v=1.12.0") center / contain no-repeat;
   pointer-events: none;
 }
 .book-paper {
@@ -421,9 +421,9 @@ main:focus-visible { outline-offset: -2px; }
   /* Both illustrated ends retain the SVG scale. The undecorated strip joins them. */
   .book-spread::before {
     background:
-      url("./assets/livro-varesa.svg?v=1.11.2#mobile-top") center top / 100% var(--art-top) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.11.2#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.11.2#mobile-middle")
+      url("./assets/livro-varesa.svg?v=1.12.0#mobile-top") center top / 100% var(--art-top) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.12.0#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.12.0#mobile-middle")
         center top calc(var(--art-top) - 1px) / 100% calc(100% - var(--art-top) - var(--art-bottom) + 2px) no-repeat;
   }
 
@@ -496,3 +496,53 @@ main:focus-visible { outline-offset: -2px; }
 .medal-entry .status-done { color: var(--positive); }
 .medal-entry strong { display: block; font-weight: 650; }
 .medal-entry small { display: block; }
+
+.recovery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3, 12px);
+  margin-block: 12px;
+}
+
+.recovery-grid > .panel {
+  align-self: start;
+  margin-block: 0;
+}
+
+.recovery-filters {
+  margin-block: 12px;
+  flex-wrap: wrap;
+}
+
+.recovery-event[data-exam] > .row {
+  border-inline-start: 3px solid currentColor;
+  padding-inline-start: 8px;
+}
+
+.recovery-notes {
+  padding-inline-start: 1.3em;
+}
+
+.recovery-notes li + li {
+  margin-block-start: 0.5em;
+}
+
+.recovery-answer {
+  margin-block: 0.75em;
+}
+
+.recovery-answer summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.recovery-study-link {
+  display: flex;
+  justify-content: space-between;
+}
+
+@media (max-width: 760px) {
+  .recovery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
