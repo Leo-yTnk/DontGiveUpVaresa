@@ -8,7 +8,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./assets/sigil.svg" />
     <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-    <link rel="stylesheet" href="./style.css?v=1.6.4" />
+    <link rel="stylesheet" href="./style.css?v=1.6.5" />
   </head>
   <body>
     <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -16,33 +16,53 @@
       <div class="book-spread">
         <svg class="book-tab-definitions" width="0" height="0" aria-hidden="true" focusable="false">
           <defs>
-            <path id="bookmark-contour"
-              d="M155 9H29C23 9 18 6 12 3 6 0 3 2 3.5 8c.8 9 5.7 18 13.5 23.5v23c0 11 5.6 16 16.5 16H155Z" />
-            <g id="bookmark-shape">
-              <use href="#bookmark-contour" transform="translate(0 3)" fill="#27191f" fill-opacity=".24" />
-              <use href="#bookmark-contour" fill="var(--tab-face)" stroke="var(--tab-edge)"
-                stroke-width="2.5" stroke-linejoin="round" />
-              <path d="M28 13H154" fill="none" stroke="var(--tab-glint)" stroke-width="1.6" />
-              <path fill="none" stroke="var(--tab-trim)" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"
-                d="M154 19H38c-6.8 0-12.8-2.2-20.5-7.2 2.7 6 6.1 10.4 11.6 14.5M154 61H37c-5.1 0-9-3.1-9-8.1V37l5.6 2.9c-2.7-5.2-6.1-8.5-10.2-11.3" />
+            <linearGradient id="tab-brass" x1="0" y1="0" x2=".36" y2="1">
+              <stop stop-color="#f5d395"/><stop offset=".12" stop-color="#d6aa6b"/><stop offset=".53" stop-color="#bf8d50"/>
+              <stop offset=".76" stop-color="#efc68b"/><stop offset="1" stop-color="#a97849"/>
+            </linearGradient>
+            <linearGradient id="tab-blue" x1="0" y1="0" x2=".68" y2="1">
+              <stop stop-color="#2b4861"/><stop offset=".32" stop-color="#365977"/>
+              <stop offset=".73" stop-color="#1b3651"/><stop offset="1" stop-color="#182b43"/>
+            </linearGradient>
+            <linearGradient id="tab-red" x1="0" y1="0" x2=".22" y2="1">
+              <stop stop-color="#8f201b"/><stop offset=".14" stop-color="#a62522"/><stop offset=".28" stop-color="#b92d29"/>
+              <stop offset=".66" stop-color="#c4322e"/><stop offset="1" stop-color="#c03730"/>
+            </linearGradient>
+            <path id="tab-side-edge" d="M156 7H24L14 11Q5 14 5 24V54Q5 64 15 67L24 70H156Z" />
+            <path id="tab-side-face" d="M156 13H25L16 16Q11 18 11 25V53Q11 60 17 62L25 64H156Z" />
+            <g id="tab-side">
+              <use href="#tab-side-edge" transform="translate(0 3)" fill="#2e1a0c" opacity=".32" />
+              <use href="#tab-side-edge" fill="url(#tab-brass)" stroke="#634424" stroke-width="2.6" stroke-linejoin="round" />
+              <use href="#tab-side-face" fill="url(#tab-blue)" stroke="#263742" stroke-width="1.8" />
+              <use href="#tab-side-face" fill="url(#tab-red)" stroke="#791e17" stroke-width="1.8"
+                opacity="var(--tab-selected-opacity, 0)" />
+              <path d="M156 17H27L19 20Q15 21 15 27V51Q15 56 20 58L27 60H156"
+                fill="none" stroke="var(--tab-inlay)" stroke-width="1.25" stroke-linejoin="round" />
+              <path d="M8 22Q9 16 16 13L24 10H156" fill="none" stroke="#fff0c9"
+                stroke-opacity=".57" stroke-width="1.35" stroke-linecap="round" />
             </g>
-            <path id="bookmark-compact-contour"
-              d="M4 8Q3 3 7 4l8 4h64q6 0 6 6v36q0 6-6 6H15q-8 0-8-8V20Z" />
-            <g id="bookmark-compact-shape">
-              <use href="#bookmark-compact-contour" transform="translate(0 2)" fill="#27191f" fill-opacity=".24" />
-              <use href="#bookmark-compact-contour" fill="var(--tab-face)" stroke="var(--tab-edge)" stroke-width="2" />
-              <path fill="none" stroke="var(--tab-trim)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"
-                d="M10 11l6 4h62q1 0 1 2v31q0 2-2 2H17q-4 0-4-4V23l4 2" />
+            <path id="tab-top-edge" d="M5 19Q5 13 11 11L19 7H69L77 11Q83 13 83 19V44Q83 49 77 51L69 55H19L11 51Q5 49 5 44Z" />
+            <path id="tab-top-face" d="M10 20Q10 16 14 15L20 12H68L74 15Q78 16 78 20V43Q78 46 74 47L68 50H20L14 47Q10 46 10 43Z" />
+            <g id="tab-top">
+              <use href="#tab-top-edge" transform="translate(0 3)" fill="#2e1a0c" opacity=".32" />
+              <use href="#tab-top-edge" fill="url(#tab-brass)" stroke="#634424" stroke-width="2" stroke-linejoin="round" />
+              <use href="#tab-top-face" fill="url(#tab-blue)" stroke="#263742" stroke-width="1.35" />
+              <use href="#tab-top-face" fill="url(#tab-red)" stroke="#791e17" stroke-width="1.35"
+                opacity="var(--tab-selected-opacity, 0)" />
+              <path d="M14 21Q14 19 16 18L21 15H67L72 18Q74 19 74 21V42Q74 44 72 45L67 47H21L16 45Q14 44 14 42Z"
+                fill="none" stroke="var(--tab-inlay)" stroke-width="1" stroke-linejoin="round" />
+              <path d="M7 19Q8 15 12 13L20 9H68L76 13" fill="none" stroke="#fff0c9"
+                stroke-opacity=".57" stroke-width="1.1" stroke-linecap="round" />
             </g>
           </defs>
         </svg>
         <nav id="nav" class="book-tabs" aria-label="Navegação principal">
           <a href="#0" data-section="home" aria-label="Início" title="Início">
             <svg class="book-tab-shape" viewBox="0 0 156 76" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <use href="#bookmark-shape"></use>
+              <use href="#tab-side"></use>
             </svg>
             <svg class="book-tab-shape-compact" viewBox="0 0 88 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <use href="#bookmark-compact-shape"></use>
+              <use href="#tab-top"></use>
             </svg>
             <svg class="book-tab-icon" viewBox="-0.5 -0.5 17 17" aria-hidden="true" focusable="false">
               <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4z" />
@@ -50,10 +70,10 @@
           </a>
           <a href="#2" data-section="plan" aria-label="Planejar" title="Planejar">
             <svg class="book-tab-shape" viewBox="0 0 156 76" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <use href="#bookmark-shape"></use>
+              <use href="#tab-side"></use>
             </svg>
             <svg class="book-tab-shape-compact" viewBox="0 0 88 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <use href="#bookmark-compact-shape"></use>
+              <use href="#tab-top"></use>
             </svg>
             <svg class="book-tab-icon" viewBox="-0.5 -0.5 17 17" aria-hidden="true" focusable="false">
               <path d="M9.5 0a.5.5 0 0 1 .5.5.5.5 0 0 0 .5.5.5.5 0 0 1 .5.5V2a.5.5 0 0 1-.5.5h-5A.5.5 0 0 1 5 2v-.5a.5.5 0 0 1 .5-.5.5.5 0 0 0 .5-.5.5.5 0 0 1 .5-.5z" />
@@ -63,10 +83,10 @@
           </a>
           <a href="#4" data-section="study" aria-label="Estudar" title="Estudar">
             <svg class="book-tab-shape" viewBox="0 0 156 76" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <use href="#bookmark-shape"></use>
+              <use href="#tab-side"></use>
             </svg>
             <svg class="book-tab-shape-compact" viewBox="0 0 88 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <use href="#bookmark-compact-shape"></use>
+              <use href="#tab-top"></use>
             </svg>
             <svg class="book-tab-icon" viewBox="-0.5 -0.9 17 17" aria-hidden="true" focusable="false">
               <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783" />
@@ -74,10 +94,10 @@
           </a>
           <a href="#8" data-section="more" aria-label="Mais" title="Mais">
             <svg class="book-tab-shape" viewBox="0 0 156 76" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <use href="#bookmark-shape"></use>
+              <use href="#tab-side"></use>
             </svg>
             <svg class="book-tab-shape-compact" viewBox="0 0 88 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <use href="#bookmark-compact-shape"></use>
+              <use href="#tab-top"></use>
             </svg>
             <svg class="book-tab-icon" viewBox="-0.5 -0.5 17 17" aria-hidden="true" focusable="false">
               <path d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3" />
@@ -103,6 +123,6 @@
     </div>
     <dialog id="modal"><section id="sheet"></section></dialog>
     <output id="notice" role="status"></output>
-    <script type="module" src="./js/app.mjs?v=1.6.4"></script>
+    <script type="module" src="./js/app.mjs?v=1.6.5"></script>
   </body>
 </html>

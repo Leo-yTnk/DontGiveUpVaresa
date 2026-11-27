@@ -139,6 +139,7 @@ button:disabled { opacity: .55; cursor: default; }
 .book-spread::before {
   content: "";
   grid-area: top / left / bottom / right;
+  z-index: 2;
   background: url("./assets/livro-varesa.svg?v=1.6.4") center / 100% 100% no-repeat;
   pointer-events: none;
 }
@@ -172,53 +173,54 @@ button:disabled { opacity: .55; cursor: default; }
 }
 .book-tab-definitions { grid-area: paper-top / paper-left; }
 .book-tabs {
-  --tab-overlap: clamp(12px, 1.55vw, 24px);
-  --tab-covered: var(--tab-overlap);
   grid-area: paper-top / tabs-left / paper-bottom / paper-left;
-  z-index: 2;
   display: grid;
   align-content: start;
-  gap: clamp(4px, .65vw, 11px);
-  margin-inline-start: clamp(8px, 1vw, 15px);
+  gap: clamp(3px, .5vw, 8px);
+  margin-inline-start: clamp(6px, .8vw, 12px);
 }
 .book-tabs a {
-  --tab-face: #48384f;
-  --tab-edge: #281c30;
-  --tab-glint: #705d76;
-  --tab-trim: #b69a89;
+  --tab-inlay: #e7c18a99;
+  z-index: 1;
   display: grid;
-  grid-template: 25% minmax(0, 1fr) 19.75% / 14% minmax(0, 1fr) var(--tab-covered);
+  place-items: center;
   min-width: 0;
-  block-size: clamp(66px, 5.8vw, 88px);
+  block-size: clamp(52px, 4.8vw, 72px);
+  transition: filter var(--time-quick);
 }
 .book-tabs a[aria-current] {
-  --tab-face: #9b435c;
-  --tab-edge: #502031;
-  --tab-glint: #be7384;
-  --tab-trim: #e9b99c;
+  --tab-selected-opacity: 1;
+  --tab-inlay: #ffe4afcc;
+}
+@media (hover: hover) {
+  .book-tabs a:hover { filter: brightness(1.12); }
 }
 .book-tabs :is(.book-tab-shape, .book-tab-shape-compact) {
-  grid-area: 1 / 1 / -1 / -1;
-  z-index: 0;
+  grid-area: 1 / 1;
   width: 100%;
   height: 100%;
+  min-height: 0;
   overflow: visible;
   fill: initial;
   stroke: none;
 }
 .book-tabs .book-tab-shape-compact { display: none; }
 .book-tabs .book-tab-icon {
-  grid-area: 2 / 2;
+  grid-area: 1 / 1;
   z-index: 1;
-  place-self: center;
-  width: clamp(23px, 2vw, 30px);
-  height: clamp(23px, 2vw, 30px);
-  fill: #f1d4a8;
-  stroke: #f1d4a8;
-  stroke-width: .42;
+  margin-inline-end: clamp(16px, 2vw, 32px);
+  width: clamp(20px, 1.8vw, 27px);
+  height: clamp(20px, 1.8vw, 27px);
+  fill: #fff0c9;
+  stroke: #fff0c9;
+  stroke-width: .34;
   stroke-linejoin: round;
 }
-.book-tabs a:focus-visible { outline-color: #fbdf9e; outline-offset: 1px; }
+.book-tabs a:focus-visible {
+  z-index: 3;
+  outline-color: #fbdf9e;
+  outline-offset: 1px;
+}
 
 .brand {
   display: flex;
@@ -530,17 +532,15 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   }
   .book-tabs {
     grid-area: tabs-top / left / top / right;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(4px, 1.25vw, 8px);
-    margin-inline: 3px;
+    grid-template-columns: repeat(4, minmax(44px, 104px));
+    justify-content: center;
+    gap: clamp(3px, 1.1vw, 7px);
+    margin: 0;
   }
-  .book-tabs a {
-    block-size: 58px;
-    grid-template: 18% minmax(0, 1fr) 13% / 14% minmax(0, 1fr) 9%;
-  }
+  .book-tabs a { block-size: 54px; }
   .book-tabs .book-tab-shape { display: none; }
   .book-tabs .book-tab-shape-compact { display: block; }
-  .book-tabs .book-tab-icon { width: 24px; height: 24px; }
+  .book-tabs .book-tab-icon { margin: 0; width: 22px; height: 22px; }
   .book-spread {
     --art-width: 100cqi;
     --art-top: calc(var(--art-width) * 370 / 1598);
@@ -555,7 +555,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
       [paper-left] minmax(0, 1fr)
       [paper-right] calc(var(--art-width) * 160 / 1598) [right];
     grid-template-rows:
-      [tabs-top] 62px [top] calc(var(--art-width) * 140 / 1598)
+      [tabs-top] 56px [top] calc(var(--art-width) * 140 / 1598)
       [paper-top] minmax(calc(var(--art-width) * 590 / 1598), auto)
       [paper-bottom] calc(var(--art-width) * 150 / 1598) [bottom];
   }
