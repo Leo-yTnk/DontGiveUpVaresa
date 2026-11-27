@@ -180,8 +180,9 @@ button:disabled { opacity: .55; cursor: default; }
 }
 .book-tabs a {
   --tab-radius: 10px;
-  --tab-inset: 4px;
-  --tab-border: 1px;
+  --tab-inset: 3px;
+  --tab-border: 2px;
+  --tab-inlay: #e7c18aa6;
   position: relative;
   z-index: 1;
   display: grid;
@@ -190,7 +191,8 @@ button:disabled { opacity: .55; cursor: default; }
   block-size: clamp(52px, 4.8vw, 72px);
   border: var(--tab-border) solid #2e1a0c;
   border-radius: var(--tab-radius);
-  background: linear-gradient(#365977, #1b3651);
+  background: linear-gradient(146deg, #2b4861, #365977 32%, #1b3651 73%, #182b43);
+  box-shadow: inset 0 0 0 1px #bf8d50, inset 0 2px 0 #fff0c970, 0 2px 0 #2e1a0c55;
   color: #fff0c9;
   transition: filter var(--time-quick);
 }
@@ -198,12 +200,13 @@ button:disabled { opacity: .55; cursor: default; }
   content: "";
   position: absolute;
   inset: var(--tab-inset);
-  border: 1px solid #e7c18abc;
+  border: 1px solid var(--tab-inlay);
   border-radius: calc(var(--tab-radius) - var(--tab-inset) - var(--tab-border));
   pointer-events: none;
 }
 .book-tabs a[aria-current] {
-  background: linear-gradient(#ae2925, #8f201b);
+  --tab-inlay: #ffe4afbf;
+  background: linear-gradient(168deg, #8f201b, #a62522 14%, #b92d29 28%, #c4322e 66%, #c03730);
 }
 @media (hover: hover) {
   .book-tabs a:hover { filter: brightness(1.12); }
