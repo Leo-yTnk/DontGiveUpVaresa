@@ -262,16 +262,6 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   transform: rotate(45deg);
 }
 
-@media (max-width: 900px), (max-height: 600px) {
-  .book-nav { inline-size: clamp(49px, 10cqi, 65px); gap: 5px; }
-  .book-nav-link .icon { width: 1.125rem; height: 1.125rem; }
-  .book-nav-link[aria-current]::after { inset: 4px 4px auto auto; }
-}
-
-@media (max-width: 900px), (max-height: 600px) {
-  input:not([type="checkbox"]), select, textarea { font-size: 1rem; }
-}
-
 @container reading (max-width: 600px) {
   .folios { grid-template-columns: minmax(0, 1fr); }
   .row { flex-wrap: wrap; }

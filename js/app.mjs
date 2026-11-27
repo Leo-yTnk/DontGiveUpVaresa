@@ -884,7 +884,7 @@ function settings() {
         ${btn("reset", "Apagar dados locais")}
       </section>`,
     ) +
-    '<p class="app-version">Don’t give up Varesa! · 1.11.0 · Projeto de fã independente.</p>';
+    '<p class="app-version">Don’t give up Varesa! · 1.11.1 · Projeto de fã independente.</p>';
 }
 function download(filename, content, type) {
   let url = URL.createObjectURL(new Blob([content], { type })),
