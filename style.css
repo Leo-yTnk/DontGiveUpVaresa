@@ -88,7 +88,7 @@ body::before {
   content: "";
   grid-area: top / left / bottom / right;
   z-index: 2;
-  background: url("./assets/livro-varesa.svg?v=1.11.1") center / contain no-repeat;
+  background: url("./assets/livro-varesa.svg?v=1.11.2") center / contain no-repeat;
   pointer-events: none;
 }
 .book-paper {
@@ -383,7 +383,7 @@ main:focus-visible { outline-offset: -2px; }
   .book-nav-link { block-size: clamp(44px, 8dvh, 60px); }
 }
 
-@media (min-width: 761px) and (max-height: 800px) {
+@media (min-width: 601px) and (max-height: 800px) {
   .book-spread { --paper-gutter: clamp(8px, 1.1vw, 16px); }
   .home-heading { margin-bottom: var(--space-2); }
   .home-heading h1 { font-size: clamp(1.85rem, 2.6vw, 2.5rem); }
@@ -392,7 +392,7 @@ main:focus-visible { outline-offset: -2px; }
   .home-board .expedition-goals li { margin-block: 2px; }
 }
 
-@media (max-width: 760px), (max-width: 900px) and (pointer: coarse), (max-height: 600px) and (pointer: coarse) {
+@media (max-width: 600px), (max-width: 900px) and (pointer: coarse), (max-height: 600px) and (pointer: coarse) {
   body {
     --masthead-top: max(10px, env(safe-area-inset-top));
     --book-bottom: max(14px, env(safe-area-inset-bottom));
@@ -421,9 +421,9 @@ main:focus-visible { outline-offset: -2px; }
   /* Both illustrated ends retain the SVG scale. The undecorated strip joins them. */
   .book-spread::before {
     background:
-      url("./assets/livro-varesa.svg?v=1.11.1#mobile-top") center top / 100% var(--art-top) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.11.1#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.11.1#mobile-middle")
+      url("./assets/livro-varesa.svg?v=1.11.2#mobile-top") center top / 100% var(--art-top) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.11.2#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.11.2#mobile-middle")
         center top calc(var(--art-top) - 1px) / 100% calc(100% - var(--art-top) - var(--art-bottom) + 2px) no-repeat;
   }
 
