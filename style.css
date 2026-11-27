@@ -108,11 +108,8 @@ button:disabled { opacity: .55; cursor: default; }
 .skip { position: fixed; z-index: 20; top: 8px; left: 8px; transform: translateY(-150%); }
 .skip:focus { transform: none; background: var(--surface); padding: 8px 12px; border-radius: var(--radius-xs); }
 .book {
-  --bookmark: clamp(96px, 8vw, 140px);
-  --binding-size: 18px;
-  display: grid;
-  grid-template-columns: var(--bookmark) minmax(0, 1fr);
-  align-items: start;
+  --bookmark: clamp(109px, 10vw, 150px);
+  container-type: inline-size;
   width: min(calc(100% - 48px), 90vw, 1560px, calc((100dvh - 64px) * 1.83 + var(--bookmark)));
   margin: max(26px, env(safe-area-inset-top)) auto max(26px, env(safe-area-inset-bottom));
 }
@@ -120,17 +117,25 @@ button:disabled { opacity: .55; cursor: default; }
   --paper-frame: clamp(7px, 1.2vw, 19px);
   --paper-gutter: clamp(12px, 1.45vw, 24px);
   --cover-rounding: clamp(8px, 1vw, 18px);
+  --reference-height: calc((100cqi - var(--bookmark)) * 858 / 1573);
   display: grid;
   isolation: isolate;
   min-width: 0;
-  aspect-ratio: 1573 / 858;
-  /* Each fitting follows the proportions of the original illustration. */
+  min-block-size: var(--reference-height);
+  /* The sheet grows with the content. The outer details use the reference proportions. */
   grid-template-columns:
-    [left] 2.8% [paper-left] minmax(0, 1fr) [paper-right] .65%
-    [clasp-left] 2.2% [cover-right] 4.9% [right];
+    [tabs-left] var(--bookmark)
+    [left] calc((100cqi - var(--bookmark)) * .028)
+    [paper-left] minmax(0, 1fr)
+    [paper-right] calc((100cqi - var(--bookmark)) * .0065)
+    [clasp-left] calc((100cqi - var(--bookmark)) * .022)
+    [cover-right] calc((100cqi - var(--bookmark)) * .049) [right];
   grid-template-rows:
-    [top] 6.2% [cover-top] 3% [paper-top] minmax(0, 1fr)
-    [paper-bottom] 5% [cover-bottom] 4.3% [bottom];
+    [top] calc(var(--reference-height) * .062)
+    [cover-top] calc(var(--reference-height) * .03)
+    [paper-top] 1fr
+    [paper-bottom] calc(var(--reference-height) * .05)
+    [cover-bottom] calc(var(--reference-height) * .043) [bottom];
 }
 .book-cover {
   grid-area: cover-top / left / cover-bottom / cover-right;
@@ -283,7 +288,10 @@ button:disabled { opacity: .55; cursor: default; }
   z-index: 3;
   display: grid;
   grid-template-rows:
-    [upper] 21% [first-clasp] 20% [middle] 18.5% [second-clasp] 21% [lower] minmax(0, 1fr);
+    calc(var(--reference-height) * .21)
+    [first-clasp] calc(var(--reference-height) * .20)
+    minmax(calc(var(--reference-height) * .185), 1fr)
+    [second-clasp] calc(var(--reference-height) * .21) minmax(0, 1fr);
 }
 .book-clasp {
   display: grid;
@@ -408,8 +416,6 @@ button:disabled { opacity: .55; cursor: default; }
 .book-index {
   min-width: 0;
   align-self: start;
-  max-height: 100%;
-  overflow: auto;
   margin-inline-end: 12px;
   padding: clamp(10px, 1.35vw, 24px);
   border: 1px solid var(--line);
@@ -418,41 +424,62 @@ button:disabled { opacity: .55; cursor: default; }
   border-radius: 8px;
   background: #f5eee447;
 }
+.book-tab-definitions { grid-area: paper-top / paper-left; }
 .book-tabs {
+  grid-area: paper-top / tabs-left / paper-bottom / paper-left;
+  z-index: 1;
   display: grid;
   align-content: start;
-  gap: clamp(7px, 1.4vh, 14px);
-  padding-block-start: clamp(38px, 5.8vw, 58px);
+  gap: clamp(4px, .65vw, 11px);
+  margin-inline-end: calc(-1 * clamp(12px, 1.55vw, 24px));
 }
 .book-tabs a {
-  --fabric: #704d3f;
+  --tab-face: #48384f;
+  --tab-edge: #322635;
+  --tab-trim: #bea089a6;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  block-size: clamp(57px, 5.3vw, 79px);
+  color: #fff1d8;
+  font: bold clamp(.87rem, 1.24vw, 1.15rem)/1.1 var(--font-title);
+  text-decoration: none;
+}
+.book-tabs a[aria-current] {
+  --tab-face: #9b435c;
+  --tab-edge: #63283d;
+  --tab-trim: #efcb9cbe;
+}
+.book-tab-shape,
+.book-tab-label { grid-area: 1 / 1; }
+.book-tabs .book-tab-shape {
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: initial;
+  stroke: none;
+  filter: drop-shadow(0 2px 2px #27191e8c);
+  transition: filter var(--time-quick);
+}
+.book-tab-label {
+  z-index: 1;
   display: flex;
   align-items: center;
-  min-height: clamp(54px, 7.3vh, 81px);
   justify-content: center;
-  padding: 6px 9px;
-  margin-inline: 12px -2px;
-  border: 1px solid #21191344;
-  border-radius: 9px 1px 1px 9px;
-  color: #fff7e5;
-  background: var(--fabric);
-  box-shadow: 0 3px 9px #21191350;
-  font: bold clamp(16px, 1.4vw, 23px)/1.1 var(--font-title);
-  text-decoration: none;
-  transition: margin-inline var(--time-quick);
+  gap: clamp(4px, .55vw, 8px);
+  padding: 6px 17% 5px 18%;
 }
-.book-tabs a[data-section="home"] { --fabric: #4c613d; }
-.book-tabs a[data-section="plan"] { --fabric: #745128; }
-.book-tabs a[data-section="study"] { --fabric: #2f5964; }
-.book-tabs a[data-section="more"] { --fabric: #67516c; }
-.book-tabs a[aria-current] {
-  z-index: 2;
-  margin-inline: 0 calc(-1 * var(--binding-size));
-  border-inline-start: 5px solid var(--fabric);
-  background: var(--paper-index);
-  color: var(--ink-strong);
+.book-tab-label .book-tab-icon {
+  width: clamp(17px, 1.7vw, 26px);
+  height: clamp(17px, 1.7vw, 26px);
+  stroke: #f1d4a8;
+  stroke-width: 1.45;
 }
-.book-tabs a:focus-visible { outline-color: #fbdf9e; outline-offset: 2px; }
+@media (hover: hover) {
+  .book-tabs a:hover .book-tab-shape { filter: brightness(1.13) drop-shadow(0 2px 2px #27191e8c); }
+}
+.book-tabs a:focus-visible { outline-color: #fbdf9e; outline-offset: 1px; }
 
 .brand {
   display: flex;
@@ -497,10 +524,6 @@ nav svg, .subject-tile svg, .element-band svg {
 }
 main {
   min-width: 0;
-  min-height: 0;
-  overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #ab987e transparent;
   padding: 1px clamp(6px, 0.9vw, 15px) 8px;
 }
 main:focus-visible { outline-offset: -3px; }
@@ -754,32 +777,27 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
     margin: max(14px, env(safe-area-inset-top)) auto max(40px, env(safe-area-inset-bottom));
   }
   .book-tabs {
+    grid-area: tabs-top / left / top / right;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    align-items: end;
-    padding: 0 5px;
-  }
-  .book-tabs a {
-    justify-content: center;
-    min-height: 46px;
+    gap: 2px;
     margin: 0;
-    padding: 5px 2px;
-    border-radius: 7px;
-    font-size: clamp(.83rem, 3.5vw, 1.05rem);
   }
-  .book-tabs a[aria-current] {
-    margin: 0;
-    border-inline-start-width: 1px;
-    box-shadow: inset 0 -3px var(--fabric), 0 3px 9px #21191350;
+  .book-tabs a { block-size: 58px; font-size: clamp(.73rem, 3.3vw, 1rem); }
+  .book-tab-label {
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 5% 6px 17%;
+    text-align: center;
   }
+  .book-tab-label .book-tab-icon { width: 18px; height: 18px; }
   .book-spread {
     --paper-frame: 5px;
     --paper-gutter: 6px;
-    aspect-ratio: auto;
-    margin-block-start: 4px;
+    min-block-size: 0;
+    --reference-height: 0px;
     grid-template-columns: [left] 8px [paper-left] minmax(0, 1fr) [paper-right cover-right] 8px [right];
     grid-template-rows:
-      [top] 22px [cover-top] 8px [paper-top] auto
+      [tabs-top] 61px [top] 22px [cover-top] 8px [paper-top] auto
       [paper-bottom] 8px [cover-bottom] 18px [bottom];
   }
   .book-cover { grid-column-end: right; }
