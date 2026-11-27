@@ -3,15 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#273f3c" />
+    <meta name="theme-color" content="#272938" />
     <title>Don’t give up Varesa!</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./assets/sigil.svg" />
     <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-    <link rel="stylesheet" href="./style.css?v=1.6.9" />
+    <link rel="stylesheet" href="./style.css?v=1.7.0" />
   </head>
   <body>
     <a class="skip" href="#main">Pular para o conteúdo</a>
+    <header class="book-masthead">
+      <a class="brand" href="#0" aria-label="Don’t give up Varesa! — Início">
+        <img src="./assets/sigil.svg" width="28" height="28" alt="" />
+        <span>Don’t give up Varesa!</span>
+      </a>
+    </header>
     <div class="book">
       <div class="book-spread">
         <nav id="nav" class="book-tabs" aria-label="Navegação principal">
@@ -34,14 +40,7 @@
         </nav>
         <div class="book-paper">
           <div class="book-page-content">
-            <aside class="book-index" aria-label="Índice do diário">
-              <a class="brand" href="#0" aria-label="Don’t give up Varesa! — Início">
-                <img src="./assets/sigil.svg" width="30" height="30" alt="" />
-                <span>Don’t give up Varesa!</span>
-              </a>
-              <div id="flyleaf"></div>
-              <nav id="section-nav" class="workspace-sections" aria-label="Nesta seção" hidden></nav>
-            </aside>
+            <nav id="section-nav" class="workspace-sections" aria-label="Nesta seção" hidden></nav>
             <main id="main" tabindex="-1">
               <div id="view"></div>
             </main>
@@ -51,6 +50,6 @@
     </div>
     <dialog id="modal"><section id="sheet"></section></dialog>
     <output id="notice" role="status"></output>
-    <script type="module" src="./js/app.mjs?v=1.6.9"></script>
+    <script type="module" src="./js/app.mjs?v=1.7.0"></script>
   </body>
 </html>
