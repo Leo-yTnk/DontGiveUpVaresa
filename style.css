@@ -81,7 +81,7 @@ body::before {
   content: "";
   grid-area: top / left / bottom / right;
   z-index: 2;
-  background: url("./assets/livro-varesa.svg?v=1.10.1") center / 100% 100% no-repeat;
+  background: url("./assets/livro-varesa.svg?v=1.10.2") center / 100% 100% no-repeat;
   pointer-events: none;
 }
 .book-paper {
@@ -399,9 +399,9 @@ main:focus-visible { outline-offset: -2px; }
   /* Preserve both illustrated ends. Only the strip between the clasps stretches. */
   .book-spread::before {
     background:
-      url("./assets/livro-varesa.svg?v=1.10.1#mobile-top") center top / 100% var(--art-top) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.10.1#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.10.1#mobile-middle")
+      url("./assets/livro-varesa.svg?v=1.10.2#mobile-top") center top / 100% var(--art-top) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.10.2#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.10.2#mobile-middle")
         center top calc(var(--art-top) - 1px) / 100% calc(100% - var(--art-top) - var(--art-bottom) + 2px) no-repeat;
   }
   .book-paper { grid-template-rows: auto; }
@@ -460,3 +460,12 @@ main:focus-visible { outline-offset: -2px; }
 .medal-entry strong { display: block; font-weight: 650; }
 .medal-entry small { display: block; }
 
+
+@media (min-width: 901px) and (min-height: 601px) and (max-height: 800px) {
+  .book-page-content { padding-block: calc(var(--paper-trim-block) + var(--space-2)); }
+  .home-heading { margin-bottom: var(--space-2); }
+  .home-heading h1 { font-size: clamp(1.85rem, 2.6vw, 2.5rem); }
+  .home-date { margin-bottom: 0; }
+  .home-board .record-heading { margin-bottom: 5px; padding-bottom: 4px; }
+  .home-board .expedition-goals li { margin-block: 2px; }
+}
