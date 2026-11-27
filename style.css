@@ -146,8 +146,8 @@ button:disabled { opacity: .55; cursor: default; }
   grid-area: cover-top / left / cover-bottom / cover-right;
   z-index: 0;
   display: grid;
-  filter: drop-shadow(1px 0 0 #2d190f) drop-shadow(-1px 0 0 #2d190f)
-    drop-shadow(0 1px 0 #2d190f) drop-shadow(0 -1px 0 #2d190f)
+  filter: drop-shadow(1.5px 0 0 #2d190f) drop-shadow(-1.5px 0 0 #2d190f)
+    drop-shadow(0 1.5px 0 #2d190f) drop-shadow(0 -1.5px 0 #2d190f)
     drop-shadow(0 3px 0 #21130d36);
 }
 .book-cover::before,
@@ -388,7 +388,7 @@ button:disabled { opacity: .55; cursor: default; }
   background: radial-gradient(ellipse at 48% 49%, #f0e7e4 0%, var(--paper) 62%, #eee2d9 85%, #eadbcc 100%);
 }
 .book-paper-ornaments {
-  --ornament-color: #c9a488;
+  --ornament-color: #dcbba0;
   --ornament-size: clamp(15px, 2.1vw, 31px);
   --ornament-gap: clamp(4px, .47vw, 8px);
   --ornament-line: clamp(1.5px, .18vw, 3px);
