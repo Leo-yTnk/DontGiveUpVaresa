@@ -1,4 +1,4 @@
-# Don’t give up Varesa! · 1.7.1
+# Don’t give up Varesa! · 1.7.2
 
 Every challenge is another step toward victory.
 
@@ -25,7 +25,7 @@ Sirva a raiz com `python3 -m http.server 8000` e abra http://localhost:8000. Nã
 
 - As abas usam [Bootstrap Icons](https://icons.getbootstrap.com/) 1.13.1. Consulte a [licença MIT](assets/LICENSE-Bootstrap-Icons.txt).
 
-- A fonte [Prata](https://fonts.google.com/specimen/Prata) é servida localmente sob a [SIL Open Font License](assets/fonts/OFL-Prata.txt).
+- As fontes Alegreya e Inter são servidas localmente. Consulte as licenças [Alegreya](assets/fonts/OFL-Alegreya.txt) e [Inter](assets/fonts/OFL-Inter.txt).
 
 ## Cálculos e planejamento
 
