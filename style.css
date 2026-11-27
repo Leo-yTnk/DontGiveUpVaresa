@@ -83,7 +83,7 @@ body::before {
   content: "";
   grid-area: top / left / bottom / right;
   z-index: 2;
-  background: url("./assets/livro-varesa.svg?v=1.10.4") center / contain no-repeat;
+  background: url("./assets/livro-varesa.svg?v=1.11.0") center / contain no-repeat;
   pointer-events: none;
 }
 .book-paper {
@@ -400,9 +400,9 @@ main:focus-visible { outline-offset: -2px; }
   /* Preserve both illustrated ends. Only the strip between the clasps stretches. */
   .book-spread::before {
     background:
-      url("./assets/livro-varesa.svg?v=1.10.4#mobile-top") center top / 100% var(--art-top) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.10.4#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.10.4#mobile-middle")
+      url("./assets/livro-varesa.svg?v=1.11.0#mobile-top") center top / 100% var(--art-top) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.11.0#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.11.0#mobile-middle")
         center top calc(var(--art-top) - 1px) / 100% calc(100% - var(--art-top) - var(--art-bottom) + 2px) no-repeat;
   }
   .book-paper { grid-template-rows: auto; }
@@ -410,6 +410,77 @@ main:focus-visible { outline-offset: -2px; }
   main { overflow: visible; padding: 8px 2px 14px; }
   .workspace-sections { margin-inline: 0; }
   .workspace-sections a { min-height: 44px; }
+}
+
+@media (max-width: 760px), (max-height: 600px) and (pointer: coarse) {
+  body {
+    --radius-surface: 8px;
+    --radius-control: 8px;
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  }
+
+  .book, .book-masthead { width: min(100%, 690px); }
+  .book { inset-inline-start: auto; }
+
+  .book-spread {
+    --cover-radius: 14px;
+    --paper-radius: 9px;
+    grid-template: "tabs" auto "paper" auto / minmax(0, 1fr);
+    row-gap: 3px;
+  }
+
+  /* The leather and paper follow the content; no illustration is stretched. */
+  .book-spread::before { content: none; }
+
+  .book-nav {
+    grid-area: tabs;
+    justify-self: stretch;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    inline-size: auto;
+    margin: 0;
+    padding-inline: 10px;
+  }
+
+  .book-nav-link {
+    block-size: 48px;
+    border-radius: 9px 9px 3px 3px;
+  }
+
+  .book-nav-link[aria-current]::after { inset: 8px 8px auto auto; }
+
+  .book-paper {
+    grid-area: paper;
+    position: relative;
+    min-block-size: 0;
+    padding: 7px 8px 9px;
+    border: 1px solid #352013;
+    border-radius: var(--cover-radius);
+    background: linear-gradient(90deg, #75492f, #50321f 16px, #68442c);
+    box-shadow: inset 0 0 0 1px #a47450, 0 4px 12px rgb(29 18 18 / 32%);
+  }
+
+  .book-paper::after {
+    position: absolute;
+    inset-block-end: -14px;
+    inset-inline-end: 28px;
+    inline-size: 16px;
+    block-size: 18px;
+    background: linear-gradient(90deg, #752d2d, #aa4e45 35%, #873430);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+    content: "";
+    pointer-events: none;
+  }
+
+  .book-page-content {
+    padding: 10px clamp(10px, 3vw, 20px);
+    border: 1px solid #b99870;
+    border-radius: var(--paper-radius);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 3px var(--surface-soft), 0 2px #d6b688, 0 4px #a67b53;
+  }
+
+  .record-action { border-radius: var(--radius-control); }
 }
 
 @container reading (max-width: 650px) {
