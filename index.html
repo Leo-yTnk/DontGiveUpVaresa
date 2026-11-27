@@ -2,37 +2,37 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#171527" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f1ee" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#232221" />
     <title>Don’t give up Varesa!</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./assets/sigil.svg" />
     <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-    <link rel="stylesheet" href="./style.css?v=1.1" />
+    <link rel="stylesheet" href="./style.css?v=1.2" />
   </head>
   <body>
     <a class="skip" href="#main">Pular para o conteúdo</a>
-    <aside>
-      <div class="brand">
-        <img src="./assets/sigil.svg" width="38" height="38" alt="" />
-        <div><strong>Varesa</strong><small>Diário de aventura</small></div>
+    <header class="workspace-header">
+      <div class="workspace-header-inner">
+        <a class="brand" href="#0" aria-label="Don’t give up Varesa! — Início">
+          <img src="./assets/sigil.svg" width="28" height="28" alt="" />
+          <span>Don’t give up Varesa!</span>
+        </a>
+        <nav id="nav" class="workspace-primary" aria-label="Navegação principal">
+          <a href="#0" data-section="home">Início</a>
+          <a href="#2" data-section="plan">Planejar</a>
+          <a href="#4" data-section="study">Estudar</a>
+          <button type="button" class="light" data-section="more" data-a="menu" aria-haspopup="dialog">Mais</button>
+        </nav>
       </div>
-      <nav id="nav" aria-label="Navegação principal"></nav>
-      <small>Projeto de fã independente</small>
-    </aside>
-    <div class="shell">
-      <header>
-        <div class="breadcrumb"><span>Diário de aventura</span><span aria-hidden="true">/</span><strong id="location"></strong></div>
-        <span id="rank"></span>
-      </header>
-      <main id="main" tabindex="-1"></main>
-    </div>
-    <nav id="mobile" aria-label="Navegação móvel"></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <nav id="section-nav" class="workspace-sections" aria-label="Nesta seção" hidden></nav>
+      <div id="view"></div>
+    </main>
     <dialog id="modal"><section id="sheet"></section></dialog>
     <output id="notice" role="status"></output>
-    <script type="module" src="./js/app.mjs?v=1.1"></script>
+    <script type="module" src="./js/app.mjs?v=1.2"></script>
   </body>
 </html>

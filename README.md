@@ -1,4 +1,4 @@
-# Don’t give up Varesa! · 1.1.0
+# Don’t give up Varesa! · 1.2.0
 
 Every challenge is another step toward victory.
 
@@ -8,10 +8,10 @@ Diário de recuperação escolar em português brasileiro. A primeira visita abr
 
 Sirva a raiz com `python3 -m http.server 8000` e abra http://localhost:8000. Não abra o HTML diretamente pelo gerenciador de arquivos. Não há instalação de dependências para executar a aplicação. Em HTTPS, a primeira visita com conexão prepara o acesso offline. No iPhone, use Compartilhar → Adicionar à Tela de Início.
 
-1. Em **Configurações → Importar perfil acadêmico**, escolha seu JSON particular. A importação substitui o diário após confirmação.
-2. Em **Professores**, cadastre o contato e prepare uma mensagem. Registre datas confirmadas e conteúdos em **Disciplinas**.
-3. No **Manual**, ajuste os minutos disponíveis para cada dia da semana e adicione uma recomendação ao calendário.
-4. Nos **Domínios**, crie ou importe questões. Responda antes de consultar a resolução. Flashcards e discursivas usam autocorreção explícita. Exercícios numéricos aceitam vírgula ou ponto.
+1. Em **Mais → Configurações → Importar perfil acadêmico**, escolha seu JSON particular. A importação substitui o diário após confirmação.
+2. Em **Estudar → Professores**, cadastre o contato e prepare uma mensagem. Registre datas confirmadas e conteúdos em **Disciplinas**.
+3. Em **Planejar → Roteiro**, ajuste os minutos disponíveis para cada dia da semana e adicione uma recomendação ao calendário.
+4. Em **Estudar → Prática**, crie ou importe questões. Responda antes de consultar a resolução. Flashcards e discursivas usam autocorreção explícita. Exercícios numéricos aceitam vírgula ou ponto.
 5. Registre a nota de recuperação na ficha da disciplina. O simulador mantém projeções separadas.
 
 ## Arquivos e personalização

@@ -16,20 +16,28 @@ import { f, fields, values, choices, marks, required } from "./forms.mjs";
 import { validate } from "./validate.mjs";
 const $ = (q) => document.querySelector(q),
   main = $("main"),
+  view = $("#view"),
+  sectionNav = $("#section-nav"),
   dialog = $("dialog"),
   sheet = $("#sheet");
 const pages = [
   "Início",
-  "Manual do Aventureiro",
+  "Roteiro",
   "Missões",
   "Disciplinas",
-  "Domínios",
+  "Prática",
   "Professores",
   "Calendário",
-  "Simulador de Notas",
+  "Simulador de notas",
   "Conquistas",
   "Configurações",
 ];
+const sections = {
+  home: [0],
+  plan: [2, 6, 1],
+  study: [4, 3, 5, 7],
+  more: [8, 9],
+};
 const icons = [
   "M3 11 12 3l9 8v10h-6v-7H9v7H3Z",
   "M3 4q6-2 9 2 4-4 9-2v15q-5-2-9 2-4-4-9-2Zm9 2v15",
@@ -46,14 +54,14 @@ const icon = (i) =>
   '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
   icons[i] +
   '"/></svg>';
-const link = (i, label = pages[i]) =>
+const link = (i, withIcon = false) =>
   '<a href="#' +
   i +
   '" ' +
   (page === i ? 'aria-current="page"' : "") +
   ">" +
-  icon(i) +
-  e(label) +
+  (withIcon ? icon(i) : "") +
+  e(pages[i]) +
   "</a>";
 let s,
   page = 0,
@@ -147,21 +155,26 @@ dialog.addEventListener("submit", (ev) => {
     notify(err.message);
   }
 });
-const heading = (title, tag) => kicker(tag) + "<h1>" + e(title) + "</h1>";
+const heading = (title) => "<h1>" + e(title) + "</h1>";
 function render() {
   let [p, id] = location.hash.slice(1).split("/");
   page = Number(p) || 0;
   if (!pages[page]) page = 0;
   detail = id || "";
-  $("#nav").innerHTML = pages.map((_, i) => link(i)).join("");
-  $("#mobile").innerHTML =
-    link(0) + link(2) + link(4) +
-    '<button type="button" class="light" data-a="menu" aria-haspopup="dialog">' +
-    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Mais</button>';
-  $("#location").textContent = pages[page];
-  $("#rank").textContent = "Rank " + (1 + Math.floor(exp(s) / 300));
+  const [section, destinations] = Object.entries(sections).find(([, ids]) =>
+    ids.includes(page),
+  );
+  for (const control of $("#nav").children)
+    control.toggleAttribute("data-active", control.dataset.section === section);
+  for (const control of $("#nav").querySelectorAll("a")) {
+    if (control.dataset.section === section)
+      control.setAttribute("aria-current", page === destinations[0] ? "page" : "true");
+    else control.removeAttribute("aria-current");
+  }
+  sectionNav.hidden = section === "home" || section === "more";
+  sectionNav.innerHTML = sectionNav.hidden ? "" : destinations.map((i) => link(i)).join("");
   main.dataset.page = page;
-  main.innerHTML = [
+  view.innerHTML = [
     home,
     manual,
     missions,
@@ -174,7 +187,7 @@ function render() {
     settings,
   ][page]();
   if (page === 0 && s.portrait) {
-    const portrait = main.querySelector("[data-portrait]");
+    const portrait = view.querySelector("[data-portrait]");
     portrait.src = s.portrait;
     portrait.alt = "Imagem da companheira escolhida pelo estudante";
   }
@@ -213,40 +226,41 @@ function home() {
     level = 1 + Math.floor(xp / 300),
     nextMission = ms[0];
   return (
-    '<section class="hero" aria-labelledby="adventure-title">' +
-    '<div class="hero-intro">' +
-    kicker("Natlan / Electro") +
-    '<h1 id="adventure-title"><span>Don’t give up</span><em>Varesa!</em></h1>' +
-    '<p><strong>Olá, ' + e(s.name) + '!</strong> ' + e(msg) + '</p>' +
-    '<div class="hero-mission">' + kicker("Próximo passo") +
-    '<h2>' + e(nextMission?.title || "Escolher uma prática") + '</h2>' +
-    btn(
-      nextMission ? "mission" : "go",
-      nextMission ? "Abrir missão" : "Abrir Domínios",
-      nextMission?.id || "4",
-      false,
-    ) + '</div></div>' +
-    '<figure class="hero-portrait"><img src="./assets/varesa.webp" width="633" height="1000" data-portrait alt="Varesa, personagem de Genshin Impact"></figure>' +
-    '<section class="adventure-progress" aria-labelledby="adventure-progress-title">' +
-    '<h2 id="adventure-progress-title">Progresso</h2>' +
-    '<div class="rank-value"><strong>' + level + '</strong><span>Rank de Aventura</span></div>' +
-    '<progress aria-label="EXP para o próximo rank" value="' + (xp % 300) + '" max="300"></progress>' +
-    '<p class="rank-caption">' + (xp % 300) + ' / 300 EXP para o próximo rank</p>' +
-    '<dl><div><dt>EXP total</dt><dd>' + xp + '</dd></div>' +
-    '<div><dt>Disciplinas aprovadas</dt><dd>' + passed + ' / ' + s.subjects.length + '</dd></div>' +
-    '<div><dt>Em recuperação</dt><dd>' + remaining + '</dd></div></dl>' +
-    '<a class="hero-link" href="#8">Ver conquistas <span aria-hidden="true">→</span></a>' +
-    '</section></section>' +
+    '<section class="hero surface" aria-labelledby="welcome-title">' +
+    '<div class="hero-intro"><p class="welcome-date">' +
+    e(new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(new Date())) +
+    '</p><h1 id="welcome-title">Olá, ' + e(s.name) + '!</h1>' +
+    '<p>' + e(msg) + '</p></div>' +
+    '<img class="hero-portrait" src="./assets/varesa.webp" width="633" height="1000" data-portrait alt="Varesa, personagem de Genshin Impact">' +
+    '</section>' +
     (s.isDemo
       ? '<p class="demo-line">Demonstração com notas fictícias. <a href="#9">Importar meu perfil</a></p>'
       : "") +
-    '<div class="grid home-grid">' +
+    '<div class="dashboard-grid">' +
+    '<section class="focus-card surface"><h2>Próximo passo</h2><h3>' +
+    e(nextMission?.title || "Escolher uma prática") + '</h3>' +
+    (nextMission
+      ? '<p>' + e(nextMission.category + " · " + nextMission.minutes + " min") + '</p>'
+      : "") +
+    btn(
+      nextMission ? "mission" : "go",
+      nextMission ? "Abrir missão" : "Começar a praticar",
+      nextMission?.id || "4",
+      false,
+    ) + '</section>' +
+    '<section class="adventure-progress surface" aria-labelledby="adventure-progress-title">' +
+    '<div class="progress-heading"><h2 id="adventure-progress-title">Progresso</h2><a href="#8">Ver conquistas</a></div>' +
+    '<p class="rank-value">Rank ' + level + ' <span>· ' + xp + ' EXP total</span></p>' +
+    '<progress aria-label="EXP para o próximo rank" value="' + (xp % 300) + '" max="300"></progress>' +
+    '<p class="rank-caption">' + (xp % 300) + ' / 300 EXP para o próximo rank</p>' +
+    '<dl><div><dt>Disciplinas aprovadas</dt><dd>' + passed + ' / ' + s.subjects.length + '</dd></div>' +
+    '<div><dt>Em recuperação</dt><dd>' + remaining + '</dd></div></dl></section>' +
     panel(
-      "No horizonte",
+      "Agenda",
       row(
         "Próxima prova",
         next ? next.name + " · " + date(next.date) : "Nenhuma data confirmada",
-        btn("go", "Professores", "5"),
+        next ? btn("go", "Ver disciplina", "3/" + next.id) : "",
       ) +
         row(
           "Hoje",
@@ -258,9 +272,9 @@ function home() {
         ),
     ) +
     panel(
-      "Missões prioritárias",
+      "Outras missões prioritárias",
       ms
-        .slice(0, 3)
+        .slice(1, 4)
         .map((m) =>
           row(
             m.title,
@@ -268,7 +282,7 @@ function home() {
             btn("mission", "Detalhes", m.id),
           ),
         )
-        .join("") || empty("Tudo em dia."),
+        .join("") || empty("Nenhuma outra missão prioritária."),
     ) + "</div>"
   );
 }
@@ -304,7 +318,7 @@ function manual() {
     remaining -= minutes;
   }
   return (
-    heading("Manual do Aventureiro", "Planejamento") +
+    heading("Roteiro de estudo") +
     panel(
       "Tempo disponível",
       row(
@@ -322,7 +336,7 @@ function manual() {
     ) +
     panel(
       "Método de estudo",
-      "<ol><li>Tente responder sem consultar o material.</li><li>Confira a resolução e registre a origem do erro.</li><li>Refaça o item em outra sessão. Os Domínios marcam a próxima revisão.</li></ol>",
+      "<ol><li>Tente responder sem consultar o material.</li><li>Confira a resolução e registre a origem do erro.</li><li>Refaça o item em outra sessão. A área de prática marca a próxima revisão.</li></ol>",
     )
   );
 }
@@ -353,7 +367,7 @@ function missions() {
     (m) => filter === "Todas" || m.category === filter,
   );
   return (
-    heading("Missões", "O despertar da determinação") +
+    heading("Missões") +
     btn("newMission", "Criar missão", "", false) +
     fields(
       [
@@ -423,7 +437,7 @@ function subjects() {
   let x = sub(detail);
   if (!x)
     return (
-      heading("Disciplinas", "Arquivo elemental") +
+      heading("Disciplinas") +
       btn("subjectEdit", "Adicionar disciplina", "", false) +
       (s.subjects.length
         ? '<div class="subject-archive">' +
@@ -452,7 +466,7 @@ function subjects() {
       ] ?? 8,
     ) +
     "<div>" +
-    heading(x.name, x.element) +
+    kicker(x.element) + heading(x.name) +
     "</div></div>" +
     stats(
       ["Média anual", num(g.ma)],
@@ -548,7 +562,7 @@ function domains() {
   let errors = s.questions.filter((q) => q.last === false),
     due = s.questions.filter((q) => q.due && q.due <= today());
   return (
-    heading("Domínios", "Arena de prática") +
+    heading("Prática") +
     panel(
       "Modo de foco",
       '<div class="timer" id="clock"></div><div class="actions">' +
@@ -711,7 +725,7 @@ const goals = [
 ];
 function teachers() {
   return (
-    heading("Professores", "Central de comunicação") +
+    heading("Professores") +
     btn("contact", "Adicionar professor", "", false) +
     panel(
       "Acompanhamentos",
@@ -785,7 +799,7 @@ function calendar() {
     days = period(),
     items = ev.filter((x) => days.includes(x.date));
   return (
-    heading("Calendário", "Mapa da jornada") +
+    heading("Calendário") +
     fields(
       [
         choices("mode", "Visualização", ["Dia", "Semana", "Mês"]),
@@ -854,14 +868,14 @@ function simulator() {
   let x = sub(simSid) || s.subjects[0];
   if (!x)
     return (
-      heading("Simulador de Notas", "Projeção") +
+      heading("Simulador de notas") +
       empty("Adicione uma disciplina.")
     );
   simSid = x.id;
   let g = grade(x, s.prefs),
     rf = simRF[x.id] ?? Math.min(10, g.min ?? 6);
   return (
-    heading("Simulador de Notas", "Laboratório · simulação") +
+    heading("Simulador de notas") +
     fields(
       [
         choices(
@@ -980,7 +994,7 @@ function chainPanel(x) {
 function achievements() {
   let xp = exp(s);
   return (
-    heading("Conquistas", "Constelação de progresso") +
+    heading("Conquistas") +
     panel(
       "Rank " + (1 + Math.floor(xp / 300)),
       '<progress aria-label="Progresso do rank" max="300" value="' +
@@ -1022,7 +1036,7 @@ function achievements() {
 }
 function settings() {
   return (
-    heading("Configurações", "Acampamento") +
+    heading("Configurações") +
     panel(
       "Perfil e critérios",
       row(
@@ -1054,7 +1068,7 @@ function settings() {
       ) + btn("reset", "Apagar dados locais"),
     ) +
     empty(
-      "Don’t give up Varesa! · 1.1.0 · Projeto de fã independente, sem vínculo com a HoYoverse.",
+      "Don’t give up Varesa! · 1.2.0 · Projeto de fã independente, sem vínculo com a HoYoverse.",
     )
   );
 }
@@ -1153,8 +1167,9 @@ async function act(a, id) {
       break;
     case "menu":
       show(
-        "Diário de aventura",
-        pages.map((_, i) => "<p>" + link(i) + "</p>").join(""),
+        "Mais",
+        '<nav class="more-links" aria-label="Mais páginas">' +
+          sections.more.map((i) => link(i, true)).join("") + "</nav>",
       );
       break;
     case "go":
@@ -1707,6 +1722,11 @@ document.addEventListener("click", (ev) => {
   let b = ev.target.closest("[data-a]");
   if (b) act(b.dataset.a, b.dataset.id).catch((err) => notify(err.message));
   if (ev.target.closest("#sheet a")) dialog.close();
+  if (ev.target.closest(".skip")) {
+    ev.preventDefault();
+    main.focus();
+    main.scrollIntoView();
+  }
 });
 document.addEventListener("change", (ev) => {
   let t = ev.target;
@@ -1803,6 +1823,7 @@ const demo = async () => {
   return r.json();
 };
 window.addEventListener("hashchange", () => {
+  if (!s) return;
   if (dialog.open) dialog.close();
   render();
   main.focus();
