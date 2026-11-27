@@ -176,51 +176,76 @@ button:disabled { opacity: .55; cursor: default; }
   z-index: 3;
   display: grid;
   align-content: start;
-  gap: clamp(6px, .75vw, 11px);
+  gap: clamp(8px, .9vw, 13px);
   margin-inline-start: clamp(12px, 1.3vw, 20px);
 }
 .book-tabs a {
-  --tab-radius: 9px;
-  --tab-end-radius: 0px;
-  --tab-face: #423d4e;
-  --tab-shade: #363242;
-  --tab-edge: #2c2734;
-  --tab-inlay: #716673;
+  --tab-face: #433b4b;
+  --tab-edge: #302835;
+  --tab-inlay: #786b79;
   position: relative;
   display: grid;
   place-items: center;
   min-width: 0;
   block-size: clamp(52px, 4.8vw, 72px);
-  border: 2px solid var(--tab-edge);
-  border-radius: var(--tab-radius) var(--tab-end-radius) var(--tab-end-radius) var(--tab-radius);
-  background: linear-gradient(var(--tab-face), var(--tab-shade));
-  box-shadow: inset 0 1px 0 #f1d4ba24, 0 2px 0 #211b2855;
-  color: #e5c9a7;
+  margin-inline-start: 8px;
+  padding-inline-start: 8px;
+  border-radius: 8px 0 0 10px;
+  color: #dfc4a6;
   transition: filter var(--time-quick);
 }
-.book-tabs a::before {
-  content: "";
+.book-tabs a[aria-current] {
+  --tab-face: #9d4b5e;
+  --tab-edge: #653844;
+  --tab-inlay: #c7878d;
+  margin-inline-start: 0;
+  padding-inline-start: 16px;
+  color: #fff0d4;
+}
+.book-tab-surface {
+  --tab-profile: polygon(
+    0 0, 5px 0, 22px 3px, 100% 3px, 100% 100%, 20px 100%,
+    16px calc(100% - 1px), 13px calc(100% - 3px), 11px calc(100% - 6px),
+    10px calc(100% - 11px), 10px 25px, 6px 18px, 3px 10px
+  );
   position: absolute;
-  inset: 4px;
-  border: 1px solid var(--tab-inlay);
-  border-radius: 3px max(0px, calc(var(--tab-end-radius) - 6px))
-    max(0px, calc(var(--tab-end-radius) - 6px)) 3px;
+  inset: 0;
+  background: var(--tab-edge);
+  clip-path: var(--tab-profile);
   pointer-events: none;
 }
-.book-tabs a[aria-current] {
-  --tab-face: #a55262;
-  --tab-shade: #894453;
-  --tab-edge: #60313e;
-  --tab-inlay: #c9858e;
-  color: #fff0d7;
+.book-tab-surface::before,
+.book-tab-surface::after {
+  content: "";
+  position: absolute;
+}
+.book-tab-surface::before {
+  inset: 2px 0 2px 2px;
+  background: var(--tab-face);
+  clip-path: var(--tab-profile);
+}
+.book-tab-surface::after {
+  inset: 9px 0 6px 16px;
+  border: 1px solid var(--tab-inlay);
+  border-inline-end: 0;
+  border-radius: 3px 0 0 6px;
+}
+.book-tab-fold {
+  position: absolute;
+  inset: 9px auto auto 5px;
+  width: 15px;
+  height: 6px;
+  border-block: 1px solid var(--tab-inlay);
+  border-radius: 50%;
+  transform: rotate(31deg);
 }
 .book-tabs a[aria-current]::after {
   content: "";
   position: absolute;
-  inset-inline-start: -11px;
+  inset-inline-start: -10px;
   inset-block-start: 50%;
   transform: translateY(-50%);
-  width: 7px;
+  width: 6px;
   height: 10px;
   background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
@@ -231,12 +256,13 @@ button:disabled { opacity: .55; cursor: default; }
 .book-tabs a:focus-visible {
   z-index: 1;
   outline-color: #fbdf9e;
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 .book-tab-icon {
   position: relative;
   width: 24px;
   height: 24px;
+  scale: 1.25;
 }
 .book-tab-icon--home {
   background: currentColor;
@@ -609,11 +635,25 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
     gap: clamp(3px, 1.1vw, 7px);
     margin: 0;
   }
-  .book-tabs a {
-    --tab-end-radius: var(--tab-radius);
+  .book-tabs a,
+  .book-tabs a[aria-current] {
     block-size: 50px;
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    border-radius: 8px;
   }
-  .book-tabs a[aria-current]::after { display: none; }
+  .book-tabs a[aria-current]::after,
+  .book-tab-fold { display: none; }
+  .book-tab-surface,
+  .book-tab-surface::before { clip-path: none; }
+  .book-tab-surface { border-radius: 8px; }
+  .book-tab-surface::before { inset: 2px; border-radius: 6px; }
+  .book-tab-surface::after {
+    inset: 5px;
+    border-inline-end: 1px solid var(--tab-inlay);
+    border-radius: 3px;
+  }
+  .book-tab-icon { scale: 1; }
   .book-spread {
     --art-width: 100cqi;
     --art-top: calc(var(--art-width) * 370 / 1598);
