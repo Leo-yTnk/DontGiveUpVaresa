@@ -1,5 +1,5 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "1.2.0";
+  cacheName = prefix + "1.2.1";
 const files = [
   "./",
   "./index.html",
@@ -23,7 +23,9 @@ self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
       .open(cacheName)
-      .then((c) => c.addAll(files))
+      .then((cache) =>
+        cache.addAll(files.map((file) => new Request(file, { cache: "reload" }))),
+      )
       .then(() => self.skipWaiting()),
   ),
 );
