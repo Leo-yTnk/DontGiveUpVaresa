@@ -6,7 +6,6 @@ import {
   grade,
   uid,
   state,
-  exp,
   rankSubjects,
   safeText as e,
   mission,
@@ -14,6 +13,7 @@ import {
 import { read, write } from "./store.mjs";
 import { f, fields, values, choices, marks, required } from "./forms.mjs";
 import { validate } from "./validate.mjs";
+import { adventure, awardExpedition, DAILY_REWARD, DAILY_TARGET, expedition, RANK_EXP } from "./expedition.mjs";
 import { btn, heading, panel, row, stats, folios, empty, kicker, progressMeter } from "./ui.mjs";
 const $ = (q) => document.querySelector(q),
   main = $("main"),
@@ -81,6 +81,7 @@ function notify(t) {
   noticeTimer = setTimeout(() => ($("#notice").textContent = ""), 3800);
 }
 function save(msg) {
+  const bonus = awardExpedition(s);
   let snapshot = structuredClone(s);
   saving = saving
     .catch(() => {})
@@ -90,7 +91,8 @@ function save(msg) {
       throw Error("IndexedDB");
     });
   render();
-  if (msg) notify(msg);
+  if (bonus) notify([msg, "Expedição concluída · +" + bonus + " EXP"].filter(Boolean).join(" · "));
+  else if (msg) notify(msg);
   return saving;
 }
 function show(title, body) {
@@ -155,12 +157,21 @@ const active = () =>
       !m.done &&
       (!m.dependency || s.missions.find((z) => z.id === m.dependency)?.done),
   );
-function adventureRank() {
-  const xp = exp(s);
-  return {
-    level: 1 + Math.floor(xp / 300),
-    progress: xp % 300,
-  };
+function dailyExpedition() {
+  const { goals, progress, rewarded } = expedition(s);
+  return `<section class="journal-slip surface expedition-slip">
+    <header class="section-heading">
+      <h2>Expedição diária</h2><strong class="rank-title">+${DAILY_REWARD} EXP</strong>
+    </header>
+    ${progressMeter("Progresso da expedição diária", progress, DAILY_TARGET)}
+    <p class="muted">${rewarded ? "Recompensa recebida" : progress + " de " + DAILY_TARGET + " objetivos"}</p>
+    <ul class="expedition-goals">${goals.map(({ label, href, done }) =>
+      `<li><span aria-hidden="true">${done ? "✓" : "○"}</span>${
+        done ? `<span class="status-done">${label}<span class="visually-hidden"> concluído</span></span>`
+          : `<a href="${href}">${label}</a>`
+      }</li>`
+    ).join("")}</ul>
+  </section>`;
 }
 
 function home() {
@@ -172,8 +183,7 @@ function home() {
     .filter((mission) => !mission.defer || mission.defer <= today())
     .sort((a, b) => priority.indexOf(a.priority) - priority.indexOf(b.priority));
   const first = missions[0];
-  const { level, progress } = adventureRank();
-  const approved = s.subjects.filter((subject) => grade(subject, s.prefs).passed).length;
+  const { level, title, progress, streak } = adventure(s);
   const dateLabel = new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(new Date());
   const todayEvents = events().filter((event) => event.date === today()).length;
 
@@ -191,11 +201,7 @@ function home() {
             ${btn("mission", "Abrir missão", first.id, false)}`
           : `<p class="muted">Nenhuma missão disponível para hoje.</p>
             <a class="button" href="#4">Ir para a prática</a>`}
-      </section>
-      <section class="journal-slip surface">
-        <h2>Missões</h2>
-        <p class="muted">${missions.length} ${missions.length === 1 ? "disponível" : "disponíveis"} hoje</p>
-        <a class="text-link" href="#2">Ver todas as missões <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="#2">Ver missões <span aria-hidden="true">→</span></a>
       </section>
     </div>
     <section class="portrait-page surface" aria-labelledby="home-rank">
@@ -206,12 +212,14 @@ function home() {
       </div>
       <div class="portrait-caption">
         <h2 id="home-rank">Rank de aventura <strong>${level}</strong></h2>
-        ${progressMeter("EXP para o próximo rank", progress, 300)}
-        <p class="muted">${progress} / 300 EXP</p>
+        <p class="rank-title">${title}</p>
+        ${progressMeter("EXP para o próximo rank", progress, RANK_EXP)}
+        <p class="muted">${progress} / ${RANK_EXP} EXP${streak ? " · " + streak + (streak === 1 ? " dia seguido" : " dias seguidos") : ""}</p>
         <a class="text-link" href="#8">Ver conquistas <span aria-hidden="true">→</span></a>
       </div>
     </section>
     <div class="home-column">
+      ${dailyExpedition()}
       <section class="journal-slip surface">
         <h2>Agenda</h2>
         ${next
@@ -220,11 +228,6 @@ function home() {
             <a class="text-link" href="#3/${e(next.id)}">Ver disciplina <span aria-hidden="true">→</span></a>`
           : `<p class="muted">Sem provas com data confirmada.</p>`}
         <a class="text-link" href="#6">Calendário${todayEvents ? ` · ${todayEvents} hoje` : ""} <span aria-hidden="true">→</span></a>
-      </section>
-      <section class="journal-slip surface">
-        <h2>Disciplinas</h2>
-        <p class="slip-title">${approved} de ${s.subjects.length} aprovadas</p>
-        <a class="text-link" href="#3">Ver disciplinas <span aria-hidden="true">→</span></a>
       </section>
     </div>
   </div>
@@ -814,8 +817,17 @@ function chainPanel(x) {
   );
 }
 function achievements() {
-  const { level, progress } = adventureRank();
-  const xp = exp(s);
+  const { level, title, progress, xp, streak, expeditions } = adventure(s);
+  const missionDone = s.missions.some((mission) => mission.done) ||
+    s.history.some((entry) => String(entry.key).startsWith("mission"));
+  const medals = [
+    ["Primeiro passo", "Conclua sua primeira missão.", missionDone],
+    ["Dia produtivo", "Conclua sua primeira expedição diária.", expeditions >= 1],
+    ["Ritmo de aventura", "Complete 3 expedições diárias.", expeditions >= 3],
+    ["Explorador", "Chegue ao rank de aventura 3.", level >= 3],
+  ].map(([name, description, earned]) => `<li class="medal-entry">
+    <strong>${name}</strong><small${earned ? ' class="status-done"' : ""}>${earned ? "Conquistada · " : ""}${description}</small>
+  </li>`).join("");
   const history = s.history.slice().reverse().map((entry) =>
     row(entry.label, date(entry.date) + " · +" + entry.xp + " EXP")
   ).join("");
@@ -834,15 +846,19 @@ function achievements() {
     folios(
       `<section class="rank-plate surface">
         <h2>Rank de aventura</h2><p class="rank-number">${level}</p>
-        ${progressMeter("Progresso do rank", progress, 300)}
-        <p class="muted">${progress} / 300 EXP para o próximo rank</p>
+        <p class="rank-title">${title}</p>
+        ${progressMeter("Progresso do rank", progress, RANK_EXP)}
+        <p class="muted">${progress} / ${RANK_EXP} EXP para o próximo rank</p>
       </section>` +
       stats(
+        ["Expedições concluídas", expeditions],
+        ["Dias seguidos", streak],
         ["Missões concluídas", s.missions.filter((mission) => mission.done).length],
         ["Tentativas", s.attempts.length],
         ["Talentos no nível 5", s.subjects.flatMap((item) => item.topics || []).filter((topic) => topic.level === 5).length],
       ) +
       panel("Paletas da expedição", palettes),
+      panel("Medalhas", `<ul class="medal-list">${medals}</ul>`) +
       panel("Histórico de evolução", history || empty("As atividades que rendem EXP aparecem aqui.")),
     );
 }
@@ -866,7 +882,7 @@ function settings() {
         ${btn("reset", "Apagar dados locais")}
       </section>`,
     ) +
-    '<p class="app-version">Don’t give up Varesa! · 1.8.0 · Projeto de fã independente.</p>';
+    '<p class="app-version">Don’t give up Varesa! · 1.9.0 · Projeto de fã independente.</p>';
 }
 function download(filename, content, type) {
   let url = URL.createObjectURL(new Blob([content], { type })),
@@ -1626,6 +1642,7 @@ try {
     s.isDemo = true;
     await write(s);
   }
+  if (awardExpedition(s)) await write(s);
   document.body.dataset.theme = localStorage.getItem("varesa-theme") || "";
   render();
   setInterval(clock, 1000);

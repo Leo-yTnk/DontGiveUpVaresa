@@ -51,22 +51,20 @@ body::before {
 .brand:focus-visible { outline-color: #fae7bc; }
 
 .book {
-  --bookmark: clamp(86px, 7.6vw, 116px);
   container-type: inline-size;
-  width: min(calc(100% - 48px), 90vw, 1560px, calc((100dvh - 98px) * 1598 / 880 + var(--bookmark)));
+  width: min(calc(100% - 48px), 90vw, 1560px, calc((100dvh - 98px) * 1598 / 880));
   margin: auto;
 }
 
 /* The content grid follows the page bounds in livro-varesa.svg. */
 .book-spread {
-  --art-width: calc(100cqi - var(--bookmark));
+  --art-width: 100cqi;
   --paper-gutter: clamp(12px, 1.45vw, 24px);
   --reference-height: calc(var(--art-width) * 880 / 1598);
   --paper-trim-inline: calc(var(--art-width) * 25 / 1598);
   --paper-trim-block: calc(var(--art-width) * 22 / 1598);
   --paper-trim-bottom: calc(var(--art-width) * 22 / 1598);
   grid-template-columns:
-    [tabs-left] var(--bookmark)
     [left] calc(var(--art-width) * 75 / 1598)
     [paper-left] minmax(0, 1fr)
     [paper-right] calc(var(--art-width) * 160 / 1598) [right];
@@ -103,18 +101,6 @@ body::before {
   padding: calc(var(--paper-trim-block) + var(--paper-gutter)) calc(var(--paper-trim-inline) + var(--paper-gutter));
   padding-block-end: calc(var(--paper-trim-bottom) + var(--paper-gutter));
 }
-
-.book-tabs {
-  grid-area: paper-top / tabs-left / paper-bottom / paper-left;
-  z-index: 3;
-  display: grid;
-  align-content: start;
-  gap: clamp(var(--space-2), .9vw, var(--space-3));
-  margin-inline-start: clamp(var(--space-3), 1.3vw, var(--space-5));
-  margin-inline-end: var(--space-2);
-}
-
-.book-tabs .book-tab { block-size: clamp(48px, 4.5vw, 62px); }
 
 main {
   grid-row: 2;
@@ -154,6 +140,7 @@ main:focus-visible { outline-offset: -2px; }
   padding: clamp(10px, 1vw, 16px);
 }
 .featured-slip { border-inline-start: 3px solid var(--accent); }
+.featured-slip .text-link { margin-top: var(--space-1); }
 .journal-slip h2 { margin-bottom: 7px; font-size: 1.3125rem; }
 .journal-slip .button, .journal-slip button { margin-top: 2px; }
 .journal-slip .text-link { display: table; }
@@ -345,14 +332,6 @@ main:focus-visible { outline-offset: -2px; }
     width: min(calc(100% - max(20px, env(safe-area-inset-left) + env(safe-area-inset-right) + 12px)), 690px);
     margin: 8px auto max(25px, env(safe-area-inset-bottom));
   }
-  .book-tabs {
-    grid-area: tabs-top / paper-left / top / paper-right;
-    grid-template-columns: repeat(4, minmax(44px, 104px));
-    gap: clamp(3px, 1.1vw, 7px);
-    margin: 0;
-  }
-  .book-tabs .book-tab { block-size: var(--control-height); }
-
   .book-spread {
     --art-width: 100cqi;
     --art-top: calc(var(--art-width) * 370 / 1598);
@@ -367,7 +346,7 @@ main:focus-visible { outline-offset: -2px; }
       [paper-left] minmax(0, 1fr)
       [paper-right] calc(var(--art-width) * 160 / 1598) [right];
     grid-template-rows:
-      [tabs-top] 54px [top] calc(var(--art-width) * 140 / 1598)
+      [top] calc(var(--art-width) * 140 / 1598)
       [paper-top] minmax(calc(var(--art-width) * 590 / 1598), auto)
       [paper-bottom] calc(var(--art-width) * 150 / 1598) [bottom];
   }
@@ -400,4 +379,26 @@ main:focus-visible { outline-offset: -2px; }
   .portrait-caption { padding: 5px; text-align: start; }
   .portrait-caption h2 { font-size: 1.125rem; }
 }
+
+
+.expedition-slip .section-heading { gap: var(--space-1) var(--space-2); margin-bottom: 0; }
+.expedition-slip h2 { margin-bottom: 0; }
+.expedition-goals { list-style: none; margin: var(--space-2) 0; padding: 0; }
+.expedition-goals li {
+  display: grid;
+  grid-template-columns: 1em minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+  margin-block: var(--space-1);
+  font-size: var(--text-meta);
+}
+.expedition-goals li > span:first-child { text-align: center; }
+.expedition-goals .status-done { font-weight: 600; }
+.rank-title { color: var(--accent); font-weight: 650; }
+.rank-plate .rank-title { margin-block: 0 var(--space-2); }
+.medal-list { list-style: none; padding: 0; margin: 0; }
+.medal-entry { border-top: 1px solid var(--line); padding-block: var(--space-2); }
+.medal-entry .status-done { color: var(--positive); }
+.medal-entry strong { display: block; font-weight: 650; }
+.medal-entry small { display: block; }
 

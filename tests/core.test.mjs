@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { adventure, awardExpedition, DAILY_REWARD, expedition } from "../js/expedition.mjs";
 import { readFileSync } from "node:fs";
 import {
   annual,
@@ -45,4 +46,27 @@ test("perfil, diário e banco de questões versionados", () => {
     "questions",
     s,
   );
+});
+
+test("expedições registram o bônus uma única vez por dia e preservam a sequência", () => {
+  const state = { history: [], attempts: [] };
+  const day = "2026-11-27";
+  assert.equal(awardExpedition(state, day), 0);
+  state.history.push({ key: "mission1", label: "Preparar revisão", date: day, xp: 250 });
+  assert.equal(expedition(state, day).progress, 1);
+  state.attempts.push({ date: day });
+  assert.equal(awardExpedition(state, day), DAILY_REWARD);
+  assert.equal(awardExpedition(state, day), 0);
+  assert.equal(expedition(state, day).rewarded, true);
+  assert.equal(adventure(state, day).level, 2);
+  assert.equal(adventure(state, day).progress, 10);
+
+  const next = "2026-11-28";
+  assert.equal(expedition(state, next).progress, 0);
+  state.history.push({ key: "focus-1", label: "Sessão de estudo concluída", date: next, xp: 60 });
+  state.attempts.push({ date: next });
+  assert.equal(awardExpedition(state, next), DAILY_REWARD);
+  assert.equal(adventure(state, "2026-11-29").streak, 2);
+  assert.equal(adventure(state, "2026-11-30").streak, 0);
+  assert.equal(adventure(state, "2026-11-30").expeditions, 2);
 });

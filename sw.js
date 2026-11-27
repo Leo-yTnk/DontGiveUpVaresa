@@ -1,15 +1,16 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "1.8.0";
+  cacheName = prefix + "1.9.0";
 const files = [
   "./",
   "./index.html",
-  "./assets/css/tokens.css?v=1.8.0",
-  "./assets/css/components.css?v=1.8.0",
-  "./style.css?v=1.8.0",
+  "./assets/css/tokens.css?v=1.9.0",
+  "./assets/css/components.css?v=1.9.0",
+  "./style.css?v=1.9.0",
   "./manifest.webmanifest",
-  "./js/app.mjs?v=1.8.0",
+  "./js/app.mjs?v=1.9.0",
   "./js/forms.mjs",
   "./js/ui.mjs",
+  "./js/expedition.mjs",
   "./js/core.mjs",
   "./js/store.mjs",
   "./js/validate.mjs",
