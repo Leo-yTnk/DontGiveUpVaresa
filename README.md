@@ -1,4 +1,4 @@
-# Don’t give up Varesa! · 1.5.4
+# Don’t give up Varesa! · 1.5.5
 
 Every challenge is another step toward victory.
 
@@ -22,6 +22,8 @@ Sirva a raiz com `python3 -m http.server 8000` e abra http://localhost:8000. Nã
 - Para um retrato privado, use **Configurações → Imagem da companheira**. A opção **Restaurar Varesa** volta à ilustração padrão em `assets/varesa.webp`.
 - A interface usa HTML, CSS e módulos ES. `js/core.mjs` concentra os cálculos e a priorização, `js/validate.mjs` valida os arquivos, `js/store.mjs` cuida do IndexedDB e `js/forms.mjs` dos campos acessíveis.
 - A encadernação usa elementos de `index.html` e o grid de `style.css`. No desktop, a moldura mantém a proporção 1573 × 858, com rolagem interna para o conteúdo. No celular, a folha acompanha a altura do conteúdo. As abas em `.book-tabs` começam na linha da folha superior, e seus contornos são paths SVG. Para mover os fechos decorativos, ajuste as linhas de `.book-clasps`. As peças compartilham células do grid para formar as sobreposições.
+
+- As abas usam [Bootstrap Icons](https://icons.getbootstrap.com/) 1.13.1. Consulte a [licença MIT](assets/LICENSE-Bootstrap-Icons.txt).
 
 ## Cálculos e planejamento
 
