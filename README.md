@@ -1,4 +1,4 @@
-# Don’t give up Varesa! · 1.5.2
+# Don’t give up Varesa! · 1.5.3
 
 Every challenge is another step toward victory.
 
@@ -21,7 +21,7 @@ Sirva a raiz com `python3 -m http.server 8000` e abra http://localhost:8000. Nã
 - O backup de tipo `backup` reúne disciplinas, contatos, missões, sessões, calendário e histórico. A cor de destaque do diário é uma preferência do navegador. Backups podem conter dados pessoais. Guarde-os fora do repositório.
 - Para um retrato privado, use **Configurações → Imagem da companheira**. A opção **Restaurar Varesa** volta à ilustração padrão em `assets/varesa.webp`.
 - A interface usa HTML, CSS e módulos ES. `js/core.mjs` concentra os cálculos e a priorização, `js/validate.mjs` valida os arquivos, `js/store.mjs` cuida do IndexedDB e `js/forms.mjs` dos campos acessíveis.
-- A encadernação usa elementos de `index.html` e o grid de `style.css`. O grid usa a proporção 1573 × 858 como altura mínima no desktop. A folha cresce com o conteúdo. As abas em `.book-tabs` começam na linha da folha superior, e seus contornos são paths SVG. Para mover os fechos decorativos, ajuste as linhas de `.book-clasps`. As peças compartilham células do grid para formar as sobreposições.
+- A encadernação usa elementos de `index.html` e o grid de `style.css`. No desktop, a moldura mantém a proporção 1573 × 858, com rolagem interna para o conteúdo. No celular, a folha acompanha a altura do conteúdo. As abas em `.book-tabs` começam na linha da folha superior, e seus contornos são paths SVG. Para mover os fechos decorativos, ajuste as linhas de `.book-clasps`. As peças compartilham células do grid para formar as sobreposições.
 
 ## Cálculos e planejamento
 

@@ -108,7 +108,7 @@ button:disabled { opacity: .55; cursor: default; }
 .skip { position: fixed; z-index: 20; top: 8px; left: 8px; transform: translateY(-150%); }
 .skip:focus { transform: none; background: var(--surface); padding: 8px 12px; border-radius: var(--radius-xs); }
 .book {
-  --bookmark: clamp(109px, 10vw, 150px);
+  --bookmark: clamp(86px, 7.6vw, 116px);
   container-type: inline-size;
   width: min(calc(100% - 48px), 90vw, 1560px, calc((100dvh - 64px) * 1.83 + var(--bookmark)));
   margin: max(26px, env(safe-area-inset-top)) auto max(26px, env(safe-area-inset-bottom));
@@ -121,8 +121,7 @@ button:disabled { opacity: .55; cursor: default; }
   display: grid;
   isolation: isolate;
   min-width: 0;
-  min-block-size: var(--reference-height);
-  /* The sheet grows with the content. The outer details use the reference proportions. */
+  block-size: var(--reference-height);
   grid-template-columns:
     [tabs-left] var(--bookmark)
     [left] calc((100cqi - var(--bookmark)) * .028)
@@ -133,7 +132,7 @@ button:disabled { opacity: .55; cursor: default; }
   grid-template-rows:
     [top] calc(var(--reference-height) * .062)
     [cover-top] calc(var(--reference-height) * .03)
-    [paper-top] 1fr
+    [paper-top] minmax(0, 1fr)
     [paper-bottom] calc(var(--reference-height) * .05)
     [cover-bottom] calc(var(--reference-height) * .043) [bottom];
 }
@@ -154,13 +153,13 @@ button:disabled { opacity: .55; cursor: default; }
     1.75% 72%, 1.95% 54%, 1.6% 34%, 1.05% 17%);
 }
 .book-cover::before {
-  border: 2px solid #38200f;
+  border: 2.5px solid #38200f;
   background: linear-gradient(177deg, #916344, #54331e 6%, #583622 48%, #482b18 98%);
   box-shadow: inset 0 0 0 2px #754d32;
 }
 .book-cover::after {
   margin: clamp(5px, .75vw, 12px);
-  border: 1px solid #bd875a88;
+  border: 1.5px solid #bd875a88;
   background: linear-gradient(162deg, #966447, #624027 19%, #72472e 72%, #865337);
   box-shadow: inset 0 1px 4px #dfaa78a0, inset 0 -2px 4px #2e180b7a;
 }
@@ -360,6 +359,7 @@ button:disabled { opacity: .55; cursor: default; }
   grid-area: paper-top / paper-left / paper-bottom / paper-right;
   z-index: 2;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
   margin-inline: .65%;
@@ -382,7 +382,7 @@ button:disabled { opacity: .55; cursor: default; }
   display: grid;
   grid-template: 1fr 1fr / 1fr 1fr;
   pointer-events: none;
-  border: 4px double var(--ornament-color);
+  border: 5px double var(--ornament-color);
   border-radius: 9px;
 }
 .book-paper-ornaments > span {
@@ -391,10 +391,10 @@ button:disabled { opacity: .55; cursor: default; }
   aspect-ratio: 1;
   background: #eee2d9;
   outline: 1px solid #eee2d9;
-  margin: -3px;
+  margin: -4px;
   border-end-end-radius: 95%;
-  border-inline-end: 2px solid var(--ornament-color);
-  border-block-end: 2px solid var(--ornament-color);
+  border-inline-end: 2.4px solid var(--ornament-color);
+  border-block-end: 2.4px solid var(--ornament-color);
 }
 .book-paper-ornaments > span::after {
   content: "";
@@ -411,11 +411,14 @@ button:disabled { opacity: .55; cursor: default; }
 .book-page-content {
   display: grid;
   grid-template-columns: minmax(170px, 28%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   padding: var(--paper-gutter);
 }
 .book-index {
   min-width: 0;
   align-self: start;
+  max-block-size: 100%;
+  overflow: auto;
   margin-inline-end: 12px;
   padding: clamp(10px, 1.35vw, 24px);
   border: 1px solid var(--line);
@@ -431,24 +434,27 @@ button:disabled { opacity: .55; cursor: default; }
   display: grid;
   align-content: start;
   gap: clamp(4px, .65vw, 11px);
+  margin-inline-start: clamp(8px, 1vw, 15px);
   margin-inline-end: calc(-1 * clamp(12px, 1.55vw, 24px));
 }
 .book-tabs a {
   --tab-face: #48384f;
   --tab-edge: #322635;
-  --tab-trim: #bea089a6;
+  --tab-glint: #705d76;
+  --tab-trim: #b69a89;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   min-width: 0;
   block-size: clamp(57px, 5.3vw, 79px);
   color: #fff1d8;
-  font: bold clamp(.87rem, 1.24vw, 1.15rem)/1.1 var(--font-title);
+  font: bold clamp(.85rem, 1.15vw, 1.05rem)/1.1 var(--font-title);
   text-decoration: none;
 }
 .book-tabs a[aria-current] {
   --tab-face: #9b435c;
   --tab-edge: #63283d;
-  --tab-trim: #efcb9cbe;
+  --tab-glint: #be7384;
+  --tab-trim: #e9b99c;
 }
 .book-tab-shape,
 .book-tab-label { grid-area: 1 / 1; }
@@ -459,25 +465,25 @@ button:disabled { opacity: .55; cursor: default; }
   overflow: visible;
   fill: initial;
   stroke: none;
-  filter: drop-shadow(0 2px 2px #27191e8c);
-  transition: filter var(--time-quick);
 }
 .book-tab-label {
   z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(4px, .55vw, 8px);
-  padding: 6px 17% 5px 18%;
+  gap: clamp(4px, .45vw, 7px);
+  padding: 6px 19% 5px 23%;
+  white-space: nowrap;
 }
 .book-tab-label .book-tab-icon {
-  width: clamp(17px, 1.7vw, 26px);
-  height: clamp(17px, 1.7vw, 26px);
+  width: clamp(15px, 1.5vw, 23px);
+  height: clamp(15px, 1.5vw, 23px);
   stroke: #f1d4a8;
   stroke-width: 1.45;
 }
 @media (hover: hover) {
-  .book-tabs a:hover .book-tab-shape { filter: brightness(1.13) drop-shadow(0 2px 2px #27191e8c); }
+  .book-tabs a:hover { --tab-face: #54415c; }
+  .book-tabs a[aria-current]:hover { --tab-face: #aa4d66; }
 }
 .book-tabs a:focus-visible { outline-color: #fbdf9e; outline-offset: 1px; }
 
@@ -524,6 +530,10 @@ nav svg, .subject-tile svg, .element-band svg {
 }
 main {
   min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ab987e transparent;
   padding: 1px clamp(6px, 0.9vw, 15px) 8px;
 }
 main:focus-visible { outline-offset: -3px; }
@@ -779,8 +789,8 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   .book-tabs {
     grid-area: tabs-top / left / top / right;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2px;
-    margin: 0;
+    gap: clamp(4px, 1.6vw, 10px);
+    margin-inline: 4px;
   }
   .book-tabs a { block-size: 58px; font-size: clamp(.73rem, 3.3vw, 1rem); }
   .book-tab-label {
@@ -793,7 +803,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   .book-spread {
     --paper-frame: 5px;
     --paper-gutter: 6px;
-    min-block-size: 0;
+    block-size: auto;
     --reference-height: 0px;
     grid-template-columns: [left] 8px [paper-left] minmax(0, 1fr) [paper-right cover-right] 8px [right];
     grid-template-rows:
@@ -804,6 +814,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   .book-cover::before, .book-cover::after { clip-path: none; }
   .book-cover::after { margin: 3px; }
   .book-paper {
+    grid-template-rows: auto;
     margin-inline: 0;
     border-radius: 5px;
     box-shadow: 0 0 0 1px #ecdbbf, 0 1px 0 2px #dfc6a0,
@@ -812,10 +823,10 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
   .book-page-content { display: block; }
   .book-paper-ornaments {
     --ornament-size: 12px;
-    border-width: 3px;
+    border-width: 4px;
     border-radius: 5px;
   }
-  .book-paper-ornaments > span { border-width: 1px; }
+  .book-paper-ornaments > span { margin: -3px; border-width: 1.5px; }
   .book-clasps, .book-brass { display: none; }
   .book-header-fittings { grid-template-columns: minmax(0, 1fr) [ticket-start] auto [ticket-end] 4%; }
   .book-ticket {
@@ -832,7 +843,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
     justify-self: center;
     margin-top: -2px;
   }
-  .book-index { padding: 12px; margin: 0; outline: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .book-index { max-block-size: none; overflow: visible; padding: 12px; margin: 0; outline: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
   .brand { padding-bottom: 10px; }
   .index-title { margin: 10px 0 0; font-size: 1rem; }
   .workspace-sections { display: flex; flex-wrap: wrap; gap: 2px 4px; }
