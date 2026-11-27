@@ -17,7 +17,8 @@ import { validate } from "./validate.mjs";
 const $ = (q) => document.querySelector(q),
   main = $("main"),
   view = $("#view"),
-  flyleaf = $("#flyleaf"),
+  bookIndex = $(".book-index"),
+  sectionTitle = $("#section-title"),
   sectionNav = $("#section-nav"),
   dialog = $("dialog"),
   sheet = $("#sheet");
@@ -171,12 +172,10 @@ function render() {
       control.setAttribute("aria-current", page === destinations[0] ? "page" : "true");
     else control.removeAttribute("aria-current");
   }
-  sectionNav.hidden = section === "home";
-  sectionNav.innerHTML = sectionNav.hidden ? "" : destinations.map((i) => link(i, true)).join("");
+  bookIndex.hidden = section === "home";
+  sectionNav.innerHTML = bookIndex.hidden ? "" : destinations.map((i) => link(i, true)).join("");
+  sectionTitle.textContent = sectionLabels[section] ?? "";
   document.querySelector(".book").dataset.section = section;
-  flyleaf.innerHTML = section === "home"
-    ? journalSummary()
-    : '<h2 class="index-title">' + e(sectionLabels[section]) + "</h2>";
   view.innerHTML = [
     home,
     manual,
@@ -190,7 +189,7 @@ function render() {
     settings,
   ][page]();
   if (section === "home" && s.portrait) {
-    const portrait = flyleaf.querySelector("[data-portrait]");
+    const portrait = view.querySelector("[data-portrait]");
     portrait.src = s.portrait;
     portrait.alt = "Imagem da companheira escolhida pelo estudante";
   }
@@ -207,7 +206,7 @@ function journalSummary() {
   const passed = s.subjects.filter((x) => grade(x, s.prefs).passed).length;
   return (
     '<section class="journal-summary" aria-labelledby="adventure-progress-title">' +
-    '<img class="journal-portrait" src="./assets/varesa.webp" width="633" height="1000" data-portrait alt="Varesa, personagem de Genshin Impact">' +
+    '<div class="portrait-mount"><img class="journal-portrait" src="./assets/varesa.webp" width="633" height="1000" data-portrait alt="Varesa, personagem de Genshin Impact"></div>' +
     '<h2 id="adventure-progress-title">Rank de aventura</h2>' +
     '<p class="rank-value"><strong>' + level + '</strong><span>' + xp + ' EXP total</span></p>' +
     '<progress aria-label="EXP para o próximo rank" value="' + (xp % 300) + '" max="300"></progress>' +
@@ -242,38 +241,34 @@ function home() {
     '<section class="welcome" aria-labelledby="welcome-title"><p class="welcome-date">' +
     e(new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(new Date())) +
     '</p><h1 id="welcome-title">Olá, ' + e(s.name) + '!</h1>' +
-    '<p class="welcome-message">' + e(msg) + '</p></section>' +
+    '<p class="welcome-message">' + e(msg) + '</p>' +
     (s.isDemo
       ? '<p class="demo-line">Demonstração com notas fictícias. <a href="#9">Importar meu perfil</a></p>'
       : "") +
-    '<div class="dashboard-grid"><section class="mission-ledger" aria-labelledby="mission-ledger-title">' +
+    '</section><div class="dashboard-grid"><section class="mission-ledger" aria-labelledby="mission-ledger-title">' +
     '<header><h2 id="mission-ledger-title">Missões prioritárias</h2><a href="#2">Ver todas</a></header>' +
     (ms.length
-      ? '<ul>' + ms.slice(0, 5).map((m, i) =>
-          '<li><div>' +
+      ? '<ul>' + ms.slice(0, 2).map((m, i) =>
+          '<li><div class="mission-note">' +
           (i === 0 ? '<small class="next-mission-label">Próximo passo</small>' : '') +
           '<h3>' + e(m.title) + '</h3><small>' + e(m.category + ' · ' + m.minutes + ' min') +
-          '</small></div><span class="mission-exp">' + e(m.xp) + ' EXP</span>' +
-          btn("mission", "Abrir", m.id, i !== 0) + '</li>',
+          '</small></div><div class="mission-footer"><span class="mission-exp">' + e(m.xp) + ' EXP</span>' +
+          btn("mission", "Abrir", m.id, i !== 0) + '</div></li>',
         ).join("") + '</ul>'
       : empty("Nenhuma missão pendente para hoje.") + btn("go", "Começar a praticar", "4", false)) +
     '</section>' +
-    panel(
-      "Agenda",
-      row(
-        "Próxima prova",
-        next ? next.name + " · " + date(next.date) : "Nenhuma data confirmada",
-        next ? btn("go", "Ver disciplina", "3/" + next.id) : "",
-      ) +
-        row(
-          "Hoje",
-          h.length +
-            " atividades com EXP · " +
-            events().filter((x) => x.date === today()).length +
-            " eventos",
-          btn("go", "Calendário", "6"),
-        ),
-    ) + "</div>"
+    journalSummary() +
+    '<section class="journal-agenda" aria-labelledby="journal-agenda-title">' +
+    '<h2 id="journal-agenda-title">Agenda</h2>' +
+    '<article class="agenda-card"><div class="agenda-note"><h3>Próxima prova</h3><p>' +
+    (next ? e(next.name + " · " + date(next.date)) : "Nenhuma data confirmada") +
+    '</p></div>' +
+    (next ? '<div class="agenda-footer">' + btn("go", "Ver disciplina", "3/" + next.id) + '</div>' : '') +
+    '</article><article class="agenda-card"><div class="agenda-note"><h3>Hoje</h3><p>' +
+    h.length + " atividades com EXP<br>" +
+    events().filter((x) => x.date === today()).length + " eventos" +
+    '</p></div><div class="agenda-footer">' + btn("go", "Calendário", "6") +
+    '</div></article></section></div>'
   );
 }
 const avail = () => s.prefs["day" + new Date().getDay()] ?? s.prefs.minutes;
@@ -1058,7 +1053,7 @@ function settings() {
       ) + btn("reset", "Apagar dados locais"),
     ) +
     empty(
-      "Don’t give up Varesa! · 1.4.1 · Projeto de fã independente, sem vínculo com a HoYoverse.",
+      "Don’t give up Varesa! · 1.5.0 · Projeto de fã independente, sem vínculo com a HoYoverse.",
     )
   );
 }

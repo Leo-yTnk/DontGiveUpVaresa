@@ -8,10 +8,16 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./assets/sigil.svg" />
     <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-    <link rel="stylesheet" href="./style.css?v=1.4.1" />
+    <link rel="stylesheet" href="./style.css?v=1.5.0" />
   </head>
   <body>
     <a class="skip" href="#main">Pular para o conteúdo</a>
+    <header class="journal-masthead">
+      <a class="brand" href="#0" aria-label="Don’t give up Varesa! — Início">
+        <img src="./assets/sigil.svg" width="30" height="30" alt="" />
+        <span>Don’t give up Varesa!</span>
+      </a>
+    </header>
     <div class="book">
       <nav id="nav" class="book-tabs" aria-label="Navegação principal">
         <a href="#0" data-section="home">Início</a>
@@ -20,21 +26,19 @@
         <a href="#8" data-section="more">Mais</a>
       </nav>
       <div class="book-spread">
-        <aside class="book-index" aria-label="Índice do diário">
-          <a class="brand" href="#0" aria-label="Don’t give up Varesa! — Início">
-            <img src="./assets/sigil.svg" width="30" height="30" alt="" />
-            <span>Don’t give up Varesa!</span>
-          </a>
-          <div id="flyleaf"></div>
-          <nav id="section-nav" class="workspace-sections" aria-label="Nesta seção" hidden></nav>
-        </aside>
-        <main id="main" tabindex="-1">
-          <div id="view"></div>
-        </main>
+        <div class="book-paper">
+          <aside class="book-index" aria-label="Índice do diário" hidden>
+            <h2 id="section-title"></h2>
+            <nav id="section-nav" class="workspace-sections" aria-label="Nesta seção"></nav>
+          </aside>
+          <main id="main" tabindex="-1">
+            <div id="view"></div>
+          </main>
+        </div>
       </div>
     </div>
     <dialog id="modal"><section id="sheet"></section></dialog>
     <output id="notice" role="status"></output>
-    <script type="module" src="./js/app.mjs?v=1.4.1"></script>
+    <script type="module" src="./js/app.mjs?v=1.5.0"></script>
   </body>
 </html>
