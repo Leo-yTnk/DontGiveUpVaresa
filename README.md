@@ -1,8 +1,8 @@
-# Don’t give up Varesa! · 1.0.0
+# Don’t give up Varesa! · 1.1.0
 
 Every challenge is another step toward victory.
 
-Diário de recuperação escolar em português brasileiro. A primeira visita abre uma demonstração fictícia. O projeto é independente e as ilustrações geométricas são originais.
+Diário de recuperação escolar em português brasileiro. A primeira visita abre uma demonstração fictícia. O projeto é independente. Varesa é uma personagem de Genshin Impact, da HoYoverse.
 
 ## Começar
 
@@ -19,7 +19,7 @@ Sirva a raiz com `python3 -m http.server 8000` e abra http://localhost:8000. Nã
 - `data/demo.json` e `data/modelo.json` usam dados fictícios. O tipo `profile` tem versão 1, nome de exibição e uma lista de disciplinas com IDs únicos. Notas ausentes são null. A média oficial tem precedência sobre os semestres.
 - `data/questoes.json` é um exemplo importável. O sid deve corresponder a uma disciplina do perfil. Na múltipla escolha, escreva uma alternativa por linha e use o texto da alternativa correta no gabarito.
 - O backup de tipo `backup` reúne disciplinas, contatos, missões, sessões, calendário e histórico. A paleta visual é uma preferência do navegador. Backups podem conter dados pessoais. Guarde-os fora do repositório.
-- Para um retrato privado, use **Configurações → Imagem da companheira**. Para personalizar a edição pública, substitua a paisagem em `assets/terrain.svg` por uma arte autorizada, mantendo o caminho, ou atualize o caminho em app.mjs e sw.js.
+- Para um retrato privado, use **Configurações → Imagem da companheira**. A opção **Restaurar Varesa** volta à ilustração padrão em `assets/varesa.webp`.
 - A interface usa HTML, CSS e módulos ES. `js/core.mjs` concentra os cálculos e a priorização, `js/validate.mjs` valida os arquivos, `js/store.mjs` cuida do IndexedDB e `js/forms.mjs` dos campos acessíveis.
 
 ## Cálculos e planejamento

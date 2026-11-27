@@ -154,9 +154,13 @@ function render() {
   if (!pages[page]) page = 0;
   detail = id || "";
   $("#nav").innerHTML = pages.map((_, i) => link(i)).join("");
-  $("#mobile").innerHTML = link(0) + link(2) + link(4) + btn("menu", "☰ Mais");
-  $("#rank").textContent =
-    "RANK " + (1 + Math.floor(exp(s) / 300)) + "  ·  " + exp(s) + " EXP";
+  $("#mobile").innerHTML =
+    link(0) + link(2) + link(4) +
+    '<button type="button" class="light" data-a="menu" aria-haspopup="dialog">' +
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Mais</button>';
+  $("#location").textContent = pages[page];
+  $("#rank").textContent = "Rank " + (1 + Math.floor(exp(s) / 300));
+  main.dataset.page = page;
   main.innerHTML = [
     home,
     manual,
@@ -169,15 +173,11 @@ function render() {
     achievements,
     settings,
   ][page]();
-  if (page === 0 && s.isDemo)
-    main
-      .querySelector(".hero")
-      .insertAdjacentHTML(
-        "afterend",
-        '<div class="demo-line">Demonstração com notas fictícias. <a href="#9">Importar meu perfil</a></div>',
-      );
-  if (page === 0 && s.portrait)
-    main.querySelector("[data-portrait]").src = s.portrait;
+  if (page === 0 && s.portrait) {
+    const portrait = main.querySelector("[data-portrait]");
+    portrait.src = s.portrait;
+    portrait.alt = "Imagem da companheira escolhida pelo estudante";
+  }
   clock();
 }
 const active = () =>
@@ -209,33 +209,38 @@ function home() {
             "Respira. Escolha um desafio pequeno e eu vou com você.",
             "Até as grandes travessias começam com um passo curtinho.",
           ][new Date().getDate() % 3];
+  const xp = exp(s),
+    level = 1 + Math.floor(xp / 300),
+    nextMission = ms[0];
   return (
-    '<div class="hero"><img src="./assets/terrain.svg" data-portrait alt="">' +
-    kicker("Expedição Electro · Capítulo I") +
-    '<h1>Don’t give up<br><i>Varesa!</i></h1><p lang="en">Every challenge is another step toward victory.</p></div>' +
-    stats(
-      ["Rank de Aventura", 1 + Math.floor(exp(s) / 300)],
-      ["EXP total", exp(s)],
-      ["Aprovadas", passed + " / " + s.subjects.length],
-      ["Em recuperação", remaining],
-    ) +
-    '<div class="grid">' +
-    panel(
-      "Olá, " + s.name + "!",
-      "<p>" +
-        e(msg) +
-        "</p>" +
-        kicker("Próximo passo") +
-        "<h3>" +
-        e(ms[0]?.title || "Escolher uma prática") +
-        "</h3>" +
-        btn(
-          ms.length ? "mission" : "go",
-          ms.length ? "Abrir missão" : "Abrir Domínios",
-          ms[0]?.id || "4",
-          false,
-        ),
-    ) +
+    '<section class="hero" aria-labelledby="adventure-title">' +
+    '<div class="hero-intro">' +
+    kicker("Natlan / Electro") +
+    '<h1 id="adventure-title"><span>Don’t give up</span><em>Varesa!</em></h1>' +
+    '<p><strong>Olá, ' + e(s.name) + '!</strong> ' + e(msg) + '</p>' +
+    '<div class="hero-mission">' + kicker("Próximo passo") +
+    '<h2>' + e(nextMission?.title || "Escolher uma prática") + '</h2>' +
+    btn(
+      nextMission ? "mission" : "go",
+      nextMission ? "Abrir missão" : "Abrir Domínios",
+      nextMission?.id || "4",
+      false,
+    ) + '</div></div>' +
+    '<figure class="hero-portrait"><img src="./assets/varesa.webp" width="633" height="1000" data-portrait alt="Varesa, personagem de Genshin Impact"></figure>' +
+    '<section class="adventure-progress" aria-labelledby="adventure-progress-title">' +
+    '<h2 id="adventure-progress-title">Progresso</h2>' +
+    '<div class="rank-value"><strong>' + level + '</strong><span>Rank de Aventura</span></div>' +
+    '<progress aria-label="EXP para o próximo rank" value="' + (xp % 300) + '" max="300"></progress>' +
+    '<p class="rank-caption">' + (xp % 300) + ' / 300 EXP para o próximo rank</p>' +
+    '<dl><div><dt>EXP total</dt><dd>' + xp + '</dd></div>' +
+    '<div><dt>Disciplinas aprovadas</dt><dd>' + passed + ' / ' + s.subjects.length + '</dd></div>' +
+    '<div><dt>Em recuperação</dt><dd>' + remaining + '</dd></div></dl>' +
+    '<a class="hero-link" href="#8">Ver conquistas <span aria-hidden="true">→</span></a>' +
+    '</section></section>' +
+    (s.isDemo
+      ? '<p class="demo-line">Demonstração com notas fictícias. <a href="#9">Importar meu perfil</a></p>'
+      : "") +
+    '<div class="grid home-grid">' +
     panel(
       "No horizonte",
       row(
@@ -252,7 +257,6 @@ function home() {
           btn("go", "Calendário", "6"),
         ),
     ) +
-    "</div>" +
     panel(
       "Missões prioritárias",
       ms
@@ -265,7 +269,7 @@ function home() {
           ),
         )
         .join("") || empty("Tudo em dia."),
-    )
+    ) + "</div>"
   );
 }
 const avail = () => s.prefs["day" + new Date().getDay()] ?? s.prefs.minutes;
@@ -421,19 +425,21 @@ function subjects() {
     return (
       heading("Disciplinas", "Arquivo elemental") +
       btn("subjectEdit", "Adicionar disciplina", "", false) +
-      s.subjects
-        .map((x) =>
-          row(
-            x.name,
-            x.element +
-              " · MA " +
-              num(annual(x, s.prefs)) +
-              " · " +
-              (grade(x, s.prefs).passed ? "Aprovada" : "Em acompanhamento"),
-            btn("subject", "Abrir", x.id),
-          ),
-        )
-        .join("")
+      (s.subjects.length
+        ? '<div class="subject-archive">' +
+          s.subjects.map((subject) => {
+            const element = subject.element;
+            const elementIcon = { Electro: 7, Anemo: 1, Geo: 4, Hydro: 3, Cryo: 8, Pyro: 2, Dendro: 0 }[element] ?? 8;
+            const passed = grade(subject, s.prefs).passed;
+            return (
+              '<a class="subject-tile" data-element="' + e(element) + '" href="#3/' + e(subject.id) + '">' +
+              '<span class="subject-tile-element">' + icon(elementIcon) + e(element) + '</span>' +
+              '<h2>' + e(subject.name) + '</h2>' +
+              '<span class="subject-tile-footer"><span>' +
+              (passed ? "Aprovada" : "Em acompanhamento") + '</span><span>MA ' + num(annual(subject, s.prefs)) + '</span></span></a>'
+            );
+          }).join("") + "</div>"
+        : empty("Adicione uma disciplina para começar seu arquivo."))
     );
   let g = grade(x, s.prefs),
     t = s.contacts.find((c) => c.sid === x.id);
@@ -1028,7 +1034,7 @@ function settings() {
           "Imagem da companheira",
           "PNG, JPEG ou WebP local, até 2 MB.",
           btn("portrait", "Escolher imagem") +
-            (s.portrait ? btn("removePortrait", "Remover") : ""),
+            (s.portrait ? btn("removePortrait", "Restaurar Varesa") : ""),
         ),
     ) +
     panel(
@@ -1048,7 +1054,7 @@ function settings() {
       ) + btn("reset", "Apagar dados locais"),
     ) +
     empty(
-      "Don’t give up Varesa! · 1.0.0 · Projeto de fã independente, sem vínculo com a HoYoverse.",
+      "Don’t give up Varesa! · 1.1.0 · Projeto de fã independente, sem vínculo com a HoYoverse.",
     )
   );
 }
@@ -1153,9 +1159,6 @@ async function act(a, id) {
       break;
     case "go":
       location.hash = id;
-      break;
-    case "subject":
-      location.hash = "3/" + id;
       break;
     case "availability": {
       let fs = [

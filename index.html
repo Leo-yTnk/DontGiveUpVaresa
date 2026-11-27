@@ -6,33 +6,33 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#272138" />
+    <meta name="theme-color" content="#171527" />
     <title>Don’t give up Varesa!</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./assets/sigil.svg" />
     <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=1.1" />
   </head>
   <body>
     <a class="skip" href="#main">Pular para o conteúdo</a>
     <aside>
       <div class="brand">
-        <img src="./assets/sigil.svg" alt="" />Varesa<span
-          >Diário de aventura</span
-        >
+        <img src="./assets/sigil.svg" width="38" height="38" alt="" />
+        <div><strong>Varesa</strong><small>Diário de aventura</small></div>
       </div>
       <nav id="nav" aria-label="Navegação principal"></nav>
-      <small>Projeto de fã independente · v1.0.0</small>
+      <small>Projeto de fã independente</small>
     </aside>
     <div class="shell">
       <header>
-        <span>MANUAL DE CAMPO <b>✧</b> NATLAN</span><span id="rank"></span>
+        <div class="breadcrumb"><span>Diário de aventura</span><span aria-hidden="true">/</span><strong id="location"></strong></div>
+        <span id="rank"></span>
       </header>
       <main id="main" tabindex="-1"></main>
     </div>
     <nav id="mobile" aria-label="Navegação móvel"></nav>
     <dialog id="modal"><section id="sheet"></section></dialog>
     <output id="notice" role="status"></output>
-    <script type="module" src="./js/app.mjs"></script>
+    <script type="module" src="./js/app.mjs?v=1.1"></script>
   </body>
 </html>
