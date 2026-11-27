@@ -171,7 +171,6 @@ button:disabled { opacity: .55; cursor: default; }
   border-radius: 8px;
   background: #f5eee447;
 }
-.book-tab-definitions { grid-area: paper-top / paper-left; }
 .book-tabs {
   grid-area: paper-top / tabs-left / paper-bottom / paper-left;
   display: grid;
@@ -180,39 +179,41 @@ button:disabled { opacity: .55; cursor: default; }
   margin-inline-start: clamp(6px, .8vw, 12px);
 }
 .book-tabs a {
-  --tab-inlay: #e7c18a99;
+  --tab-radius: 10px;
+  --tab-inset: 4px;
+  --tab-border: 1px;
+  position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
   min-width: 0;
   block-size: clamp(52px, 4.8vw, 72px);
+  border: var(--tab-border) solid #2e1a0c;
+  border-radius: var(--tab-radius);
+  background: linear-gradient(#365977, #1b3651);
+  color: #fff0c9;
   transition: filter var(--time-quick);
 }
+.book-tabs a::before {
+  content: "";
+  position: absolute;
+  inset: var(--tab-inset);
+  border: 1px solid #e7c18abc;
+  border-radius: calc(var(--tab-radius) - var(--tab-inset) - var(--tab-border));
+  pointer-events: none;
+}
 .book-tabs a[aria-current] {
-  --tab-selected-opacity: 1;
-  --tab-inlay: #ffe4afcc;
+  background: linear-gradient(#ae2925, #8f201b);
 }
 @media (hover: hover) {
   .book-tabs a:hover { filter: brightness(1.12); }
 }
-.book-tabs :is(.book-tab-shape, .book-tab-shape-compact) {
-  grid-area: 1 / 1;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: visible;
-  fill: initial;
-  stroke: none;
-}
-.book-tabs .book-tab-shape-compact { display: none; }
 .book-tabs .book-tab-icon {
-  grid-area: 1 / 1;
-  z-index: 1;
   margin-inline-end: clamp(16px, 2vw, 32px);
   width: clamp(20px, 1.8vw, 27px);
   height: clamp(20px, 1.8vw, 27px);
-  fill: #fff0c9;
-  stroke: #fff0c9;
+  fill: currentColor;
+  stroke: currentColor;
   stroke-width: .34;
   stroke-linejoin: round;
 }
@@ -538,8 +539,6 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
     margin: 0;
   }
   .book-tabs a { block-size: 54px; }
-  .book-tabs .book-tab-shape { display: none; }
-  .book-tabs .book-tab-shape-compact { display: block; }
   .book-tabs .book-tab-icon { margin: 0; width: 22px; height: 22px; }
   .book-spread {
     --art-width: 100cqi;
