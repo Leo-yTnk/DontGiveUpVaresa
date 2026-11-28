@@ -392,3 +392,95 @@ button, .button {
 @media (max-width: 360px) {
   .world-nav-link .icon { display: none; }
 }
+
+/* Three slices keep the original book ornament proportional as the page grows. */
+.field-book {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 1000px);
+  margin: 0 auto;
+  color: #3e2929;
+}
+.book-leaf {
+  --book-top: calc(100cqi * 370 / 1598);
+  --book-bottom: calc(100cqi * 380 / 1598);
+  display: flow-root;
+  min-height: calc(100cqi * 880 / 1598);
+  padding: calc(100cqi * .073 + 13px) calc(100cqi * .13 + 12px)
+    calc(100cqi * .092 + 18px) calc(100cqi * .08 + 12px);
+  background:
+    url("./assets/livro-varesa.svg?v=3.1.0#mobile-top") left top / 100% var(--book-top) no-repeat,
+    url("./assets/livro-varesa.svg?v=3.1.0#mobile-bottom") left bottom / 100% var(--book-bottom) no-repeat,
+    url("./assets/livro-varesa.svg?v=3.1.0#mobile-middle")
+      left top calc(var(--book-top) - 1px) / 100% calc(100% - var(--book-top) - var(--book-bottom) + 2px) no-repeat;
+}
+.book-chapter, .book-notes, .book-actions, .book-pager, .book-example, .book-reference { max-width: 71ch; margin-inline: auto; }
+.book-chapter {
+  margin-bottom: 19px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #aa8278;
+}
+.book-kicker {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px 12px;
+  color: #743d4d;
+  font-size: .875rem;
+  font-weight: 750;
+}
+.book-kicker > :last-child { flex: none; font-variant-numeric: tabular-nums; }
+.book-leaf h1, .book-leaf h2 { text-wrap: initial; color: #472a37; }
+.book-leaf h1 { font-size: clamp(1.85rem, 5.4vw, 3.5rem); line-height: 1; }
+.book-leaf h2 { margin-bottom: 4px; font-size: clamp(1.15rem, 2.4vw, 1.5rem); }
+.book-section + .book-section { margin-top: 15px; }
+.book-section p, .book-example p { line-height: 1.52; }
+.book-reference, .book-example {
+  margin-top: 16px;
+  padding: 11px 13px;
+  border: 1px solid #c6a19e;
+  border-radius: 8px;
+  background: #ead5d5;
+}
+.book-reference ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+}
+.book-reference li + li { margin-top: 4px; }
+.book-example { background: #f3e5ce; border-color: #bb9d76; }
+.book-actions { display: flex; margin-top: 16px; }
+.book-actions .button {
+  border-color: #65364b;
+  background: #763b54;
+  color: #fff5ee;
+}
+.book-actions .button:hover { background: #572a40; }
+.book-leaf :focus-visible { outline-color: #763b54; }
+.book-pager {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid #aa8278;
+}
+.book-pager a { color: #75344d; font-weight: 700; min-height: 44px; }
+.book-pager a span { display: block; color: #674750; font-size: .8rem; text-decoration: none; }
+.book-pager a:last-child:not(:first-child) { text-align: end; }
+.chapter-row > span { min-width: 0; }
+@media (max-width: 560px) {
+  main:has(.field-book) { padding-inline: 6px; }
+  main:has(.field-book) .back-link { margin-inline-start: 12px; }
+  .book-leaf {
+    padding-inline: calc(100cqi * .074 + 8px) calc(100cqi * .114 + 8px);
+    padding-top: calc(100cqi * .061 + 12px);
+    padding-bottom: calc(100cqi * .092 + 17px);
+  }
+  .book-kicker { font-size: .8rem; }
+  .book-leaf h1 { letter-spacing: -.025em; }
+  .book-pager a { flex-basis: 100%; text-align: start !important; }
+}

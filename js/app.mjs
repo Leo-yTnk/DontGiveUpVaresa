@@ -1,3 +1,4 @@
+import { bookHref, bookView } from "./book.mjs";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
@@ -72,13 +73,22 @@ function parseRoute(hash) {
       area === "11" ? id : area === "3" ? legacySubject?.id : detail];
   }
   if (!["hoje", "estudar", "recuperacoes"].includes(target[0])) target = ["hoje"];
-  return { area: target[0], id: target[1], key: target[2], restart: ["novo", "relembrar"].includes(target[3]), recall: target[3] === "relembrar" };
+  return { area: target[0], id: target[1], key: target[2], restart: ["novo", "relembrar", "praticar"].includes(target[3]),
+    recall: target[3] === "relembrar", book: target[3] === "livro", practice: target[3] === "praticar" };
 }
 
-function startSession(subject, key, restart = false, recall = false) {
+function startSession(subject, { key, restart, recall, practice }) {
   const previous = journal.sessions[key];
   if (previous?.sid === subject.id && (!restart || previous.phase !== "done")) {
-    if (previous.phase !== "done" && journal.active !== key) { journal.active = key; persist(); }
+    const beginPractice = practice && previous.phase === "learn" && previous.ids.length > 0;
+    if (beginPractice) {
+      previous.phase = "practice";
+      previous.scroll = 0;
+    }
+    if (previous.phase !== "done" && (beginPractice || journal.active !== key)) {
+      journal.active = key;
+      persist();
+    }
     return previous;
   }
   const topic = subject.topics.find((item) => item.key === key);
@@ -96,7 +106,7 @@ function startSession(subject, key, restart = false, recall = false) {
   const minutes = dailyPlan(journal, subjects, profile, now).plan.find((item) => item.topic.key === key)?.minutes;
   const session = {
     id: uid(), key, sid: subject.id, mode, minutes: minutes ?? durations[mode],
-    phase: mode === "lesson" ? "learn" : "practice", index: 0, scroll: 0,
+    phase: mode === "lesson" && !(practice && questions.length) ? "learn" : "practice", index: 0, scroll: 0,
     ids: questions.map((question) => question.key), answers: {}, results: {}, retries: {},
   };
   journal.sessions[key] = session;
@@ -232,8 +242,9 @@ function subjectView(subject) {
       "<p>Os materiais desta matéria ainda não estão disponíveis.</p>"}
     <p class="muted">${e(preparation(journal, subject, profile))}</p>
     ${subject.topics.length ? `<section class="chapter-list"><h2>Tópicos da prova</h2>
-      ${subject.topics.map((topic) => `<a class="journal-row" href="${topicUrl(subject.id, topic.key, planned?.topic === topic && planned?.recall)}"${share(topic.key)}>
-        <span><strong>${e(topic.title)}</strong></span><span>${topicStatus(topic, done.has(topic.key))}</span></a>`).join("")}</section>` : ""}
+      ${subject.topics.map((topic) => `<a class="journal-row chapter-row" href="${bookHref(subject, topic)}"${share(topic.key)}>
+        <span><strong>${e(topic.title)}</strong><small>${topicStatus(topic, done.has(topic.key))}</small></span>
+        <span>Ler no livro</span></a>`).join("")}</section>` : ""}
     ${canSimulate || reviewCount ? `<section class="chapter-list"><h2>Prática</h2>
       ${reviewCount ? `<a href="${topicUrl(subject.id, "revisao-" + subject.id)}" class="journal-row">Rever erros <span>${reviewCount}</span></a>` : ""}
       ${canSimulate ? `<a href="${topicUrl(subject.id, "simulado-" + subject.id)}" class="journal-row">Fazer minissimulado <span aria-hidden="true">→</span></a>` : ""}
@@ -321,15 +332,15 @@ function finishView(session, topic) {
 function sessionView(session) {
   const { subject, topic, questions, question } = sessionContext(session);
   const title = topic?.title ?? (session.mode === "exam" ? "Minissimulado" : "Revisão de erros");
-  const phaseNames = { learn: "Aprender", practice: session.mode === "recall" ? "Recuperar de memória" :
+  const phaseNames = { practice: session.mode === "recall" ? "Recuperar de memória" :
     "Praticar", correct: "Corrigir", review: "Revisar", done: "Concluir" };
   let body;
   if (session.phase === "learn") {
-    body = `${topic.notes.length ? `<ul class="lesson-notes">${topic.notes.map((note) => `<li>${e(note)}</li>`).join("")}</ul>` :
-      '<p>Este tópico veio do seu diário anterior.</p>'}
-      ${topic.example ? `<details class="fold"><summary>Exemplo resolvido</summary><p>${e(topic.example)}</p></details>` : ""}
-      ${btn("learned", session.ids.length ? "Praticar agora" : "Concluir leitura", "", false)}`;
-  } else if (session.phase === "practice" && question) body = practiceView(question, session);
+    return back("#estudar/" + e(subject.id), "Voltar ao domínio") + bookView(subject, topic, {
+      controls: btn("learned", session.ids.length ? "Praticar agora" : "Concluir leitura", "", false),
+    });
+  }
+  if (session.phase === "practice" && question) body = practiceView(question, session);
   else if (session.phase === "correct" && question) body = correctionView(question, session);
   else if (session.phase === "review") body = sessionReview(session, questions);
   else if (session.phase === "done") body = finishView(session, topic);
@@ -353,9 +364,20 @@ function deviceData() {
       <p class="private-copy">${e(profile.studyNotes)}</p></details>` : ""}`;
 }
 
+function readingView(subject, topic) {
+  const existing = journal.sessions[topic.key];
+  const hasPractice = topic.questions.length > 0;
+  const href = hasPractice ? sessionUrl({ sid: subject.id, key: topic.key }) + "/praticar" : topicUrl(subject.id, topic.key);
+  const label = existing?.phase === "done" ? hasPractice ? "Praticar de novo" : "Ler de novo" : existing && existing.phase !== "learn" ?
+    "Retomar missão" : hasPractice ? "Praticar agora" : "Ir para a missão";
+  return back("#estudar/" + e(subject.id), "Voltar ao domínio") +
+    bookView(subject, topic, { standalone: true, controls: action(href, label) });
+}
+
 function render(next, { focus = false, animate = false, scroll } = {}) {
   const subject = next.area === "estudar" && subjectFor(next.id);
-  const session = subject && next.key ? startSession(subject, next.key, next.restart, next.recall) : null;
+  const topic = subject && next.book && subject.topics.find((item) => item.key === next.key);
+  const session = subject && next.key && !next.book ? startSession(subject, next) : null;
   if (session && next.restart) history.replaceState(history.state, "", sessionUrl(session));
   const previousScroll = main.scrollTop;
   const currentNames = new Set([...view.querySelectorAll("[data-shared]")].map((node) => node.dataset.shared));
@@ -363,13 +385,13 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
   template.innerHTML = next.area === "hoje" ? home() : next.area === "recuperacoes" ?
     next.id === "dados" ? deviceData() : recoveryPage(next.id, subjects, profile, journal) +
       '<footer class="journal-footer"><a href="#recuperacoes/dados" class="text-link">Dados neste dispositivo</a></footer>' :
-    session ? sessionView(session) : subject ? subjectView(subject) : libraryView();
+    topic ? readingView(subject, topic) : session ? sessionView(session) : subject ? subjectView(subject) : libraryView();
   const destination = [...template.content.querySelectorAll("[data-shared]")]
     .find((node) => currentNames.has(node.dataset.shared));
   const source = destination && [...view.querySelectorAll("[data-shared]")].find((node) => node.dataset.shared === destination.dataset.shared);
   const visible = source && source.getBoundingClientRect().bottom > 0 && source.getBoundingClientRect().top < innerHeight;
   const update = () => {
-    route = { ...next, restart: false };
+    route = { ...next, restart: false, practice: false };
     view.replaceChildren(template.content);
     main.dataset.area = next.area;
     const { level } = questProgress(journal);
@@ -378,7 +400,7 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
       if (link.dataset.section === next.area) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
-    document.title = ({ hoje: "Expedição", estudar: "Domínios", recuperacoes: "Recuperação" })[next.area] + " · Don’t give up Varesa!";
+    document.title = (topic?.title ?? ({ hoje: "Expedição", estudar: "Domínios", recuperacoes: "Recuperação" })[next.area]) + " · Don’t give up Varesa!";
     main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? 0;
     if (focus) view.querySelector("h1")?.focus({ preventScroll: true });
   };
@@ -391,7 +413,7 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
 }
 
 function stashScroll() {
-  const session = route?.area === "estudar" && journal?.sessions[route.key];
+  const session = route?.area === "estudar" && !route.book && journal?.sessions[route.key];
   if (session?.phase && session.phase !== "done" && session.scroll !== main.scrollTop) {
     session.scroll = main.scrollTop;
     persist();

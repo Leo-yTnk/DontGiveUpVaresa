@@ -1,0 +1,62 @@
+import { safeText as e } from "./core.mjs";
+
+const chapters = {
+  juridico: [
+    { headings: ["Conduta, dano e nexo causal", "Subjetiva e objetiva", "Aplicação ao dano no equipamento"] },
+    { headings: ["O conjunto de bens", "Empresa, empresário e estabelecimento"] },
+    { headings: ["Do pedido à sentença", "O papel das provas"] },
+  ],
+  estatistica: [
+    { headings: ["Três formas de mostrar uma frequência", "Média a partir da tabela"], reference: ["Frequência relativa = contagem ÷ total", "Média = soma dos produtos (valor × frequência) ÷ total"] },
+    { headings: ["Como localizar os quartis", "Limites dos outliers", "Como desenhar o box plot"], reference: ["AIQ = Q3 − Q1", "Limites = Q1 − 1,5 × AIQ e Q3 + 1,5 × AIQ"] },
+    { headings: ["Da média ao desvio padrão", "Como interpretar a dispersão"], reference: ["Variância = soma dos desvios² ÷ n (população) ou ÷ (n − 1) (amostra)", "Desvio padrão = √variância"] },
+    { headings: ["O sinal da covariância", "Direção e força da correlação"] },
+  ],
+  economia: [
+    { headings: ["Preços e poder de compra", "Como calcular a alta", "Indicadores sociais"], reference: ["Variação = índice final ÷ índice inicial − 1"] },
+    { headings: ["Meta da Selic", "Renda fixa e garantias", "Ações e dividendos"] },
+    { headings: ["O cálculo do montante", "Prazos e taxas na mesma unidade", "Reaplicação em etapas"], reference: ["M = C × (1 + i)ⁿ", "J = M − C"] },
+  ],
+  fiscal: [
+    { headings: ["Compra à vista ou a prazo", "Venda e baixa do estoque"], reference: ["Compra a prazo: débito em Estoques · crédito em Fornecedores", "Baixa: débito em CMV · crédito em Estoques"] },
+    { headings: ["Entradas, saídas e saldo", "Da receita ao lucro bruto"], reference: ["Lucro bruto = receita líquida − CMV"] },
+    { headings: ["Competência, entidade e continuidade", "Débitos e créditos do ICMS"] },
+  ],
+  matematica: [
+    { headings: ["Termos, potências e sinais", "Produtos notáveis", "Como conferir a fatoração"], reference: ["(a ± b)² = a² ± 2ab + b²", "(a + b)(a − b) = a² − b²"] },
+    { headings: ["Do enunciado às equações", "Ângulos dos quadriláteros", "Ajuste no gabarito da lista"] },
+    { headings: ["Raízes reais", "Simplificação de radicais", "Teorema de Pitágoras"], reference: ["h² = a² + b²", "A hipotenusa fica diante do ângulo de 90°."] },
+    { headings: ["Razões trigonométricas", "Áreas de figuras planas", "Quando a altura precisa ser calculada"], reference: ["sen = oposto ÷ hipotenusa · cos = adjacente ÷ hipotenusa", "tg = oposto ÷ adjacente · Área do triângulo = bh ÷ 2"] },
+  ],
+};
+
+export const bookHref = (subject, topic) => "#estudar/" + e(subject.id) + "/" + e(topic.key) + "/livro";
+
+export function bookView(subject, topic, { controls, standalone = false } = {}) {
+  const page = subject.topics.indexOf(topic);
+  const canonical = topic.key === subject.id + "-" + (page + 1);
+  const { headings = [], reference = [] } = canonical ? chapters[subject.id]?.[page] ?? {} : {};
+  const previous = subject.topics[page - 1];
+  const next = subject.topics[page + 1];
+  const sections = topic.notes.map((note, index) => `<section class="book-section">
+    <h2>${e(headings[index] ?? (index ? "Complemento " + index : "Ideia principal"))}</h2>
+    <p>${e(note)}</p>
+  </section>`).join("");
+  return `<article class="field-book" aria-label="Livro de estudos">
+    <div class="book-leaf">
+      <header class="book-chapter" data-shared="${e(topic.key)}">
+        <p class="book-kicker"><span>${e(subject.name)}</span><span aria-label="Tópico ${page + 1} de ${subject.topics.length}">${page + 1} / ${subject.topics.length}</span></p>
+        <h1>${e(topic.title)}</h1>
+      </header>
+      <div class="book-notes">${sections || "<p>Este tópico tem material de prática. O resumo ainda está pendente.</p>"}</div>
+      ${reference.length ? `<section class="book-reference"><h2>Fórmulas e regras</h2>
+        <ul>${reference.map((line) => `<li>${e(line)}</li>`).join("")}</ul></section>` : ""}
+      ${topic.example ? `<section class="book-example"><h2>Exemplo resolvido</h2><p>${e(topic.example)}</p></section>` : ""}
+      <div class="book-actions">${controls ?? ""}</div>
+      ${standalone && (previous || next) ? `<nav class="book-pager" aria-label="Navegar pelos tópicos">
+        ${previous ? `<a href="${bookHref(subject, previous)}"><span>Anterior</span>${e(previous.title)}</a>` : ""}
+        ${next ? `<a href="${bookHref(subject, next)}"><span>Próximo</span>${e(next.title)}</a>` : ""}
+      </nav>` : ""}
+    </div>
+  </article>`;
+}
