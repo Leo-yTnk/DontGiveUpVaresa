@@ -58,3 +58,34 @@ export const examples = {
     "Um lado de 10 cm inclinado a 30° forma altura de 10 × 0,5 = 5 cm. Com base de 6 cm, a área do triângulo fica 6 × 5 ÷ 2 = 15 cm².",
   ],
 };
+
+// Problemas para recuperar a ideia em outro contexto, sem consultar o resumo.
+export const transfer = {
+  juridico: [
+    ["Uma peça foi danificada numa queda antes de chegar à oficina. A oficina devolveu a peça sem causar dano adicional. Qual elemento ligaria o prejuízo à oficina?", ["Nexo causal", "Capacidade civil", "Registro empresarial"], "É preciso demonstrar que a conduta atribuída à oficina causou o dano. A mera passagem pela oficina não demonstra esse vínculo."],
+    ["Uma cafeteria muda de dona, mas mantém máquinas, estoque e mobiliário organizados para operar. O que esse conjunto representa?", ["Estabelecimento", "Empresário", "Empresa como atividade"], "O conjunto organizado de bens é o estabelecimento. A nova dona exerce a atividade, que é a empresa."],
+    ["O juiz precisa descobrir se uma máquina queimou por defeito elétrico. Qual prova ajuda a responder à questão técnica?", ["Perícia", "Sentença", "Contestação"], "A perícia fornece uma análise técnica para esclarecer a causa. A sentença resolve o caso e a contestação apresenta a defesa."],
+  ],
+  estatistica: [
+    ["Num levantamento, 4 alunos leram 1 livro e 6 leram 3 livros. Qual foi a média?", "2,2", "(4 × 1 + 6 × 3) ÷ 10 = 22 ÷ 10 = 2,2 livros."],
+    ["Num conjunto, Q1 = 12 e Q3 = 20. Pelo critério de 1,5 × AIQ, o valor 34 é um outlier superior?", ["Sim, porque passa de 32", "Não, porque o limite é 36", "Sim, porque passa de 20"], "AIQ = 20 − 12 = 8. O limite superior é 20 + 1,5 × 8 = 32. O valor 34 ultrapassa esse limite."],
+    ["Uma turma tem notas 6, 6 e 6. Outra tem 4, 6 e 8. Qual tem maior desvio padrão?", ["A segunda", "A primeira", "As duas têm o mesmo desvio"], "As duas médias dão 6. Na segunda turma há notas afastadas da média, portanto sua dispersão é maior."],
+    ["Em uma amostra, consumo de sorvete e casos de queimadura solar têm r = +0,82. O que se pode concluir?", ["Há associação positiva, sem prova de causalidade", "Sorvete causa queimaduras", "O sinal mostra associação inversa"], "Um r positivo mostra que as variáveis tendem a subir juntas. Calor e exposição ao sol podem influenciar ambas."],
+  ],
+  economia: [
+    ["Um índice de preços vai de 150 para 144. Qual foi a variação percentual? Digite apenas o número.", "-4", "(144 ÷ 150 − 1) × 100 = −4%. O índice caiu quatro por cento."],
+    ["Quem emite o CDB que aparece na plataforma de uma corretora?", ["A instituição financeira que capta o dinheiro", "O Tesouro Nacional", "A B3 em todos os casos"], "O emissor do CDB é a instituição financeira. A corretora pode distribuir o título sem ser sua emissora."],
+    ["Quanto renderam, em reais, R$ 200 a 5% ao mês por dois meses com juros compostos?", "20,5", "200 × 1,05² = 220,50. Subtraia os R$ 200 iniciais para obter R$ 20,50 de juros."],
+  ],
+  fiscal: [
+    ["Uma loja paga em dinheiro uma dívida já registrada com um fornecedor. Qual conta é debitada?", ["Fornecedores", "Caixa", "Receita de vendas"], "A obrigação diminui a débito em Fornecedores. A saída de dinheiro reduz Caixa a crédito."],
+    ["Uma loja vende um item por R$ 70. Pelo PEPS, o item saiu de um lote com custo unitário de R$ 25. Qual o lucro bruto sem deduções?", "45", "A receita é R$ 70. O CMV é R$ 25 pelo custo do lote mais antigo. 70 − 25 = 45."],
+    ["A apuração tem R$ 780 de débitos e R$ 540 de créditos, além de R$ 90 de saldo credor anterior. Quanto recolher em reais, sem outros ajustes?", "150", "780 − 540 − 90 = 150. Os créditos do período e o saldo credor anterior reduzem o total a recolher."],
+  ],
+  matematica: [
+    ["Qual fatoração equivale a 3x² − 48?", ["3(x − 4)(x + 4)", "3(x − 4)²", "3(x − 16)(x + 16)"], "Retire 3 como fator comum. O termo x² − 16 é a diferença entre os quadrados x² e 4²."],
+    ["Dois ingressos somam R$ 34. O mais caro custa R$ 8 a mais que o outro. Qual é o preço do mais barato em reais?", "13", "Se x é o mais barato, x + (x + 8) = 34. Então 2x = 26 e x = 13."],
+    ["Uma escada de 13 m encostada à parede alcança 12 m de altura. A que distância da parede está o pé da escada, em metros?", "5", "A escada é a hipotenusa. A distância² = 13² − 12² = 25. A distância é 5 m."],
+    ["Uma rampa de 12 m faz 30° com o chão. Use sen 30° = 0,5. Qual altura vertical ela vence, em metros?", "6", "O seno é altura ÷ comprimento da rampa. Então a altura é 12 × 0,5 = 6 m."],
+  ],
+};

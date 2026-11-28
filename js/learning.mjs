@@ -1,7 +1,7 @@
 import { annual, grade } from "./core.mjs";
 import { disciplines, recoveryMarks, schoolEvents, schoolSubject } from "../data/recuperacao-2026.mjs";
 import { studyGuides } from "../data/resumos-2026.mjs";
-import { examples, practice } from "../data/pratica-2026.mjs";
+import { examples, practice, transfer } from "../data/pratica-2026.mjs?v=3.0.0";
 
 export const timeZone = "America/Sao_Paulo";
 const dateFormat = new Intl.DateTimeFormat("sv-SE", { timeZone });
@@ -26,11 +26,16 @@ export function catalog(profile) {
       // Rotate the correct choice deterministically without changing saved answers.
       const shift = (index + name.length) % options.length;
       const choices = [...options.slice(shift), ...options.slice(0, shift)];
+      const [challenge, values, explanation] = transfer[id][index];
+      const alternatives = Array.isArray(values);
+      const rotation = (shift + 1) % options.length;
       return {
         ...section, key, example: examples[id][index], important: id === "economia" && index === 2,
         questions: [
           { key: key + "-check", prompt, options: choices, answer: options[0], solution },
           { key: key + "-recall", prompt: section.question, answer: section.answer },
+          { key: key + "-apply", prompt: challenge, answer: alternatives ? values[0] : values, solution: explanation,
+            ...(alternatives ? { options: [...values.slice(rotation), ...values.slice(0, rotation)] } : { numeric: true }) },
         ],
       };
     });
@@ -105,7 +110,7 @@ export function preparation(journal, subject, profile) {
 export function recommend(journal, subjects, profile, now = new Date()) {
   const day = studyDay(now);
   const live = new Set(upcoming(now).map((exam) => exam.subject));
-  const completedToday = new Set(journal.completed.filter((session) => session.date === day && session.mode === "lesson").flatMap((session) => session.topics));
+  const completedToday = new Set(journal.completed.filter((session) => session.date === day && ["lesson", "recall"].includes(session.mode)).flatMap((session) => session.topics));
   const recent = journal.completed.filter((session) => session.date === day).at(-1);
   const candidates = subjects.flatMap((subject) => {
     const pending = subject.topics.filter((topic) => !journal.completed.some((session) => session.topics.includes(topic.key))).length;
@@ -129,12 +134,12 @@ export function recommend(journal, subjects, profile, now = new Date()) {
       const score = urgent + minimum + Math.min(6, pending * 1.5) + wrong * 2 + errors * 6 +
         (due ? 7 + Math.min(5, overdueDays) : 0) + (unseen ? 5 : 0) + (topic.important ? 4 : 0) +
         (subject.official?.difficulty || 0) - (recent?.sid === subject.id ? 6 : 0);
-      return [{ subject, topic, reason, score, priority: live.has(subject.id) || urgent > 0, timely: unseen || due || errors > 0 }];
+      return [{ subject, topic, reason, recall: errors > 0 || due, score, priority: live.has(subject.id) || urgent > 0, timely: unseen || due || errors > 0 }];
     });
   });
   const timely = candidates.filter((item) => item.timely);
   const preferred = timely.filter((item) => item.priority);
-  const pool = preferred.length ? preferred : timely.filter((item) => !live.size || !item.subject.exam || live.has(item.subject.id));
+  const pool = preferred.length ? preferred : timely;
   return pool.sort((a, b) => b.score - a.score || a.topic.key.localeCompare(b.topic.key));
 }
 
@@ -173,4 +178,50 @@ export function reviewItems(journal, subject, profile) {
     const attempts = track(journal, topic, profile);
     return topic.questions.filter((question) => attempts.findLast((attempt) => attempt.qid === question.key)?.ok === false);
   });
+}
+
+export function questProgress(journal, day = studyDay()) {
+  const credited = new Map();
+  const studiedDays = new Set();
+  const topics = new Set();
+  for (const run of journal.completed) {
+    if (!(run.total > 0)) continue;
+    studiedDays.add(run.date);
+    const cycle = ["lesson", "recall"].includes(run.mode) ? "topic" : run.mode;
+    const scope = cycle === "topic" ? run.topics.join(",") : run.sid;
+    const key = [run.date, cycle, scope].join("/");
+    if (!credited.has(key)) {
+      const reward = (run.mode === "exam" ? 45 : 30) + (run.correct === run.total ? 15 : 0);
+      credited.set(key, { id: run.id, reward });
+    }
+    run.topics.forEach((topic) => topics.add(topic));
+  }
+  const rewards = new Map([...credited.values()].map(({ id, reward }) => [id, reward]));
+  const xp = [...rewards.values()].reduce((sum, reward) => sum + reward, 0);
+  let streak = 0;
+  let date = Date.parse(day) - (studiedDays.has(day) ? 0 : dayMs);
+  while (studiedDays.has(new Date(date).toISOString().slice(0, 10))) {
+    streak++;
+    date -= dayMs;
+  }
+  return { xp, level: 1 + Math.floor(xp / 120), progress: xp % 120, streak, topics: topics.size, rewards };
+}
+
+export function nextReviewDate(journal, session) {
+  const dates = session.ids.flatMap((id) => {
+    const attempt = journal.attempts.findLast((item) => item.qid === id && item.session === session.id);
+    if (!attempt) return [];
+    return [new Date(Date.parse(attempt.date) + attempt.interval * dayMs).toISOString().slice(0, 10)];
+  });
+  return dates.sort()[0];
+}
+
+export function questionsForRecall(journal, topic, profile, day = studyDay()) {
+  const attempts = track(journal, topic, profile);
+  const pending = topic.questions.filter((question) => {
+    const last = attempts.findLast((attempt) => attempt.qid === question.key);
+    return last && (!last.ok || daysBetween(last.date, day) >= (last.interval ?? 2));
+  });
+  const applied = topic.questions.find((question) => question.key === topic.key + "-apply");
+  return [...new Set([...(applied ? [applied] : []), ...pending, ...(!pending.length && !applied ? topic.questions : [])])];
 }

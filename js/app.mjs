@@ -1,21 +1,22 @@
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
-import { formatMark, fullDate, recoveryPage, shortDate, timeLabel } from "./recovery.mjs";
-import { btn, heading, progressMeter, row } from "./ui.mjs";
+import { fullDate, recoveryPage, shortDate, timeLabel } from "./recovery.mjs?v=3.0.0";
+import { btn, heading, progressMeter } from "./ui.mjs";
 import {
-  catalog, correct, dailyPlan, emptyJournal, examTime, isObjective, marks, marksFor,
-  preparation, recordAttempt, reviewItems, studyDay, upcoming,
-} from "./learning.mjs";
+  catalog, correct, dailyPlan, emptyJournal, examTime, isObjective, marks,
+  nextReviewDate, preparation, questProgress, questionsForRecall, recordAttempt, reviewItems, studyDay, track, upcoming,
+} from "./learning.mjs?v=3.0.0";
 import { materials } from "../data/materiais-2026.mjs";
 
 const main = document.querySelector("main");
 const view = document.querySelector("#view");
 const notice = document.querySelector("#notice");
-const navLinks = [...document.querySelectorAll(".book-nav-link")];
+const navLinks = [...document.querySelectorAll(".world-nav-link")];
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const keys = { journal: "learning-v1", profile: "profile" };
-const durations = { lesson: 8, review: 6, exam: 12 };
+const rank = document.querySelector("#rank");
+const durations = { lesson: 8, recall: 6, review: 6, exam: 12 };
 const legacyRoutes = {
   0: "hoje", 1: "hoje", 2: "hoje", 3: "estudar", 4: "estudar", 5: "estudar",
   6: "recuperacoes/cronograma", 7: "recuperacoes/notas", 8: "hoje",
@@ -33,7 +34,11 @@ let storedRevision = 0;
 
 const subjectFor = (id) => subjects.find((subject) => subject.id === id);
 const sessionUrl = (session) => "#estudar/" + session.sid + "/" + session.key;
-const topicUrl = (sid, key) => sessionUrl({ sid, key }) + (journal.sessions[key]?.phase === "done" ? "/novo" : "");
+const topicUrl = (sid, key, recall = false) => sessionUrl({ sid, key }) +
+  (recall ? "/relembrar" : journal.sessions[key]?.phase === "done" ? "/novo" : "");
+const planUrl = ({ subject, topic, recall }) => topicUrl(subject.id, topic.key, recall);
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#${name}"></use></svg>`;
+const sigil = () => '<img src="./assets/sigil.svg" alt="" width="28" height="28">';
 const back = (href, label) => `<a href="${href}" class="text-link back-link"><span aria-hidden="true">←</span>&nbsp;${e(label)}</a>`;
 const action = (href, label) => `<a href="${href}" class="button">${e(label)}</a>`;
 const share = (id) => ` data-shared="${e(id)}"`;
@@ -52,7 +57,7 @@ function persist() {
   saveQueue = saveQueue.catch(() => {}).then(async () => {
     storedRevision = await writeStudy(snapshot, storedRevision);
   });
-  saveQueue.catch((error) => notify(error?.message ||
+  return saveQueue.catch((error) => notify(error?.message ||
     "O navegador não conseguiu salvar o progresso. Exporte uma cópia em Dados neste dispositivo.", true));
 }
 
@@ -67,20 +72,25 @@ function parseRoute(hash) {
       area === "11" ? id : area === "3" ? legacySubject?.id : detail];
   }
   if (!["hoje", "estudar", "recuperacoes"].includes(target[0])) target = ["hoje"];
-  return { area: target[0], id: target[1], key: target[2], restart: target[3] === "novo" };
+  return { area: target[0], id: target[1], key: target[2], restart: ["novo", "relembrar"].includes(target[3]), recall: target[3] === "relembrar" };
 }
 
-function startSession(subject, key, restart = false) {
+function startSession(subject, key, restart = false, recall = false) {
   const previous = journal.sessions[key];
   if (previous?.sid === subject.id && (!restart || previous.phase !== "done")) {
     if (previous.phase !== "done" && journal.active !== key) { journal.active = key; persist(); }
     return previous;
   }
   const topic = subject.topics.find((item) => item.key === key);
-  const mode = topic ? "lesson" : key === "revisao-" + subject.id ? "review" : key === "simulado-" + subject.id ? "exam" : "";
+  const mode = topic ? recall ? "recall" : "lesson" : key === "revisao-" + subject.id ? "review" : key === "simulado-" + subject.id ? "exam" : "";
   if (!mode) return null;
-  const questions = mode === "lesson" ? topic.questions : mode === "review" ?
-    reviewItems(journal, subject, profile) : subject.topics.flatMap((item) => item.questions.filter(isObjective));
+  const questions = mode === "lesson" ? topic.questions.filter((question) => question.key !== key + "-apply") :
+    mode === "recall" ? questionsForRecall(journal, topic, profile) :
+    mode === "review" ? reviewItems(journal, subject, profile) : subject.topics.flatMap((item) => {
+      const applied = item.questions.find((question) => question.key === item.key + "-apply");
+      return applied ? [applied, ...item.questions.filter((question) => question.legacy && isObjective(question))] :
+        item.questions.filter(isObjective);
+    });
   if (mode !== "lesson" && !questions.length) return previous ?? null;
   const now = new Date();
   const minutes = dailyPlan(journal, subjects, profile, now).plan.find((item) => item.topic.key === key)?.minutes;
@@ -111,55 +121,54 @@ function home() {
   const resume = activeSession();
   const item = plan[0];
   const primary = resume ? subjectFor(resume.sid) : item?.subject;
-  const topic = resume ? primary?.topics.find((item) => item.key === resume.key) : item?.topic;
-  const href = resume ? sessionUrl(resume) : item ? topicUrl(item.subject.id, item.topic.key) : "#estudar";
-  const progress = Math.min(spent, budget);
-  const attention = [...new Set([
-    ...plan.map(({ subject }) => subject),
-    ...upcoming(now).filter((exam) => !subjectFor(exam.subject).topics.some((topic) => topic.questions.length))
-      .map((exam) => subjectFor(exam.subject)),
-  ])].slice(0, 4);
-  return `<div class="journal-home">
-    <header class="day-heading"><p class="eyebrow">${e(fullDate(currentDay()))}</p><h1>Hoje</h1>
-      <p>Vamos avançar um tópico de cada vez.</p></header>
-    <div class="day-grid">
-      <section class="day-feature stitched"${primary ? share(resume?.key ?? topic?.key) : ""}>
-        <div>
-          <p class="eyebrow">${resume ? "Sessão em andamento" : item ? "Estudo recomendado" : "Seu diário de estudos"}</p>
-          <h2>${e(topic?.title ?? (resume ? primary?.name : "Seu próximo estudo"))}</h2>
-          <p>${e(topic && primary ? primary.name + " · " : "")}${resume ? resume.minutes + " min" :
-            item ? item.minutes + " min · " + item.reason : budget > 0 && spent >= budget ? "Plano de hoje concluído." :
-            "Você pode escolher um tópico para revisar."}</p>
-          ${action(href, resume ? "Continuar estudando" : item ? "Começar a estudar" : "Escolher matéria")}
-        </div>
-        <img src="./assets/varesa.webp" width="150" height="158" alt="Varesa" fetchpriority="high">
+  const topic = resume ? primary?.topics.find((topic) => topic.key === resume.key) : item?.topic;
+  const href = resume ? sessionUrl(resume) : item ? planUrl(item) : "#estudar";
+  const { xp, level, progress, streak, topics } = questProgress(journal);
+  const review = resume ? ["review", "recall"].includes(resume.mode) : item?.recall;
+  const mission = topic?.title ?? (resume ? resume.mode === "exam" ? "Minissimulado" :
+    "Revisão de erros" : "Abra um domínio");
+  const type = resume ? "Missão em andamento" : item ? review ? "Missão de revisão" : "Missão recomendada" : "Expedição livre";
+  const description = primary ? primary.name + " · " + (resume?.minutes ?? item?.minutes) + " min" :
+    budget > 0 && spent >= budget ? "Plano de hoje concluído." : "Escolha uma matéria para continuar sua aventura.";
+  return `<div class="expedition">
+    <section class="world-hero">
+      <div class="world-art" aria-hidden="true"></div>
+      <div class="world-intro">
+        <p class="eyebrow world-date">${e(fullDate(currentDay()))}</p>
+        <h1>Expedição de<br>recuperação</h1>
+        <section class="mission-card stitched"${topic ? share(topic.key) : ""}>
+          <p class="eyebrow mission-kind">${sigil()}${type}</p>
+          <h2>${e(mission)}</h2>
+          <p>${e(description)}${!resume && item ? " · " + e(item.reason) : ""}</p>
+          ${action(href, resume ? "Retomar missão" : item ? "Iniciar missão" : "Escolher domínio")}
+        </section>
+      </div>
+    </section>
+    <div class="world-grid">
+      <section class="world-card stitched">
+        <h2>${icon("book-open")} Plano de hoje</h2>
+        ${budget > 0 ? progressMeter("Tempo estimado de estudo concluído hoje", Math.min(spent, budget), budget) : ""}
+        <p class="muted">${done.length} ${done.length === 1 ? "missão concluída" : "missões concluídas"}${budget > 0 ? " · " + Math.min(spent, budget) + " de " + budget + " min previstos" : ""}</p>
+        ${plan.map((entry) => `<a class="journal-row" href="${planUrl(entry)}">
+          <span><strong>${e(entry.topic.title)}</strong><small>${e(entry.subject.name)} · ${e(entry.reason)}</small></span><span>${entry.minutes} min</span></a>`).join("")}
+        ${!plan.length ? '<p class="muted">As próximas missões aparecem aqui quando estiverem previstas.</p>' : ""}
       </section>
-      <section class="next-exam">
-        <h2>Próxima prova</h2>
+      <section class="world-card stitched">
+        <h2>${sigil()} Jornada</h2>
+        <div class="rank-line"><strong>Nível ${level}</strong><span>${xp} XP no total</span></div>
+        ${progressMeter("XP até o próximo nível", progress, 120)}
+        <p class="muted">${progress} / 120 XP até o nível ${level + 1}</p>
+        <dl class="journey-stats"><div><dt>Dias seguidos</dt><dd>${streak}</dd></div>
+          <div><dt>Tópicos praticados</dt><dd>${topics}</dd></div></dl>
+        <details class="fold"><summary>Recompensas</summary><p>Uma missão com prática vale 30 XP. Um simulado vale 45 XP. Acertar tudo na primeira tentativa rende mais 15 XP. Repetições da mesma atividade no mesmo dia não geram XP extra.</p></details>
+      </section>
+      <section class="world-card stitched">
+        <h2>${icon("list-check")} Próxima prova</h2>
         ${nextExam ? `<strong>${e(nextExam.title)}</strong>
-          <p>${shortDate(nextExam.date)} · ${timeLabel(nextExam)} <span class="exam-countdown">${countdown(nextExam, now)}</span></p>
-          <p class="muted">${e(preparation(journal, subjectFor(nextExam.subject), profile))}</p>` :
+          <p class="muted">${shortDate(nextExam.date)} · ${timeLabel(nextExam)}</p>
+          <p class="exam-countdown">${countdown(nextExam, now)}</p>` :
           "<p>Sem provas futuras na sua grade.</p>"}
         <a href="#recuperacoes/provas" class="text-link">Ver provas e horários</a>
-      </section>
-    </div>
-    <div class="day-grid day-details">
-      <section>
-        <h2>Plano de hoje</h2>
-        ${budget > 0 ? progressMeter("Tempo estimado de estudo concluído hoje", progress, budget) : ""}
-        <p class="muted">${done.length} ${done.length === 1 ? "sessão concluída" : "sessões concluídas"}${budget > 0 ? " · " + progress + " de " + budget + " min previstos" : ""}</p>
-        ${plan.map((entry) => `<a class="journal-row" href="${topicUrl(entry.subject.id, entry.topic.key)}">
-          <span><strong>${e(entry.topic.title)}</strong><small>${e(entry.subject.name)}</small></span><span>${entry.minutes} min</span></a>`).join("")}
-        ${!plan.length ? '<p class="muted">Nenhum estudo adicional previsto para hoje.</p>' : ""}
-      </section>
-      <section>
-        <h2>Matérias que pedem atenção</h2>
-        ${attention.length ? attention.map((subject) => {
-          const planned = plan.find((entry) => entry.subject === subject);
-          const minimum = marksFor(subject, profile).min;
-          return `<a class="journal-row" href="#estudar/${e(subject.id)}"><span><strong>${e(subject.name)}</strong>
-            <small>${e(planned?.reason ?? "Material pendente")}${minimum == null ? "" : " · Mínima " + formatMark(minimum)}</small></span><span aria-hidden="true">→</span></a>`;
-        }).join("") : '<p class="muted">As próximas revisões aparecem aqui quando estiverem previstas.</p>'}
       </section>
     </div>
   </div>`;
@@ -170,11 +179,15 @@ function libraryView() {
     Number(marks.has(b.id)) - Number(marks.has(a.id)) ||
     Number(Boolean(b.guide)) - Number(Boolean(a.guide)) ||
     (a.exam?.date ?? "z").localeCompare(b.exam?.date ?? "z") || a.name.localeCompare(b.name, "pt-BR"));
-  return heading("Estudar") + `<div class="study-index">${order.map((subject) =>
-    `<a class="journal-row study-entry" href="#estudar/${e(subject.id)}"${share(subject.id)}>
+  return heading("Domínios de estudo") + `<div class="study-index">${order.map((subject) => {
+    const practiced = new Set(journal.completed.filter((entry) => entry.sid === subject.id && entry.total > 0)
+      .flatMap((entry) => entry.topics));
+    return `<a class="study-entry stitched" href="#estudar/${e(subject.id)}"${share(subject.id)}>
+      <span class="domain-emblem" aria-hidden="true">${subject.topics.length ? sigil() : icon("book-open")}</span>
       <span><strong>${e(subject.name)}</strong><small>${subject.topics.length ?
-        subject.topics.length + (subject.topics.length === 1 ? " tópico" : " tópicos") : "Material pendente"}</small></span>
-      <span aria-hidden="true">→</span></a>`).join("")}</div>`;
+        practiced.size + " de " + subject.topics.length + " tópicos praticados" : "Material pendente"}</small></span>
+    </a>`;
+  }).join("")}</div>`;
 }
 
 function sourcesFor(subject) {
@@ -191,24 +204,36 @@ function sourcesFor(subject) {
   </details>`;
 }
 
+function topicStatus(topic, done) {
+  const attempts = track(journal, topic, profile);
+  if (topic.questions.some((question) => attempts.findLast((entry) => entry.qid === question.key)?.ok === false)) {
+    return "Reforçar";
+  }
+  const objective = attempts.filter((item) => item.objective && !item.retry);
+  const latest = new Map(objective.map((item) => [item.date, item.ok]));
+  if ([...latest.values()].slice(-2).filter(Boolean).length === 2) return "Acertos em dois dias";
+  return done ? "Estudado" : "Pendente";
+}
+
 function subjectView(subject) {
   const unfinished = Object.values(journal.sessions).find((session) => session.sid === subject.id && session.phase !== "done");
-  const done = new Set(journal.completed.filter((item) => item.sid === subject.id && item.mode === "lesson").flatMap((item) => item.topics));
-  const first = subject.topics.find((topic) => !done.has(topic.key)) ?? subject.topics[0];
+  const done = new Set(journal.completed.filter((item) => item.sid === subject.id && ["lesson", "recall"].includes(item.mode)).flatMap((item) => item.topics));
+  const planned = dailyPlan(journal, subjects, profile).plan.find((item) => item.subject.id === subject.id);
+  const first = planned?.topic ?? subject.topics.find((topic) => !done.has(topic.key)) ?? subject.topics[0];
   const reviewCount = reviewItems(journal, subject, profile).length;
   const canSimulate = subject.topics.some((topic) => topic.questions.some(isObjective));
-  return back("#estudar", "Matérias") + `<div class="study-column">
+  return back("#estudar", "Domínios") + `<div class="study-column lesson-panel stitched">
     <header class="chapter-heading"${share(subject.id)}><h1>${e(subject.name)}</h1>
       ${subject.exam ? `<p class="muted">Prova em ${shortDate(subject.exam.date)} · ${timeLabel(subject.exam)}</p>` : ""}
     </header>
     ${subject.guide ? `<p>${e(subject.guide.preparation)}</p>` : ""}
-    ${first ? action(unfinished ? sessionUrl(unfinished) : topicUrl(subject.id, first.key),
-      unfinished ? "Continuar estudando" : done.size === subject.topics.length ? "Rever conteúdo" : "Começar a estudar") :
+    ${first ? action(unfinished ? sessionUrl(unfinished) : topicUrl(subject.id, first.key, planned?.recall),
+      unfinished ? "Retomar missão" : planned?.recall ? "Iniciar revisão" : done.size === subject.topics.length ? "Rever conteúdo" : "Iniciar missão") :
       "<p>Os materiais desta matéria ainda não estão disponíveis.</p>"}
     <p class="muted">${e(preparation(journal, subject, profile))}</p>
     ${subject.topics.length ? `<section class="chapter-list"><h2>Tópicos da prova</h2>
-      ${subject.topics.map((topic) => `<a class="journal-row" href="${topicUrl(subject.id, topic.key)}"${share(topic.key)}>
-        <span><strong>${e(topic.title)}</strong></span><span>${done.has(topic.key) ? "Estudado" : "Abrir →"}</span></a>`).join("")}</section>` : ""}
+      ${subject.topics.map((topic) => `<a class="journal-row" href="${topicUrl(subject.id, topic.key, planned?.topic === topic && planned?.recall)}"${share(topic.key)}>
+        <span><strong>${e(topic.title)}</strong></span><span>${topicStatus(topic, done.has(topic.key))}</span></a>`).join("")}</section>` : ""}
     ${canSimulate || reviewCount ? `<section class="chapter-list"><h2>Prática</h2>
       ${reviewCount ? `<a href="${topicUrl(subject.id, "revisao-" + subject.id)}" class="journal-row">Rever erros <span>${reviewCount}</span></a>` : ""}
       ${canSimulate ? `<a href="${topicUrl(subject.id, "simulado-" + subject.id)}" class="journal-row">Fazer minissimulado <span aria-hidden="true">→</span></a>` : ""}
@@ -274,25 +299,30 @@ function nextAction() {
   const { plan } = dailyPlan(journal, subjects, profile);
   const next = plan[0];
   return next ? `<p class="muted">Próximo estudo · ${e(next.topic.title)} · ${e(next.subject.name)}</p>
-    ${action(topicUrl(next.subject.id, next.topic.key), "Começar próximo estudo")}` : action("#hoje", "Voltar para Hoje");
+    ${action(planUrl(next), "Iniciar próxima missão")}` : action("#hoje", "Voltar à expedição");
 }
 
 function finishView(session, topic) {
   const run = journal.completed.find((entry) => entry.id === session.id);
   if (!run) return "";
   const reviewTitles = run.reviewTitles ?? [];
-  return `<div class="answer-feedback milestone" data-result="correct"><h2>Sessão concluída!</h2>
+  const earned = questProgress(journal).rewards.get(run.id) ?? 0;
+  const revisit = nextReviewDate(journal, session);
+  return `<div class="answer-feedback milestone" data-result="correct"><h2>Missão concluída!</h2>
+    ${earned ? `<span class="xp-badge">${sigil()} +${earned} XP</span>` : ""}
     <p>${e(topic?.title ?? (session.mode === "exam" ? "Minissimulado" : "Revisão de erros"))}</p>
     <p>${run.total ? `<strong>${run.correct} de ${run.total}</strong> respostas acertadas na primeira tentativa${run.self ? " · inclui autocorreção" : ""}.` :
       "Leitura concluída. Ainda sem exercícios avaliados neste tópico."}</p>
     ${reviewTitles.length ? `<p>Para revisar: ${e(reviewTitles.join(", "))}.</p>` : ""}
+    ${revisit ? `<p>Próxima revisão prevista para <strong>${shortDate(revisit)}</strong>.</p>` : ""}
     </div>${nextAction()}`;
 }
 
 function sessionView(session) {
   const { subject, topic, questions, question } = sessionContext(session);
   const title = topic?.title ?? (session.mode === "exam" ? "Minissimulado" : "Revisão de erros");
-  const phaseNames = { learn: "Aprender", practice: "Praticar", correct: "Corrigir", review: "Revisar", done: "Concluir" };
+  const phaseNames = { learn: "Aprender", practice: session.mode === "recall" ? "Recuperar de memória" :
+    "Praticar", correct: "Corrigir", review: "Revisar", done: "Concluir" };
   let body;
   if (session.phase === "learn") {
     body = `${topic.notes.length ? `<ul class="lesson-notes">${topic.notes.map((note) => `<li>${e(note)}</li>`).join("")}</ul>` :
@@ -304,10 +334,11 @@ function sessionView(session) {
   else if (session.phase === "review") body = sessionReview(session, questions);
   else if (session.phase === "done") body = finishView(session, topic);
   else body = '<p>Essa questão pertence a um material que não está disponível neste aparelho.</p>';
-  return back("#estudar/" + e(subject.id), "Voltar à matéria") + `<article class="study-column">
+  return back("#estudar/" + e(subject.id), "Voltar ao domínio") + `<article class="study-column lesson-panel stitched">
     <header class="chapter-heading"${share(session.key)}><p class="eyebrow">${e(subject.name)}</p><h1>${e(title)}</h1></header>
     <p class="phase-label" tabindex="-1">${phaseNames[session.phase]}${question && ["practice", "correct"].includes(session.phase) ?
       " · Questão " + (session.index + 1) + " de " + session.ids.length : ""}</p>
+    ${question && ["practice", "correct"].includes(session.phase) ? progressMeter("Progresso da prática", session.index + 1, session.ids.length) : ""}
     ${body}
   </article>`;
 }
@@ -324,7 +355,7 @@ function deviceData() {
 
 function render(next, { focus = false, animate = false, scroll } = {}) {
   const subject = next.area === "estudar" && subjectFor(next.id);
-  const session = subject && next.key ? startSession(subject, next.key, next.restart) : null;
+  const session = subject && next.key ? startSession(subject, next.key, next.restart, next.recall) : null;
   if (session && next.restart) history.replaceState(history.state, "", sessionUrl(session));
   const previousScroll = main.scrollTop;
   const currentNames = new Set([...view.querySelectorAll("[data-shared]")].map((node) => node.dataset.shared));
@@ -336,16 +367,18 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
   const destination = [...template.content.querySelectorAll("[data-shared]")]
     .find((node) => currentNames.has(node.dataset.shared));
   const source = destination && [...view.querySelectorAll("[data-shared]")].find((node) => node.dataset.shared === destination.dataset.shared);
-  const visible = source && source.getBoundingClientRect().bottom > main.getBoundingClientRect().top &&
-    source.getBoundingClientRect().top < main.getBoundingClientRect().bottom;
+  const visible = source && source.getBoundingClientRect().bottom > 0 && source.getBoundingClientRect().top < innerHeight;
   const update = () => {
     route = { ...next, restart: false };
     view.replaceChildren(template.content);
+    main.dataset.area = next.area;
+    const { level } = questProgress(journal);
+    rank.innerHTML = sigil() + '<span>Nível ' + level + '</span>';
     for (const link of navLinks) {
       if (link.dataset.section === next.area) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
-    document.title = ({ hoje: "Hoje", estudar: "Estudar", recuperacoes: "Recuperações" })[next.area] + " · Don’t give up Varesa!";
+    document.title = ({ hoje: "Expedição", estudar: "Domínios", recuperacoes: "Recuperação" })[next.area] + " · Don’t give up Varesa!";
     main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? 0;
     if (focus) view.querySelector("h1")?.focus({ preventScroll: true });
   };
@@ -398,9 +431,16 @@ function advance(session) {
   } else session.phase = "review";
 }
 
-function changePhase(session) {
+async function changePhase(session) {
   session.scroll = 0;
-  persist();
+  const currentRoute = route;
+  const saving = persist();
+  if (session.phase === "done") {
+    const finish = view.querySelector('[data-a="complete"], [data-a="learned"]');
+    if (finish) finish.disabled = true;
+    await saving;
+  }
+  if (currentRoute !== route) return;
   render({ ...route, restart: false }, { focus: true, scroll: 0 });
   view.querySelector(".phase-label")?.focus({ preventScroll: true });
 }
@@ -558,6 +598,5 @@ try {
 journal ??= emptyJournal();
 storedRevision = journal.revision ?? 0;
 subjects = catalog(profile);
-try { document.body.dataset.theme = localStorage.getItem("varesa-theme") || ""; } catch {}
 render(parseRoute(location.hash));
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
