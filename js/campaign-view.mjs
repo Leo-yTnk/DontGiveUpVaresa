@@ -88,6 +88,7 @@ function prize(m, run, all, journal) {
     <p class="loot-line">${e(loot.item)} · 1 cristal de ascensão</p>
     ${run.fed ? `<p class="fed-note">Varesa já comeu. Nível atual: ${inventory(all,journal).level}.</p>` : button(m.key,"feed","Alimentar a Varesa")}
     ${next ? link(href(next),"Próxima missão",!run.fed) : link("#cozinha","Ver a cozinha",!run.fed)}
+    <a class="event-textlink" href="#estudar/${m.subject.id}/${m.key}/relembrar">Revisar este conteúdo de memória</a>
     <details><summary>Conferir o teste</summary>${feedback(questions(m,true,run.tries-1),run.lastFinal,false)}</details>
     </section>`;
 }

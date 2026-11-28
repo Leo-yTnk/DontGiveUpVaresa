@@ -1,5 +1,5 @@
 import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.0.1";
 import { bookHref, bookView } from "./book.mjs?v=4.0.0";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
@@ -8,7 +8,7 @@ import { recoveryPage, shortDate, timeLabel } from "./recovery.mjs?v=3.0.0";
 import { btn, heading, progressMeter } from "./ui.mjs";
 import {
   catalog, correct, dailyPlan, emptyJournal, isObjective, marks,
-  nextReviewDate, preparation, questionsForRecall, recordAttempt, reviewItems, studyDay, track,
+  nextReviewDate, preparation, questProgress, questionsForRecall, recordAttempt, reviewItems, studyDay, track,
 } from "./learning.mjs?v=3.0.0";
 import { materials } from "../data/materiais-2026.mjs";
 
