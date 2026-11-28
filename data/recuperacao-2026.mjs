@@ -51,6 +51,21 @@ export const schoolDays = [
 }));
 
 export const schoolEvents = schoolDays.flatMap(({ entries }) => entries);
+
+// Keep only the subjects in recovery and the annual averages used by the formula.
+export const recoveryMarks = [
+  ["matematica", 4.36],
+  ["estatistica", 5.06],
+  ["economia", 5.57],
+  ["varejo", 5.75],
+  ["processos", 6.56],
+  ["ingles", 6.62],
+  ["fiscal", 6.64],
+  ["portugues", 6.70],
+  ["juridico", 6.73],
+  ["ciencias", 6.78],
+];
+
 export const breaks = [
   { start: "08:40", end: "09:10", title: "Intervalo" },
   { start: "11:40", end: "12:40", title: "Almoço" },

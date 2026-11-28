@@ -14,7 +14,7 @@ import { read, write } from "./store.mjs";
 import { f, fields, values, choices, marks, required } from "./forms.mjs";
 import { validate } from "./validate.mjs";
 import { adventure, awardExpedition, DAILY_REWARD, DAILY_TARGET, expedition, RANK_EXP } from "./expedition.mjs";
-import { recoverySchedule, recoveryStudy } from "./recovery.mjs";
+import { recoveryReport, recoverySchedule, recoveryStudy } from "./recovery.mjs";
 import { schoolSubject } from "../data/recuperacao-2026.mjs";
 import { studyGuides } from "../data/resumos-2026.mjs";
 import { btn, heading, panel, row, stats, folios, empty, kicker, progressMeter } from "./ui.mjs";
@@ -38,10 +38,11 @@ const pages = [
   "Configurações",
   "Cronograma",
   "Resumos",
+  "Boletim",
 ];
 const sections = {
   home: [0],
-  plan: [2, 6, 10, 1],
+  plan: [2, 6, 10, 12, 1],
   study: [4, 11, 3, 5, 7],
   more: [8, 9],
 };
@@ -156,6 +157,7 @@ function render() {
     settings,
     () => recoverySchedule(s, detail),
     () => recoveryStudy(detail),
+    recoveryReport,
   ][page]();
   clock();
 }
@@ -237,6 +239,7 @@ function home() {
             <a class="text-link" href="#3/${e(next.id)}">Ver disciplina <span aria-hidden="true">→</span></a>`
           : `<p class="muted">Sem provas com data confirmada.</p>`}
         <a class="text-link" href="#10">Cronograma da recuperação →</a>
+        <a class="text-link" href="#12">Notas para passar →</a>
         <a class="record-action" href="#6">Calendário${todayEvents ? ` · ${todayEvents} hoje` : ""} <span aria-hidden="true">→</span></a>
       </section>
     </div>
@@ -739,7 +742,7 @@ function simulator() {
       btn("allRF", "Aplicar a todas as recuperações") +
       '<p class="muted">Para registrar a nota oficial, abra a ficha em <a href="#3">Disciplinas</a>.</p>',
   );
-  return heading("Simulador de notas") +
+  return heading("Simulador de notas", '<a class="text-link" href="#12">Boletim de recuperação →</a>') +
     folios(controls, panel("Resultado projetado", `<div id="projection">${projection(subject, rf)}</div>`)) +
     (subject.chain ? chainPanel(subject) : "");
 }
@@ -896,7 +899,7 @@ function settings() {
         ${btn("reset", "Apagar dados locais")}
       </section>`,
     ) +
-    '<p class="app-version">Don’t give up Varesa! · 1.12.0 · Projeto de fã independente.</p>';
+    '<p class="app-version">Don’t give up Varesa! · 1.12.1 · Projeto de fã independente.</p>';
 }
 function download(filename, content, type) {
   let url = URL.createObjectURL(new Blob([content], { type })),

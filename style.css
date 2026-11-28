@@ -88,7 +88,7 @@ body::before {
   content: "";
   grid-area: top / left / bottom / right;
   z-index: 2;
-  background: url("./assets/livro-varesa.svg?v=1.12.0") center / contain no-repeat;
+  background: url("./assets/livro-varesa.svg?v=1.12.1") center / contain no-repeat;
   pointer-events: none;
 }
 .book-paper {
@@ -410,20 +410,20 @@ main:focus-visible { outline-offset: -2px; }
     --paper-gutter: 6px;
     --paper-trim-block: 0px;
     --paper-trim-bottom: 0px;
-    block-size: auto;
+    block-size: min(calc(var(--book-height) - 8px), 850px);
     grid-template-rows:
       [nav-top] auto
       [top] calc(var(--art-width) * 140 / 1598)
-      [paper-top] minmax(calc(var(--art-width) * 590 / 1598), auto)
+      [paper-top] minmax(0, 1fr)
       [paper-bottom] calc(var(--art-width) * 150 / 1598) [bottom];
   }
 
   /* Both illustrated ends retain the SVG scale. The undecorated strip joins them. */
   .book-spread::before {
     background:
-      url("./assets/livro-varesa.svg?v=1.12.0#mobile-top") center top / 100% var(--art-top) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.12.0#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
-      url("./assets/livro-varesa.svg?v=1.12.0#mobile-middle")
+      url("./assets/livro-varesa.svg?v=1.12.1#mobile-top") center top / 100% var(--art-top) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.12.1#mobile-bottom") center bottom / 100% var(--art-bottom) no-repeat,
+      url("./assets/livro-varesa.svg?v=1.12.1#mobile-middle")
         center top calc(var(--art-top) - 1px) / 100% calc(100% - var(--art-top) - var(--art-bottom) + 2px) no-repeat;
   }
 
@@ -443,13 +443,17 @@ main:focus-visible { outline-offset: -2px; }
   .book-nav-link .icon { width: 1.125rem; height: 1.125rem; }
   .book-nav-link[aria-current]::after { inset: 8px 8px auto auto; }
 
-  .book-paper { grid-template-rows: auto; }
-  .book-page-content, .book-reading { display: block; }
-  main { overflow: visible; padding: 6px 0 12px; }
+  main { overscroll-behavior-y: contain; padding: 6px 2px 12px; }
   .workspace-sections { margin-inline: 0; }
   .workspace-sections a { min-height: 44px; }
   input:not([type="checkbox"]), select, textarea { font-size: 1rem; }
   .record-action { border-radius: var(--radius-control); }
+}
+
+@media (max-height: 500px) and (pointer: coarse) {
+  .book, .book-masthead { width: min(100%, 105dvh); }
+  #section-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  #section-nav a { flex: none; }
 }
 
 @container reading (max-width: 650px) {
@@ -540,6 +544,22 @@ main:focus-visible { outline-offset: -2px; }
   display: flex;
   justify-content: space-between;
 }
+
+.recovery-marks {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.recovery-marks th, .recovery-marks td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.recovery-marks thead { color: var(--secondary); }
+.recovery-marks th:not(:first-child), .recovery-marks td { text-align: end; }
+.recovery-marks td strong { color: var(--accent-dark); }
 
 @media (max-width: 760px) {
   .recovery-grid {

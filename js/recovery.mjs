@@ -1,4 +1,4 @@
-import { breaks, disciplines, schoolDays, schoolEvents, schoolSubject } from "../data/recuperacao-2026.mjs";
+import { breaks, disciplines, recoveryMarks, schoolDays, schoolEvents, schoolSubject } from "../data/recuperacao-2026.mjs";
 import { studyGuides } from "../data/resumos-2026.mjs";
 import { safeText as e, grade } from "./core.mjs";
 import { empty, heading, panel, row } from "./ui.mjs";
@@ -8,6 +8,21 @@ const dayLabel = (date) => new Intl.DateTimeFormat("pt-BR", { weekday: "long" })
   .format(new Date(date + "T12:00:00"));
 const timeLabel = ({ start, end }) => start + "–" + end;
 const studyLink = (id) => `<a href="#11/${id}" class="text-link">Estudar</a>`;
+
+export function recoveryReport() {
+  const format = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const rows = recoveryMarks.map(([id, official]) => {
+    const { ma, min } = grade({ official });
+    return `<tr><th scope="row">${e(disciplines[id])}</th><td>${format.format(ma)}</td><td><strong>${format.format(min)}</strong></td></tr>`;
+  }).join("");
+  return heading("Boletim de recuperação", '<a class="text-link" href="#10/provas">Consultar provas →</a>') +
+    panel("Nota mínima por disciplina", `<p id="recovery-formula">A média final é <strong>(média anual + nota da recuperação) ÷ 2</strong>. Para chegar a 6,00, a nota mínima é <strong>12 − média anual</strong>.</p>
+      <table class="recovery-marks" aria-label="Notas mínimas por disciplina" aria-describedby="recovery-formula">
+        <thead><tr><th scope="col">Disciplina</th><th scope="col">Média anual</th><th scope="col">Mínima na recuperação</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p class="muted">Exemplo em Matemática. (4,36 + 7,64) ÷ 2 = 6,00.</p>`);
+}
 
 export function recoverySchedule(profile, mode) {
   const mine = new Set(profile.isDemo ? [] : profile.subjects
@@ -41,7 +56,7 @@ export function recoverySchedule(profile, mode) {
     return panel(shortDate(date) + " · " + dayLabel(date), rows);
   }).join("");
 
-  return heading("Cronograma da recuperação", '<a class="text-link" href="#6">Calendário pessoal →</a>') +
+  return heading("Cronograma da recuperação", '<a class="text-link" href="#12">Notas para passar →</a><a class="text-link" href="#6">Calendário pessoal →</a>') +
     '<p class="muted">8º ano · 27 de novembro a 4 de dezembro de 2026 · Horário de São Paulo</p>' +
     `<nav class="workspace-sections recovery-filters" aria-label="Filtrar cronograma">${filters}</nav>` +
     `<div class="recovery-grid">${days || empty("Sem horários neste filtro.")}</div>` +
