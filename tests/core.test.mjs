@@ -70,3 +70,5 @@ test("expedições registram o bônus uma única vez por dia e preservam a sequ�
   assert.equal(adventure(state, "2026-11-30").streak, 0);
   assert.equal(adventure(state, "2026-11-30").expeditions, 2);
 });
+
+import "./learning.cases.mjs";

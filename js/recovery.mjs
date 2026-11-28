@@ -1,92 +1,94 @@
-import { breaks, disciplines, recoveryMarks, schoolDays, schoolEvents, schoolSubject } from "../data/recuperacao-2026.mjs";
-import { studyGuides } from "../data/resumos-2026.mjs";
-import { safeText as e, grade } from "./core.mjs";
-import { empty, heading, panel, row } from "./ui.mjs";
+import { breaks, schoolDays } from "../data/recuperacao-2026.mjs";
+import { safeText as e } from "./core.mjs";
+import { marks, marksFor, preparation } from "./learning.mjs";
+import { heading, row } from "./ui.mjs";
 
-const shortDate = (date) => date.slice(5).split("-").reverse().join("/");
-const dayLabel = (date) => new Intl.DateTimeFormat("pt-BR", { weekday: "long" })
+export const shortDate = (date) => date.slice(5).split("-").reverse().join("/");
+export const fullDate = (date) => new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" })
   .format(new Date(date + "T12:00:00"));
-const timeLabel = ({ start, end }) => start + "–" + end;
-const studyLink = (id) => `<a href="#11/${id}" class="text-link">Estudar</a>`;
+export const timeLabel = ({ start, end }) => start + "–" + end;
+export const formatMark = (number) => number == null ? "—" :
+  new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(number);
 
-export function recoveryReport() {
-  const format = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const rows = recoveryMarks.map(([id, official]) => {
-    const { ma, min } = grade({ official });
-    return `<tr><th scope="row">${e(disciplines[id])}</th><td>${format.format(ma)}</td><td><strong>${format.format(min)}</strong></td></tr>`;
-  }).join("");
-  return heading("Boletim de recuperação", '<a class="text-link" href="#10/provas">Consultar provas →</a>') +
-    panel("Nota mínima por disciplina", `<p id="recovery-formula">A média final é <strong>(média anual + nota da recuperação) ÷ 2</strong>. Para chegar a 6,00, a nota mínima é <strong>12 − média anual</strong>.</p>
-      <table class="recovery-marks" aria-label="Notas mínimas por disciplina" aria-describedby="recovery-formula">
-        <thead><tr><th scope="col">Disciplina</th><th scope="col">Média anual</th><th scope="col">Mínima na recuperação</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <p class="muted">Exemplo em Matemática. (4,36 + 7,64) ÷ 2 = 6,00.</p>`);
-}
-
-export function recoverySchedule(profile, mode) {
-  const mine = new Set(profile.isDemo ? [] : profile.subjects
-    .filter((subject) => !grade(subject, profile.prefs).passed)
-    .map((subject) => schoolSubject(subject.name)));
-  const selected = mode === "provas" ? "provas"
-    : mode === "minhas" && [...mine].some(Boolean) ? "minhas"
-    : "todas";
-  const filters = [
-    ["todas", "Grade completa", "#10"],
-    ["provas", "Provas", "#10/provas"],
-    ...([...mine].some(Boolean) ? [["minhas", "Minhas disciplinas", "#10/minhas"]] : []),
-  ].map(([key, label, href]) =>
-    `<a href="${href}"${key === selected ? ' aria-current="page"' : ""}>${label}</a>`).join("");
-
+export function recoverySchedule(mode, subjects, profile) {
+  const onlyExams = mode === "provas";
   const days = schoolDays.map(({ date, entries }) => {
-    let items = entries.filter(({ type, subject }) =>
-      selected === "provas" ? type === "Prova" : selected === "minhas" ? mine.has(subject) : true);
-    if (!items.length) return "";
-    if (selected === "todas") {
-      items = [...items, ...breaks.filter(({ start }) => entries.some((entry) => entry.start > start))]
+    const items = onlyExams ? entries.filter((item) => item.type === "Prova") :
+      [...entries, ...breaks.filter(({ start }) => entries.some((entry) => entry.start > start))]
         .sort((a, b) => a.start.localeCompare(b.start));
-    }
+    if (!items.length) return "";
     const rows = items.map((item) => {
       if (!item.type) return row(item.title, timeLabel(item));
+      const exam = item.type === "Prova";
       const label = `${item.type} · ${timeLabel(item)} · ${item.period}ª aula${item.room ? " · " + item.room : ""}`;
-      return `<div class="recovery-event"${item.type === "Prova" ? " data-exam" : ""}>${
-        row(item.title, label, item.type === "Prova" && studyGuides[item.subject] ? studyLink(item.subject) : "")
+      return `<div class="recovery-event"${exam ? " data-exam" : ""}>${
+        row(item.title, label, exam ? `<a href="#estudar/${item.subject}" class="text-link">Conteúdo</a>` : "")
       }</div>`;
     }).join("");
-    return panel(shortDate(date) + " · " + dayLabel(date), rows);
+    return `<details class="fold" open><summary>${e(fullDate(date))}</summary>${rows}</details>`;
   }).join("");
-
-  return heading("Cronograma da recuperação", '<a class="text-link" href="#12">Notas para passar →</a><a class="text-link" href="#6">Calendário pessoal →</a>') +
-    '<p class="muted">8º ano · 27 de novembro a 4 de dezembro de 2026 · Horário de São Paulo</p>' +
-    `<nav class="workspace-sections recovery-filters" aria-label="Filtrar cronograma">${filters}</nav>` +
-    `<div class="recovery-grid">${days || empty("Sem horários neste filtro.")}</div>` +
-    '<p class="muted">Fonte: grade da coordenação. O edital de Jurídico indica dezembro de forma geral. A grade informa aula e prova em 30/11.</p>';
+  return `<p class="muted">8º ano · 27/11 a 04/12/2026 · Horário de São Paulo</p>
+    <nav class="inline-tabs" aria-label="Filtrar cronograma">
+      <a href="#recuperacoes/cronograma"${!onlyExams ? ' aria-current="page"' : ""}>Grade completa</a>
+      <a href="#recuperacoes/provas"${onlyExams ? ' aria-current="page"' : ""}>Só provas</a>
+    </nav><div class="recovery-grid">${days}</div>
+    <details class="fold"><summary>Conteúdos cobrados</summary>
+      ${subjects.filter((subject) => subject.exam).map((subject) =>
+        row(subject.name, subject.topics.map((topic) => topic.title).join(" · ") || "Conteúdo ainda sem material",
+          `<a class="text-link" href="#estudar/${e(subject.id)}">Abrir matéria</a>`)).join("")}
+    </details>
+    ${!profile?.isDemo && profile?.events?.length ? `<details class="fold"><summary>Registros do calendário anterior</summary>
+      ${[...profile.events].sort((a, b) => a.date.localeCompare(b.date)).map((event) => row(event.title, shortDate(event.date))).join("")}
+    </details>` : ""}
+    <p class="muted">Fonte da grade: coordenação. O edital de Jurídico indica dezembro de forma geral. A grade informa aula e prova em 30/11.</p>`;
 }
 
-export function recoveryStudy(id) {
-  const guide = Object.hasOwn(studyGuides, id) ? studyGuides[id] : null;
-  const exams = schoolEvents.filter(({ type }) => type === "Prova");
-  if (!guide) {
-    const available = exams.filter(({ subject }) => Object.hasOwn(studyGuides, subject));
-    return heading("Resumos da recuperação", '<a class="text-link" href="#10/provas">Consultar provas →</a>') +
-      '<p class="muted">Revise um tópico e tente responder de memória antes de abrir a resolução.</p>' +
-      `<div class="subject-archive">${available.map((exam) => `<a class="subject-tile recovery-study-link surface" href="#11/${exam.subject}">
-        <div class="subject-info"><h2>${e(exam.title)}</h2><span class="muted">Prova em ${shortDate(exam.date)} · ${exam.start}</span></div>
-        <span aria-hidden="true">→</span>
-      </a>`).join("")}</div>` +
-      '<p class="muted">Ainda sem material enviado para Ciências, Gestão de Processo e Excelência, Gestão de Varejo, Língua Inglesa e Língua Portuguesa.</p>';
-  }
+export function recoveryReport(subjects, profile, journal) {
+  const report = subjects
+    .filter((subject) => marks.has(subject.id) || subject.official)
+    .sort((a, b) => (marksFor(b, profile).min ?? -1) - (marksFor(a, profile).min ?? -1));
+  const officialResults = report.some((subject) => subject.official?.rf != null);
+  const rows = report.map((subject) => {
+    const { ma, min, final } = marksFor(subject, profile);
+    const required = min == null ? "—" : ma >= 7 && !marks.has(subject.id) ? "Aprovado por média" : formatMark(min);
+    return `<tr><th scope="row"><a href="#estudar/${e(subject.id)}">${e(subject.name)}</a></th>
+      <td>${formatMark(ma)}</td><td><strong>${required}</strong></td>
+      ${officialResults ? `<td>${formatMark(subject.official?.rf)}</td><td>${formatMark(final)}</td>` : ""}</tr>`;
+  }).join("");
+  return `<div class="table-scroll" role="region" aria-label="Tabela do boletim" tabindex="0">
+    <table class="recovery-marks">
+      <thead><tr><th scope="col">Disciplina</th><th scope="col">Média anual</th><th scope="col" aria-label="Nota mínima na recuperação">Nota mínima</th>
+      ${officialResults ? '<th scope="col">Nota de recuperação registrada</th><th scope="col">Média final calculada</th>' : ""}</tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <details class="fold"><summary>Fórmula da nota mínima</summary>
+      <p>Média final = (média anual + nota da recuperação) ÷ 2. Para chegar a 6,00, a nota mínima é <strong>12 − média anual</strong>.</p>
+      <p>Em Matemática, (4,36 + 7,64) ÷ 2 = 6,00.</p>
+    </details>
+    <details class="fold"><summary>Preparação por matéria</summary>
+      <p class="muted">Estimativa baseada nos exercícios do diário. As notas escolares estão no boletim acima.</p>
+      ${report.map((subject) => row(subject.name, preparation(journal, subject, profile))).join("")}
+    </details>`;
+}
 
-  const exam = exams.find(({ subject }) => subject === id);
-  const references = guide.references?.map(([label, href]) =>
-    `<li><a href="${e(href)}" class="text-link">${e(label)}</a></li>`).join("");
-  return '<a class="text-link back-link" href="#11">← Resumos</a>' +
-    heading(disciplines[id]) +
-    panel("Para a prova", `<p><strong>${shortDate(exam.date)} · ${timeLabel(exam)}</strong></p><p>${e(guide.preparation)}</p>`) +
-    `<div class="recovery-grid">${guide.sections.map(({ title, notes, question, answer }) =>
-      panel(title, `<ul class="recovery-notes">${notes.map((note) => `<li>${e(note)}</li>`).join("")}</ul>
-        <p><strong>Teste rápido</strong> · ${e(question)}</p>
-        <details class="recovery-answer"><summary>Ver resolução</summary><p>${e(answer)}</p></details>`)
-    ).join("")}</div>` +
-    panel("Fontes de estudo", `<p>${e(guide.source)}</p>${references ? `<ul>${references}</ul>` : ""}`);
+export function recoveryResults(subjects, profile, journal) {
+  const oldExams = (profile?.isDemo ? [] : profile?.attempts ?? []).filter((attempt) => attempt.exam);
+  const runs = journal.completed.filter((session) => session.mode === "exam").slice().reverse();
+  return `<p class="muted">Resultados de prática do diário. As notas oficiais estão no boletim.</p>
+    ${runs.map((run) => row(subjects.find((subject) => subject.id === run.sid)?.name ?? "Simulado",
+      shortDate(run.date) + " · " + run.correct + " de " + run.total + " acertos")).join("") ||
+      '<p>Nenhum simulado concluído no novo fluxo.</p>'}
+    ${oldExams.length ? `<details class="fold"><summary>Tentativas de simulados anteriores</summary>
+      ${oldExams.map((attempt) => row(attempt.prompt, shortDate(attempt.date) + " · " + (attempt.ok ? "Acerto" : "Revisar"))).join("")}
+    </details>` : ""}`;
+}
+
+export function recoveryPage(mode, subjects, profile, journal) {
+  const tab = mode === "resultados" ? mode : mode === "provas" || mode === "cronograma" ? "cronograma" : "notas";
+  return heading("Recuperações") + `
+    <nav class="inline-tabs" aria-label="Consulta de recuperação">
+    ${[["notas", "Boletim"], ["cronograma", "Cronograma"], ["resultados", "Simulados"]].map(([id, label]) =>
+      `<a href="#recuperacoes/${id}"${tab === id ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
+    </nav>${tab === "notas" ? recoveryReport(subjects, profile, journal) : tab === "cronograma" ?
+      recoverySchedule(mode, subjects, profile) : recoveryResults(subjects, profile, journal)}`;
 }

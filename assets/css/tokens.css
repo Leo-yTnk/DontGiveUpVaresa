@@ -53,6 +53,8 @@
   --overlay: #1b162292;
   --shadow-dialog: 0 14px 38px #251d1c59;
   --time-quick: 160ms;
+  --time-shared: 290ms;
+  --ease-shared: cubic-bezier(.22, .72, .18, 1);
 }
 
 body[data-theme="aurora"] {

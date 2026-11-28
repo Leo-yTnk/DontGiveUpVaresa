@@ -1,25 +1,26 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "1.12.1";
+  cacheName = prefix + "2.0.0";
 const files = [
   "./",
   "./index.html",
-  "./assets/css/tokens.css?v=1.12.1",
-  "./assets/css/components.css?v=1.12.1",
-  "./style.css?v=1.12.1",
+  "./assets/css/tokens.css?v=2.0.0",
+  "./assets/css/components.css?v=2.0.0",
+  "./style.css?v=2.0.0",
   "./manifest.webmanifest",
-  "./js/app.mjs?v=1.12.1",
-  "./js/forms.mjs",
+  "./js/app.mjs?v=2.0.0",
   "./js/recovery.mjs",
+  "./js/learning.mjs",
+  "./data/pratica-2026.mjs",
+  "./data/materiais-2026.mjs",
   "./data/recuperacao-2026.mjs",
   "./data/resumos-2026.mjs",
   "./js/ui.mjs",
-  "./js/expedition.mjs",
   "./js/core.mjs",
   "./js/store.mjs",
   "./js/validate.mjs",
   "./assets/sigil.svg",
   "./assets/icons/font-awesome.svg",
-  "./assets/livro-varesa.svg?v=1.12.1",
+  "./assets/livro-varesa.svg?v=2.0.0",
   "./assets/fonts/alegreya-variable.ttf",
   "./assets/fonts/inter-variable.woff2",
   "./assets/varesa.webp",
@@ -60,17 +61,11 @@ self.addEventListener("fetch", (event) => {
     !event.request.url.startsWith(self.registration.scope)
   )
     return;
-  event.respondWith(
-    caches
-      .open(cacheName)
-      .then(
-        async (cache) =>
-          (await cache.match(event.request)) ||
-          (await fetch(event.request).catch(() =>
-            event.request.mode === "navigate"
-              ? cache.match("./index.html")
-              : Response.error(),
-          )),
-      ),
-  );
+  event.respondWith(caches.open(cacheName).then(async (cache) => {
+    if (event.request.mode === "navigate") {
+      try { return await fetch(event.request); }
+      catch { return (await cache.match("./index.html")) || Response.error(); }
+    }
+    return (await cache.match(event.request)) || fetch(event.request);
+  }));
 });

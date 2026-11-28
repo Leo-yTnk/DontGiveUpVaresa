@@ -1,0 +1,176 @@
+import { annual, grade } from "./core.mjs";
+import { disciplines, recoveryMarks, schoolEvents, schoolSubject } from "../data/recuperacao-2026.mjs";
+import { studyGuides } from "../data/resumos-2026.mjs";
+import { examples, practice } from "../data/pratica-2026.mjs";
+
+export const timeZone = "America/Sao_Paulo";
+const dateFormat = new Intl.DateTimeFormat("sv-SE", { timeZone });
+export const studyDay = (date = new Date()) => dateFormat.format(date);
+const dayMs = 864e5;
+const daysBetween = (a, b) => (Date.parse(b) - Date.parse(a)) / dayMs;
+const norm = (text) => String(text ?? "").trim().normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const weekDay = (day) => new Date(day + "T12:00:00Z").getUTCDay();
+
+export const marks = new Map(recoveryMarks);
+export const exams = schoolEvents.filter((event) => event.type === "Prova");
+export const examTime = (exam) => new Date(exam.date + "T" + exam.start + ":00-03:00");
+export const upcoming = (now, ids = marks) => exams.filter((exam) => ids.has(exam.subject) && examTime(exam) >= now);
+export const emptyJournal = () => ({ version: 1, sessions: {}, attempts: [], completed: [], active: null });
+
+export function catalog(profile) {
+  const list = Object.entries(disciplines).map(([id, name]) => {
+    const guide = studyGuides[id];
+    const topics = (guide?.sections ?? []).map((section, index) => {
+      const [prompt, options, solution] = practice[id][index];
+      const key = id + "-" + (index + 1);
+      // Rotate the correct choice deterministically without changing saved answers.
+      const shift = (index + name.length) % options.length;
+      const choices = [...options.slice(shift), ...options.slice(0, shift)];
+      return {
+        ...section, key, example: examples[id][index], important: id === "economia" && index === 2,
+        questions: [
+          { key: key + "-check", prompt, options: choices, answer: options[0], solution },
+          { key: key + "-recall", prompt: section.question, answer: section.answer },
+        ],
+      };
+    });
+    return { id, name, guide, exam: exams.find((exam) => exam.subject === id), topics };
+  });
+  if (!profile || profile.isDemo) return list;
+  for (const original of profile.subjects ?? []) {
+    const id = schoolSubject(original.name) ?? "local-" + original.id;
+    let subject = list.find((item) => item.id === id);
+    if (!subject) {
+      subject = { id, name: original.name, topics: [] };
+      list.push(subject);
+    }
+    subject.official = original;
+    const questions = (profile.questions ?? []).filter((question) => question.sid === original.id);
+    const groups = new Map();
+    for (const topic of original.topics ?? []) groups.set(topic.title, []);
+    for (const question of questions) {
+      const name = question.topic || "Questões salvas";
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push({
+        key: "saved-" + question.id, legacy: question,
+        prompt: question.prompt, answer: question.answer, solution: question.solution,
+        options: question.type === "Múltipla escolha" ? question.options.split("\n").map((value) => value.trim()).filter(Boolean) : undefined,
+        numeric: question.type === "Numérica",
+      });
+    }
+    [...groups].forEach(([title, questions], index) => {
+      const existing = subject.topics.find((topic) => norm(topic.title) === norm(title));
+      if (existing) existing.questions.push(...questions);
+      else subject.topics.push({ key: "local-" + original.id + "-" + index, title, notes: [], questions });
+    });
+  }
+  return list;
+}
+
+export function marksFor(subject, profile) {
+  const official = annual(subject.official ?? {}, profile?.prefs) ?? marks.get(subject.id);
+  return grade({ official, rf: subject.official?.rf }, profile?.prefs);
+}
+
+export const isObjective = (question) => Boolean(question.options || question.numeric);
+
+export function correct(question, answer) {
+  if (question.options) return answer === question.answer;
+  if (!question.numeric) return null;
+  const decimal = (value) => /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value.trim());
+  return decimal(answer) && Number(answer.replace(",", ".")) === Number(question.answer.replace(",", "."));
+}
+
+export function track(journal, topic, profile) {
+  const questions = new Map(topic.questions.map((question) => [question.key, question]));
+  const oldKeys = new Map(topic.questions.filter((q) => q.legacy).map((q) => [q.legacy.id, q]));
+  const prior = (profile?.attempts ?? []).flatMap((attempt) => {
+    const question = oldKeys.get(attempt.qid);
+    return question ? [{ ...attempt, qid: question.key, objective: isObjective(question) }] : [];
+  });
+  return [...prior, ...journal.attempts.filter((attempt) => questions.has(attempt.qid))];
+}
+
+export function preparation(journal, subject, profile) {
+  const assessed = subject.topics.filter((topic) => topic.questions.some(isObjective));
+  if (!assessed.length || assessed.length < subject.topics.length) return "Domínio ainda sem evidência suficiente";
+  const evidence = assessed.map((topic) => track(journal, topic, profile).filter((item) => item.objective && !item.retry));
+  if (evidence.some((attempts) => new Set(attempts.map((item) => item.date)).size < 2))
+    return "Domínio ainda sem evidência suficiente";
+  if (evidence.some((attempts) => attempts.slice(-2).some((item) => !item.ok)))
+    return "Reforçar os tópicos com erros";
+  return "Bom desempenho recente nos tópicos praticados";
+}
+
+export function recommend(journal, subjects, profile, now = new Date()) {
+  const day = studyDay(now);
+  const live = new Set(upcoming(now).map((exam) => exam.subject));
+  const completedToday = new Set(journal.completed.filter((session) => session.date === day && session.mode === "lesson").flatMap((session) => session.topics));
+  const recent = journal.completed.filter((session) => session.date === day).at(-1);
+  const candidates = subjects.flatMap((subject) => {
+    const pending = subject.topics.filter((topic) => !journal.completed.some((session) => session.topics.includes(topic.key))).length;
+    const exam = subject.exam ?? (subject.official?.date && { date: subject.official.date, start: "23:59" });
+    const days = exam ? daysBetween(day, exam.date) : Infinity;
+    const urgent = exam && examTime(exam) >= now ? 36 / (1 + days / 3) : 0;
+    const minimum = marksFor(subject, profile).min ?? 0;
+    return subject.topics.flatMap((topic) => {
+      if (completedToday.has(topic.key)) return [];
+      const attempts = track(journal, topic, profile);
+      const last = attempts.at(-1);
+      const latestByQuestion = topic.questions.map((question) => attempts.findLast((item) => item.qid === question.key)).filter(Boolean);
+      const evidence = attempts.filter((item) => item.objective && !item.retry).slice(-4);
+      const wrong = evidence.filter((item) => !item.ok).length;
+      const overdue = latestByQuestion.map((item) => daysBetween(item.date, day) - (item.ok ? (item.interval ?? 2) : 1));
+      const overdueDays = Math.max(-1, ...overdue);
+      const due = overdueDays >= 0;
+      const errors = latestByQuestion.filter((attempt) => attempt.ok === false).length;
+      const unseen = !last && !journal.completed.some((session) => session.topics.includes(topic.key));
+      const reason = errors ? "Erros para revisar" : due ? "Revisão programada" : unseen ? "Tópico pendente" : "Reforço";
+      const score = urgent + minimum + Math.min(6, pending * 1.5) + wrong * 2 + errors * 6 +
+        (due ? 7 + Math.min(5, overdueDays) : 0) + (unseen ? 5 : 0) + (topic.important ? 4 : 0) +
+        (subject.official?.difficulty || 0) - (recent?.sid === subject.id ? 6 : 0);
+      return [{ subject, topic, reason, score, priority: live.has(subject.id) || urgent > 0, timely: unseen || due || errors > 0 }];
+    });
+  });
+  const timely = candidates.filter((item) => item.timely);
+  const preferred = timely.filter((item) => item.priority);
+  const pool = preferred.length ? preferred : timely.filter((item) => !live.size || !item.subject.exam || live.has(item.subject.id));
+  return pool.sort((a, b) => b.score - a.score || a.topic.key.localeCompare(b.topic.key));
+}
+
+export function dailyPlan(journal, subjects, profile, now = new Date()) {
+  const day = studyDay(now);
+  const budget = Number(profile?.prefs?.["day" + weekDay(day)] ?? profile?.prefs?.minutes ?? 24);
+  const done = journal.completed.filter((session) => session.date === day);
+  const spent = done.reduce((total, session) => total + session.minutes, 0);
+  const remaining = Math.max(0, budget - spent);
+  const ranked = recommend(journal, subjects, profile, now);
+  const plan = [];
+  let minutes = remaining;
+  while (minutes >= 4 && ranked.length && plan.length < 3) {
+    const different = plan.length ? ranked.findIndex((item) => item.subject.id !== plan.at(-1).subject.id) : 0;
+    const [item] = ranked.splice(Math.max(0, different), 1);
+    const duration = Math.min(8, minutes);
+    plan.push({ ...item, minutes: duration });
+    minutes -= duration;
+  }
+  return { budget, done, spent, plan };
+}
+
+export function recordAttempt(journal, question, session, ok, date = studyDay()) {
+  const previous = journal.attempts.filter((item) => item.qid === question.key).at(-1) ?? question.legacy;
+  const sameDay = previous?.date === date;
+  const interval = ok ? (sameDay && previous.interval >= 2 ? previous.interval :
+    Math.min(30, Math.max(2, (previous?.interval || 1) * 2))) : 1;
+  journal.attempts.push({
+    qid: question.key, sid: session.sid, ok, date, interval,
+    objective: isObjective(question), retry: Boolean(session.retries[question.key]), session: session.id,
+  });
+}
+
+export function reviewItems(journal, subject, profile) {
+  return subject.topics.flatMap((topic) => {
+    const attempts = track(journal, topic, profile);
+    return topic.questions.filter((question) => attempts.findLast((attempt) => attempt.qid === question.key)?.ok === false);
+  });
+}

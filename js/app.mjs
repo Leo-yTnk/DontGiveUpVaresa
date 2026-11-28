@@ -1,1678 +1,563 @@
-import {
-  today,
-  offset,
-  score,
-  annual,
-  grade,
-  uid,
-  state,
-  rankSubjects,
-  safeText as e,
-  mission,
-} from "./core.mjs";
-import { read, write } from "./store.mjs";
-import { f, fields, values, choices, marks, required } from "./forms.mjs";
+import { safeText as e, uid } from "./core.mjs";
+import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
-import { adventure, awardExpedition, DAILY_REWARD, DAILY_TARGET, expedition, RANK_EXP } from "./expedition.mjs";
-import { recoveryReport, recoverySchedule, recoveryStudy } from "./recovery.mjs";
-import { schoolSubject } from "../data/recuperacao-2026.mjs";
-import { studyGuides } from "../data/resumos-2026.mjs";
-import { btn, heading, panel, row, stats, folios, empty, kicker, progressMeter } from "./ui.mjs";
-const $ = (q) => document.querySelector(q),
-  main = $("main"),
-  view = $("#view"),
-  nav = $("#nav"),
-  sectionNav = $("#section-nav"),
-  dialog = $("dialog"),
-  sheet = $("#sheet");
-const pages = [
-  "Início",
-  "Roteiro",
-  "Missões",
-  "Disciplinas",
-  "Prática",
-  "Professores",
-  "Calendário",
-  "Simulador de notas",
-  "Conquistas",
-  "Configurações",
-  "Cronograma",
-  "Resumos",
-  "Boletim",
-];
-const sections = {
-  home: [0],
-  plan: [2, 6, 10, 12, 1],
-  study: [4, 11, 3, 5, 7],
-  more: [8, 9],
+import { formatMark, fullDate, recoveryPage, shortDate, timeLabel } from "./recovery.mjs";
+import { btn, heading, progressMeter, row } from "./ui.mjs";
+import {
+  catalog, correct, dailyPlan, emptyJournal, examTime, isObjective, marks, marksFor,
+  preparation, recordAttempt, reviewItems, studyDay, upcoming,
+} from "./learning.mjs";
+import { materials } from "../data/materiais-2026.mjs";
+
+const main = document.querySelector("main");
+const view = document.querySelector("#view");
+const notice = document.querySelector("#notice");
+const navLinks = [...document.querySelectorAll(".book-nav-link")];
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const keys = { journal: "learning-v1", profile: "profile" };
+const durations = { lesson: 8, review: 6, exam: 12 };
+const legacyRoutes = {
+  0: "hoje", 1: "hoje", 2: "hoje", 3: "estudar", 4: "estudar", 5: "estudar",
+  6: "recuperacoes/cronograma", 7: "recuperacoes/notas", 8: "hoje",
+  9: "recuperacoes/dados", 10: "recuperacoes/cronograma", 11: "estudar", 12: "recuperacoes/notas",
 };
-const sectionLabels = {
-  plan: "Planejamento",
-  study: "Estudos",
-  more: "Meu diário",
-};
-const elementPaths = {
-  Electro: "m13 2-9 12h7l-1 8 10-12h-7l1-8Z",
-  Geo: "m12 2 10 10-10 10L2 12Zm0 5 5 5-5 5-5-5Z",
-  Anemo: "M12 20C8 14 3 13 3 5c4 3 6 3 9 8 3-5 5-5 9-8 0 8-5 9-9 15Z",
-  Hydro: "M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13ZM8 15a4 4 0 0 0 4 4",
-  Cryo: "M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M8 4l4 4 4-4M8 20l4-4 4 4",
-  Pyro: "M13 2c2 6 8 8 8 13a9 9 0 0 1-18 0c0-3 2-6 4-8 0 4 2 5 2 5 3-3 4-6 4-10Z",
-  Dendro: "M4 20c0-9 6-14 16-16 0 10-5 16-12 16Zm0 0 10-10",
-};
-const elementIcon = (element) =>
-  `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${elementPaths[element] ?? elementPaths.Electro}"/></svg>`;
-const link = (i) =>
-  `<a href="#${i}"${page === i ? ' aria-current="page"' : ""}>${e(pages[i])}</a>`;
-let s,
-  page = 0,
-  detail = "",
-  saving = Promise.resolve(),
-  submitFn,
-  noticeTimer,
-  session = null,
-  filter = "Todas";
-const sub = (id) => s.subjects.find((x) => x.id === id),
-  selSub = (optional = false) =>
-    choices("sid", "Disciplina", [
-      ...(optional ? [["", "Geral"]] : []),
-      ...s.subjects.map((x) => [x.id, x.name]),
-    ]);
-const award = (key, label, xp) => {
-  if (!s.history.some((h) => h.key === key))
-    s.history.push({ key, label, xp, date: today() });
-};
-function notify(t) {
-  $("#notice").textContent = t;
+
+let profile, journal, subjects;
+let saveQueue = Promise.resolve();
+let transition;
+let route;
+let scrollTimer;
+let noticeTimer;
+let storageAvailable = true;
+let storedRevision = 0;
+
+const subjectFor = (id) => subjects.find((subject) => subject.id === id);
+const sessionUrl = (session) => "#estudar/" + session.sid + "/" + session.key;
+const topicUrl = (sid, key) => sessionUrl({ sid, key }) + (journal.sessions[key]?.phase === "done" ? "/novo" : "");
+const back = (href, label) => `<a href="${href}" class="text-link back-link"><span aria-hidden="true">←</span>&nbsp;${e(label)}</a>`;
+const action = (href, label) => `<a href="${href}" class="button">${e(label)}</a>`;
+const share = (id) => ` data-shared="${e(id)}"`;
+const activeSession = () => journal.sessions[journal.active];
+const currentDay = () => studyDay();
+
+function notify(message, persistent = false) {
+  notice.textContent = message;
   clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => ($("#notice").textContent = ""), 3800);
-}
-function save(msg) {
-  const bonus = awardExpedition(s);
-  let snapshot = structuredClone(s);
-  saving = saving
-    .catch(() => {})
-    .then(() => write(snapshot))
-    .catch(() => {
-      notify("Falha ao salvar. Exporte um backup antes de fechar.");
-      throw Error("IndexedDB");
-    });
-  render();
-  if (bonus) notify([msg, "Expedição concluída · +" + bonus + " EXP"].filter(Boolean).join(" · "));
-  else if (msg) notify(msg);
-  return saving;
-}
-function show(title, body) {
-  dialog.setAttribute("aria-label", title);
-  sheet.innerHTML = btn("close", "Fechar") + "<h2>" + e(title) + "</h2>" + body;
-  if (!dialog.open) dialog.showModal();
-  sheet.scrollTop = 0;
-}
-function edit(title, schema, obj, fn) {
-  show(
-    title,
-    "<form>" + fields(schema, obj) + "<button>Salvar</button></form>",
-  );
-  submitFn = (form) => fn(values(form, schema));
-}
-dialog.addEventListener("submit", (ev) => {
-  ev.preventDefault();
-  try {
-    let res = submitFn(ev.target);
-    if (res === false) return;
-    dialog.close();
-    save("Alterações salvas.");
-  } catch (err) {
-    notify(err.message);
-  }
-});
-function render() {
-  const [p, id] = location.hash.slice(1).split("/");
-  page = Number(p) || 0;
-  if (!Number.isInteger(page) || !pages[page]) page = 0;
-  detail = id || "";
-  document.title = page ? `${pages[page]} · Don’t give up Varesa!` : "Don’t give up Varesa!";
-  const [section, destinations] = Object.entries(sections).find(([, ids]) =>
-    ids.includes(page),
-  );
-  for (const control of nav.children) {
-    if (control.dataset.section === section)
-      control.setAttribute("aria-current", page === destinations[0] && !detail ? "page" : "location");
-    else control.removeAttribute("aria-current");
-  }
-  sectionNav.hidden = section === "home";
-  sectionNav.setAttribute("aria-label", sectionLabels[section] || "Nesta seção");
-  const sectionLinks = sectionNav.hidden ? "" : destinations.map(link).join("");
-  if (sectionNav.innerHTML !== sectionLinks) sectionNav.innerHTML = sectionLinks;
-  view.innerHTML = [
-    home,
-    manual,
-    missions,
-    subjects,
-    domains,
-    teachers,
-    calendar,
-    simulator,
-    achievements,
-    settings,
-    () => recoverySchedule(s, detail),
-    () => recoveryStudy(detail),
-    recoveryReport,
-  ][page]();
-  clock();
+  if (!persistent) noticeTimer = setTimeout(() => { notice.textContent = ""; }, 4500);
 }
 
-const active = () =>
-  s.missions.filter(
-    (m) =>
-      !m.done &&
-      (!m.dependency || s.missions.find((z) => z.id === m.dependency)?.done),
-  );
-function dailyExpedition() {
-  const { goals, progress, rewarded } = expedition(s);
-  return `<section class="journal-slip surface expedition-slip"${rewarded ? " data-completed" : ""}>
-    <header class="record-heading">
-      <h2>Expedição diária</h2><strong class="rank-title">+${DAILY_REWARD} EXP</strong>
-    </header>
-    ${progressMeter("Progresso da expedição diária", progress, DAILY_TARGET)}
-    <p class="muted">${rewarded ? "Recompensa recebida" : progress + " de " + DAILY_TARGET + " objetivos"}</p>
-    <ul class="expedition-goals">${goals.map(({ label, href, done }) =>
-      `<li><span aria-hidden="true">${done ? "✓" : "○"}</span>${
-        done ? `<span class="status-done">${label}<span class="visually-hidden"> concluído</span></span>`
-          : `<a href="${href}">${label}</a>`
-      }</li>`
-    ).join("")}</ul>
-  </section>`;
+function persist() {
+  if (!storageAvailable) return;
+  const snapshot = structuredClone(journal);
+  saveQueue = saveQueue.catch(() => {}).then(async () => {
+    storedRevision = await writeStudy(snapshot, storedRevision);
+  });
+  saveQueue.catch((error) => notify(error?.message ||
+    "O navegador não conseguiu salvar o progresso. Exporte uma cópia em Dados neste dispositivo.", true));
+}
+
+function parseRoute(hash) {
+  const [area, id, key, command] = hash.slice(1).split("/");
+  let target = [area, id, key, command];
+  if (Object.hasOwn(legacyRoutes, area)) {
+    const [section, detail] = legacyRoutes[area].split("/");
+    const original = profile?.subjects?.find((subject) => subject.id === id);
+    const legacySubject = original && subjects.find((subject) => subject.official === original);
+    target = [section, area === "10" && id === "provas" ? id :
+      area === "11" ? id : area === "3" ? legacySubject?.id : detail];
+  }
+  if (!["hoje", "estudar", "recuperacoes"].includes(target[0])) target = ["hoje"];
+  return { area: target[0], id: target[1], key: target[2], restart: target[3] === "novo" };
+}
+
+function startSession(subject, key, restart = false) {
+  const previous = journal.sessions[key];
+  if (previous?.sid === subject.id && (!restart || previous.phase !== "done")) {
+    if (previous.phase !== "done" && journal.active !== key) { journal.active = key; persist(); }
+    return previous;
+  }
+  const topic = subject.topics.find((item) => item.key === key);
+  const mode = topic ? "lesson" : key === "revisao-" + subject.id ? "review" : key === "simulado-" + subject.id ? "exam" : "";
+  if (!mode) return null;
+  const questions = mode === "lesson" ? topic.questions : mode === "review" ?
+    reviewItems(journal, subject, profile) : subject.topics.flatMap((item) => item.questions.filter(isObjective));
+  if (mode !== "lesson" && !questions.length) return previous ?? null;
+  const now = new Date();
+  const minutes = dailyPlan(journal, subjects, profile, now).plan.find((item) => item.topic.key === key)?.minutes;
+  const session = {
+    id: uid(), key, sid: subject.id, mode, minutes: minutes ?? durations[mode],
+    phase: mode === "lesson" ? "learn" : "practice", index: 0, scroll: 0,
+    ids: questions.map((question) => question.key), answers: {}, results: {}, retries: {},
+  };
+  journal.sessions[key] = session;
+  journal.active = key;
+  persist();
+  return session;
+}
+
+function countdown(exam, now) {
+  const minutes = Math.ceil((examTime(exam) - now) / 60000);
+  if (minutes <= 60) return minutes <= 1 ? "Em instantes" : `Em ${minutes} min`;
+  if (minutes < 1440) return `Em ${Math.ceil(minutes / 60)} h`;
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  return `Em ${days} ${days === 1 ? "dia" : "dias"}${hours ? " e " + hours + " h" : ""}`;
 }
 
 function home() {
-  const next = rankSubjects(s)
-    .filter((subject) => subject.date >= today())
-    .sort((a, b) => a.date.localeCompare(b.date))[0];
-  const priority = ["Alta", "Média", "Baixa"];
-  const missions = active()
-    .filter((mission) => !mission.defer || mission.defer <= today())
-    .sort((a, b) => priority.indexOf(a.priority) - priority.indexOf(b.priority));
-  const first = missions[0];
-  const { level, title, progress, streak } = adventure(s);
-  const dateLabel = new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(new Date());
-  const todayEvents = events().filter((event) => event.date === today()).length;
-
-  return `<header class="home-heading">
-    <p class="home-date"><time datetime="${today()}">${e(dateLabel)}</time></p>
-    <h1>Olá, ${e(s.name)}!</h1>
-  </header>
-  <div class="home-board">
-    <div class="home-column">
-      <section class="journal-slip surface featured-slip">
-        <header class="record-heading"><h2>Próximo passo</h2></header>
-        ${first
-          ? `<p class="slip-title">${e(first.title)}</p>
-            <p class="muted">${e(first.minutes)} min · ${e(first.xp)} EXP</p>
-            ${btn("mission", "Abrir missão", first.id, false)}`
-          : `<p class="muted">Nenhuma missão disponível para hoje.</p>
-            <a class="button" href="#4">Ir para a prática</a>`}
-        <a class="record-action" href="#2">Ver missões <span aria-hidden="true">→</span></a>
-      </section>
-    </div>
-    <section class="portrait-page surface" aria-labelledby="home-rank">
-      <div class="portrait-frame">
-        <img src="${s.portrait ? e(s.portrait) : "./assets/varesa.webp"}"
-          ${s.portrait ? "data-custom-portrait" : ""}
-          alt="${s.portrait ? "Imagem da companheira escolhida pelo estudante" : "Varesa"}">
-      </div>
-      <div class="portrait-caption">
-        <h2 id="home-rank">Rank de aventura <strong>${level}</strong></h2>
-        <p class="rank-title">${title}</p>
-        ${progressMeter("EXP para o próximo rank", progress, RANK_EXP)}
-        <p class="muted">${progress} / ${RANK_EXP} EXP${streak ? " · " + streak + (streak === 1 ? " dia seguido" : " dias seguidos") : ""}</p>
-        <a class="text-link" href="#8">Ver conquistas <span aria-hidden="true">→</span></a>
-      </div>
-    </section>
-    <div class="home-column">
-      ${dailyExpedition()}
-      <section class="journal-slip surface">
-        <header class="record-heading"><h2>Agenda</h2></header>
-        ${next
-          ? `<p class="slip-title">${e(next.name)}</p>
-            <p class="muted">Próxima prova · ${date(next.date)}</p>
-            <a class="text-link" href="#3/${e(next.id)}">Ver disciplina <span aria-hidden="true">→</span></a>`
-          : `<p class="muted">Sem provas com data confirmada.</p>`}
-        <a class="text-link" href="#10">Cronograma da recuperação →</a>
-        <a class="text-link" href="#12">Notas para passar →</a>
-        <a class="record-action" href="#6">Calendário${todayEvents ? ` · ${todayEvents} hoje` : ""} <span aria-hidden="true">→</span></a>
-      </section>
-    </div>
-  </div>
-  ${s.isDemo ? `<p class="demo-line">Demonstração com dados fictícios.
-    <a href="#9">Importar perfil</a></p>` : ""}`;
-}
-const avail = () => s.prefs["day" + new Date().getDay()] ?? s.prefs.minutes;
-function manual() {
-  const available = avail();
-  const booked = s.events
-    .filter((event) => event.date === today() && event.type === "Estudo")
-    .reduce((sum, event) => sum + event.minutes, 0);
-  let remaining = Math.max(0, available - booked);
-  const recs = [];
-  for (const subject of rankSubjects(s)) {
-    if (remaining <= 0) break;
-    const minutes = Math.min(25, remaining);
-    const missing = [!subject.date ? "data" : "", !subject.topics?.length ? "conteúdos" : ""]
-      .filter(Boolean);
-    const task = missing.length
-      ? "Confirmar " + missing.join(" e ") + " com o professor"
-      : "Praticar de memória · " + [...subject.topics].sort((a, b) => a.level - b.level)[0].title;
-    recs.push(row(subject.name, task + " · " + minutes + " min",
-      btn("plan", "Planejar", subject.id + "|" + minutes)));
-    remaining -= minutes;
-  }
-  return heading("Roteiro de estudo", btn("availability", "Editar semana")) +
-    folios(
-      panel("Recomendações de hoje", recs.join("") ||
-        empty("Seu tempo disponível já está reservado.")),
-      panel("Tempo de estudo", stats(["Disponíveis", available + " min"], ["Agendados", booked + " min"])) +
-        panel("Método de estudo", `<ol class="study-steps">
-          <li>Responda de memória.</li>
-          <li>Confira a resolução e anote o erro.</li>
-          <li>Refaça o exercício em outra sessão.</li>
-        </ol>`),
-    );
-}
-function missionFields(m) {
-  return [
-    f("title", "Título", "text", required),
-    f("description", "Descrição", "textarea"),
-    selSub(true),
-    choices("category", "Tipo", ["Arconte", "História", "Diária", "Mundo"]),
-    choices("priority", "Prioridade", ["Alta", "Média", "Baixa"]),
-    f("date", "Prazo", "date"),
-    f("minutes", "Duração (min)", "number", {
-      min: 1,
-      max: 600,
-      required: true,
-    }),
-    f("xp", "EXP", "number", { min: 0, max: 300, required: true }),
-    f("subtasks", "Subtarefas · uma por linha", "textarea"),
-    choices("dependency", "Depende de", [
-      ["", "Nenhuma"],
-      ...s.missions.filter((v) => v !== m).map((v) => [v.id, v.title]),
-    ]),
-    f("notes", "Anotações", "textarea"),
-  ];
-}
-function missions() {
-  const missions = s.missions.filter(
-    (mission) => filter === "Todas" || mission.category === filter,
-  );
-  const filters = fields(
-    [choices("filter", "Categoria", ["Todas", "Arconte", "História", "Diária", "Mundo"])],
-    { filter },
-  );
-  const entries = missions.map((mission) => {
-    const dependency = mission.dependency && !s.missions.find((item) => item.id === mission.dependency)?.done;
-    const status = mission.done ? "Concluída" : dependency ? "Aguardando outra missão" : "";
-    const metadata = [
-      mission.category,
-      mission.priority,
-      mission.minutes + " min",
-      mission.xp + " EXP",
-      mission.defer ? "Adiada até " + date(mission.defer) : "",
-    ].filter(Boolean).join(" · ");
-    return `<li class="mission-entry">
-      <div><h2>${e(mission.title)}</h2><small>${e(metadata)}</small></div>
-      ${status ? `<small class="${mission.done ? "status-done" : ""}">${status}</small>` : ""}
-      ${btn("mission", "Abrir", mission.id)}
-    </li>`;
-  });
-  return heading("Missões", btn("newMission", "Criar missão", "", false)) +
-    `<div class="control-bar">${filters}<p class="muted">${missions.length} ${missions.length === 1 ? "missão" : "missões"}</p></div>` +
-    (entries.length ? `<ul class="mission-list">${entries.join("")}</ul>` : empty("Nenhuma missão nesta categoria."));
-}
-const subFields = () => [
-  f("name", "Disciplina", "text", required),
-  choices("element", "Elemento", [
-    "Electro",
-    "Geo",
-    "Anemo",
-    "Hydro",
-    "Cryo",
-    "Pyro",
-    "Dendro",
-  ]),
-  ...["s1", "s2", "official", "rf", "target"].map((k, i) =>
-    f(
-      k,
-      [
-        "1º semestre",
-        "2º semestre",
-        "Média anual oficial (opcional)",
-        "Recuperação registrada",
-        "Meta pessoal",
-      ][i],
-      "number",
-      marks,
-    ),
-  ),
-  f("date", "Prova confirmada", "date"),
-  choices("difficulty", "Dificuldade percebida", [1, 2, 3, 4, 5]),
-  f("materials", "Materiais e referências", "textarea"),
-  f("doubts", "Dúvidas", "textarea"),
-];
-function subjects() {
-  const subject = sub(detail);
-  if (!subject) {
-    const entries = s.subjects.map((item) => {
-      const result = grade(item, s.prefs);
-      return `<a class="subject-tile surface" data-element="${e(item.element)}" href="#3/${e(item.id)}">
-        <div class="subject-mark">${elementIcon(item.element)}</div>
-        <div class="subject-info">
-          <h2>${e(item.name)}</h2>
-          <span class="${result.passed ? "status-done" : "muted"}">${result.passed ? "Aprovada" : "Em acompanhamento"}</span>
+  const now = new Date();
+  const nextExam = upcoming(now)[0];
+  const { plan, done, budget, spent } = dailyPlan(journal, subjects, profile, now);
+  const resume = activeSession();
+  const item = plan[0];
+  const primary = resume ? subjectFor(resume.sid) : item?.subject;
+  const topic = resume ? primary?.topics.find((item) => item.key === resume.key) : item?.topic;
+  const href = resume ? sessionUrl(resume) : item ? topicUrl(item.subject.id, item.topic.key) : "#estudar";
+  const progress = Math.min(spent, budget);
+  const attention = [...new Set([
+    ...plan.map(({ subject }) => subject),
+    ...upcoming(now).filter((exam) => !subjectFor(exam.subject).topics.some((topic) => topic.questions.length))
+      .map((exam) => subjectFor(exam.subject)),
+  ])].slice(0, 4);
+  return `<div class="journal-home">
+    <header class="day-heading"><p class="eyebrow">${e(fullDate(currentDay()))}</p><h1>Hoje</h1>
+      <p>Vamos avançar um tópico de cada vez.</p></header>
+    <div class="day-grid">
+      <section class="day-feature stitched"${primary ? share(resume?.key ?? topic?.key) : ""}>
+        <div>
+          <p class="eyebrow">${resume ? "Sessão em andamento" : item ? "Estudo recomendado" : "Seu diário de estudos"}</p>
+          <h2>${e(topic?.title ?? (resume ? primary?.name : "Seu próximo estudo"))}</h2>
+          <p>${e(topic && primary ? primary.name + " · " : "")}${resume ? resume.minutes + " min" :
+            item ? item.minutes + " min · " + item.reason : budget > 0 && spent >= budget ? "Plano de hoje concluído." :
+            "Você pode escolher um tópico para revisar."}</p>
+          ${action(href, resume ? "Continuar estudando" : item ? "Começar a estudar" : "Escolher matéria")}
         </div>
-        <span class="subject-grade"><small>Média anual</small><strong>${num(result.ma)}</strong></span>
-      </a>`;
-    });
-    return heading("Disciplinas", btn("subjectEdit", "Adicionar disciplina", "", false)) +
-      (entries.length ? `<div class="subject-archive">${entries.join("")}</div>` : empty("Adicione uma disciplina para começar."));
-  }
-  const result = grade(subject, s.prefs);
-  const studyId = schoolSubject(subject.name);
-  const contact = s.contacts.find((item) => item.sid === subject.id);
-  const target = subject.target ?? (result.min == null ? null : Math.min(10, result.min + s.prefs.margin));
-  const topics = (subject.topics || []).map((topic) =>
-    row(topic.title, "Autoavaliação " + topic.level + "/5 · " + performance(subject.id, topic.title),
-      btn("topic", "Editar", topic.id))
-  ).join("");
-  const missions = s.missions.filter((mission) => mission.sid === subject.id)
-    .map((mission) => row(mission.title, mission.done ? "Concluída" : "Pendente",
-      btn("mission", "Abrir", mission.id))).join("");
-
-  return `<a class="text-link back-link" href="#3">← Disciplinas</a>
-    <header class="page-heading subject-heading" data-element="${e(subject.element)}">
-      <div class="subject-mark">${elementIcon(subject.element)}</div>
-      <div><p class="eyebrow">${e(subject.element)}</p><h1>${e(subject.name)}</h1></div>
-      <div class="actions">
-        ${Object.hasOwn(studyGuides, studyId) ? `<a class="button button--secondary" href="#11/${studyId}">Ver resumo</a>` : ""}
-        ${btn("subjectEdit", "Editar disciplina", subject.id)}
-      </div>
-    </header>` +
-    stats(
-      ["Média anual", num(result.ma)],
-      ["RF mínima", result.ma >= 7 ? "Dispensada" : num(result.min)],
-      ["Meta pessoal", num(target)],
-      ["RF registrada", num(subject.rf)],
-    ) +
-    folios(
-      panel("Conteúdos", topics || empty("Nenhum conteúdo cadastrado."), btn("topic", "Adicionar conteúdo")) +
-        panel("Missões da disciplina", missions || empty("Nenhuma missão vinculada.")),
-      panel("Preparação",
-        row("Prova", date(subject.date)) +
-        row("Professor", contact?.name || "A confirmar", '<a class="text-link" href="#5">Contatos →</a>') +
-        row("Materiais", subject.materials || "Ainda sem materiais.") +
-        row("Dúvidas", subject.doubts || "Nenhuma dúvida registrada.")) +
-        panel("Histórico de exercícios e simulados", attemptList(subject.id)),
-    );
-}
-function performance(sid, topic) {
-  let a = s.attempts.filter((v) => v.sid === sid && v.topic === topic);
-  return a.length
-    ? a.filter((v) => v.ok).length + "/" + a.length + " acertos registrados"
-    : "Sem tentativas";
-}
-function attemptList(sid) {
-  return (
-    s.attempts
-      .filter((a) => !sid || a.sid === sid)
-      .slice(-30)
-      .reverse()
-      .map((a) =>
-        row(
-          a.prompt,
-          (a.exam ? "Simulado · " : "") +
-            date(a.date) +
-            " · " +
-            (a.ok ? "Acerto" : "Revisar") +
-            " · Resposta: " +
-            a.answer,
-        ),
-      )
-      .join("") || empty("As tentativas aparecerão aqui após a prática.")
-  );
-}
-const types = ["Flashcard", "Múltipla escolha", "Discursiva", "Numérica"];
-const qfields = () => [
-  selSub(),
-  choices("type", "Formato", types),
-  f("prompt", "Enunciado", "textarea", required),
-  f("options", "Alternativas · uma por linha", "textarea"),
-  f("answer", "Resposta ou gabarito", "textarea", required),
-  f("solution", "Resolução", "textarea"),
-  f("topic", "Conteúdo"),
-  choices("difficulty", "Dificuldade", [
-    "Inicial",
-    "Intermediária",
-    "Avançada",
-  ]),
-  f("source", "Fonte"),
-];
-function domains() {
-  const errors = s.questions.filter((question) => question.last === false).length;
-  const due = s.questions.filter((question) => question.due && question.due <= today()).length;
-  const focus = `<div class="focus-clock timer" id="clock"></div><div class="actions">
-    ${btn("focus", s.focus ? "Configurar sessão" : "Iniciar sessão", "", !s.focus)}
-    ${s.focus ? btn("pause", s.focus.end ? "Pausar" : "Retomar", "", false) + btn("endfocus", "Encerrar") : ""}
-  </div>`;
-  const training = `<section class="practice-start surface">
-    <h2>Recuperação ativa</h2>
-    <p>Tente responder de memória antes de conferir o gabarito.</p>
-    <div class="actions">${btn("start", "Praticar", "normal", false)}${btn("start", "Simulado", "exam")}</div>
-    <div class="review-links">
-      ${btn("start", "Revisões de hoje (" + due + ")", "due")}
-      ${btn("start", "Rever erros (" + errors + ")", "errors")}
+        <img src="./assets/varesa.webp" width="150" height="158" alt="Varesa" fetchpriority="high">
+      </section>
+      <section class="next-exam">
+        <h2>Próxima prova</h2>
+        ${nextExam ? `<strong>${e(nextExam.title)}</strong>
+          <p>${shortDate(nextExam.date)} · ${timeLabel(nextExam)} <span class="exam-countdown">${countdown(nextExam, now)}</span></p>
+          <p class="muted">${e(preparation(journal, subjectFor(nextExam.subject), profile))}</p>` :
+          "<p>Sem provas futuras na sua grade.</p>"}
+        <a href="#recuperacoes/provas" class="text-link">Ver provas e horários</a>
+      </section>
     </div>
-  </section>`;
-  const bank = s.questions.map((question) =>
-    row(question.prompt, [sub(question.sid)?.name, question.type].filter(Boolean).join(" · "),
-      btn("question", "Editar", question.id)),
-  ).join("");
-
-  return heading("Prática", '<a class="text-link" href="#11">Resumos da recuperação →</a>') +
-    folios(
-      session ? practice() : training,
-      panel("Sessão de foco", focus) +
-        panel("Caderno de estudo",
-          `<p class="study-notes">${e(s.studyNotes || "Registre o que você aprendeu com suas próprias palavras.")}</p>`,
-          btn("studyNotes", "Editar")),
-    ) +
-    panel("Banco de questões", bank || empty("Cadastre ou importe questões para praticar."),
-      btn("question", "Cadastrar questão") + btn("import", "Importar JSON", "questions")) +
-    panel("Últimas tentativas", attemptList());
+    <div class="day-grid day-details">
+      <section>
+        <h2>Plano de hoje</h2>
+        ${budget > 0 ? progressMeter("Tempo estimado de estudo concluído hoje", progress, budget) : ""}
+        <p class="muted">${done.length} ${done.length === 1 ? "sessão concluída" : "sessões concluídas"}${budget > 0 ? " · " + progress + " de " + budget + " min previstos" : ""}</p>
+        ${plan.map((entry) => `<a class="journal-row" href="${topicUrl(entry.subject.id, entry.topic.key)}">
+          <span><strong>${e(entry.topic.title)}</strong><small>${e(entry.subject.name)}</small></span><span>${entry.minutes} min</span></a>`).join("")}
+        ${!plan.length ? '<p class="muted">Nenhum estudo adicional previsto para hoje.</p>' : ""}
+      </section>
+      <section>
+        <h2>Matérias que pedem atenção</h2>
+        ${attention.length ? attention.map((subject) => {
+          const planned = plan.find((entry) => entry.subject === subject);
+          const minimum = marksFor(subject, profile).min;
+          return `<a class="journal-row" href="#estudar/${e(subject.id)}"><span><strong>${e(subject.name)}</strong>
+            <small>${e(planned?.reason ?? "Material pendente")}${minimum == null ? "" : " · Mínima " + formatMark(minimum)}</small></span><span aria-hidden="true">→</span></a>`;
+        }).join("") : '<p class="muted">As próximas revisões aparecem aqui quando estiverem previstas.</p>'}
+      </section>
+    </div>
+  </div>`;
 }
-function practice() {
-  let q = s.questions.find((x) => x.id === session.ids[session.index]);
-  if (!q) return "";
-  let body =
-    kicker(
-      (session.mode === "exam" ? "Simulado" : "Prática") +
-        " · " +
-        (session.index + 1) +
-        " de " +
-        session.ids.length,
-    ) +
-    "<h3>" +
-    e(q.prompt) +
-    "</h3><p>" +
-    e(q.topic) +
-    "</p>";
-  if (session.revealed) {
-    body +=
-      panel(
-        "Gabarito",
-        empty(q.answer) +
-          empty(q.solution || "Sem resolução cadastrada.") +
-          row("Sua resposta", session.answer),
-      ) +
-      (q.type === "Flashcard" || q.type === "Discursiva"
-        ? btn("assess", "Preciso revisar", "no") +
-          btn("assess", "Acertei", "yes")
-        : empty(session.ok ? "Resposta correta." : "Vamos revisar este item.") +
-          btn("advance", "Continuar"));
-  } else {
-    body +=
-      '<form id="practice">' +
-      (q.type === "Múltipla escolha"
-        ? fields(
-            [
-              choices("response", "Sua resposta", [
-                ["", "Selecione"],
-                ...q.options.split("\n").filter(Boolean),
-              ]),
-            ],
-            {},
-          )
-        : fields(
-            [
-              f(
-                "response",
-                q.type === "Flashcard"
-                  ? "Tente recordar antes de revelar"
-                  : "Sua resposta",
-                "textarea",
-                required,
-              ),
-            ],
-            {},
-          )) +
-      "<button>Conferir resposta</button></form>";
+
+function libraryView() {
+  const order = [...subjects].sort((a, b) =>
+    Number(marks.has(b.id)) - Number(marks.has(a.id)) ||
+    Number(Boolean(b.guide)) - Number(Boolean(a.guide)) ||
+    (a.exam?.date ?? "z").localeCompare(b.exam?.date ?? "z") || a.name.localeCompare(b.name, "pt-BR"));
+  return heading("Estudar") + `<div class="study-index">${order.map((subject) =>
+    `<a class="journal-row study-entry" href="#estudar/${e(subject.id)}"${share(subject.id)}>
+      <span><strong>${e(subject.name)}</strong><small>${subject.topics.length ?
+        subject.topics.length + (subject.topics.length === 1 ? " tópico" : " tópicos") : "Material pendente"}</small></span>
+      <span aria-hidden="true">→</span></a>`).join("")}</div>`;
+}
+
+function sourcesFor(subject) {
+  const documents = materials[subject.id] ?? [];
+  const references = subject.guide?.references ?? [];
+  if (!subject.guide && !documents.length && !subject.official?.materials) return "";
+  return `<details class="fold"><summary>Materiais e fontes</summary>
+    ${subject.guide ? `<p>${e(subject.guide.source)}</p>` : ""}
+    ${documents.length ? `<ul class="resource-list">${documents.map(([title, path]) =>
+      `<li><a href="./assets/materiais/${path}" target="_blank" rel="noopener">${e(title)}</a></li>`).join("")}</ul>` : ""}
+    ${references.length ? `<ul class="resource-list">${references.map(([title, href]) =>
+      `<li><a href="${e(href)}" target="_blank" rel="noopener">${e(title)}</a></li>`).join("")}</ul>` : ""}
+    ${subject.official?.materials ? `<p class="private-copy">${e(subject.official.materials)}</p>` : ""}
+  </details>`;
+}
+
+function subjectView(subject) {
+  const unfinished = Object.values(journal.sessions).find((session) => session.sid === subject.id && session.phase !== "done");
+  const done = new Set(journal.completed.filter((item) => item.sid === subject.id && item.mode === "lesson").flatMap((item) => item.topics));
+  const first = subject.topics.find((topic) => !done.has(topic.key)) ?? subject.topics[0];
+  const reviewCount = reviewItems(journal, subject, profile).length;
+  const canSimulate = subject.topics.some((topic) => topic.questions.some(isObjective));
+  return back("#estudar", "Matérias") + `<div class="study-column">
+    <header class="chapter-heading"${share(subject.id)}><h1>${e(subject.name)}</h1>
+      ${subject.exam ? `<p class="muted">Prova em ${shortDate(subject.exam.date)} · ${timeLabel(subject.exam)}</p>` : ""}
+    </header>
+    ${subject.guide ? `<p>${e(subject.guide.preparation)}</p>` : ""}
+    ${first ? action(unfinished ? sessionUrl(unfinished) : topicUrl(subject.id, first.key),
+      unfinished ? "Continuar estudando" : done.size === subject.topics.length ? "Rever conteúdo" : "Começar a estudar") :
+      "<p>Os materiais desta matéria ainda não estão disponíveis.</p>"}
+    <p class="muted">${e(preparation(journal, subject, profile))}</p>
+    ${subject.topics.length ? `<section class="chapter-list"><h2>Tópicos da prova</h2>
+      ${subject.topics.map((topic) => `<a class="journal-row" href="${topicUrl(subject.id, topic.key)}"${share(topic.key)}>
+        <span><strong>${e(topic.title)}</strong></span><span>${done.has(topic.key) ? "Estudado" : "Abrir →"}</span></a>`).join("")}</section>` : ""}
+    ${canSimulate || reviewCount ? `<section class="chapter-list"><h2>Prática</h2>
+      ${reviewCount ? `<a href="${topicUrl(subject.id, "revisao-" + subject.id)}" class="journal-row">Rever erros <span>${reviewCount}</span></a>` : ""}
+      ${canSimulate ? `<a href="${topicUrl(subject.id, "simulado-" + subject.id)}" class="journal-row">Fazer minissimulado <span aria-hidden="true">→</span></a>` : ""}
+    </section>` : ""}
+    ${sourcesFor(subject)}
+  </div>`;
+}
+
+function sessionContext(session) {
+  const subject = subjectFor(session.sid);
+  const topic = subject.topics.find((item) => item.key === session.key);
+  const questions = new Map(subject.topics.flatMap((item) => item.questions.map((question) => [question.key, { ...question, topic: item }])));
+  return { subject, topic, questions, question: questions.get(session.ids[session.index]) };
+}
+
+const formatAnswer = (question) => question.solution || question.answer;
+
+function practiceView(question, session) {
+  const value = session.answers[question.key] ?? "";
+  const options = question.options?.map((option) =>
+    `<label class="answer-option"><input type="radio" name="response" value="${e(option)}" required
+      ${value === option ? "checked" : ""}> <span>${e(option)}</span></label>`).join("");
+  return `<form id="practice">
+    <fieldset><legend>${e(question.prompt)}</legend>
+      ${options || `<label for="response" class="muted">${question.numeric ? "Sua resposta numérica" : "Escreva o que você lembra"}</label>
+        <textarea id="response" name="response" rows="3" maxlength="12000" ${question.numeric ? 'inputmode="decimal"' : ""} required>${e(value)}</textarea>`}
+    </fieldset>
+    <button>${session.mode === "exam" ? (session.index + 1 === session.ids.length ? "Corrigir simulado" : "Próxima questão") :
+      isObjective(question) ? "Conferir resposta" : "Ver resolução"}</button>
+  </form>`;
+}
+
+function correctionView(question, session) {
+  const ok = session.results[question.key];
+  return `<h2>${e(question.prompt)}</h2>
+    <div class="answer-feedback" data-result="${ok === true ? "correct" : "review"}">
+      <p><strong>${ok == null ? "Compare sua resposta" : ok ? "Resposta correta" : "Vamos rever este ponto"}</strong></p>
+      <p>Sua resposta: ${e(session.answers[question.key])}</p>
+      <p>${e(formatAnswer(question))}</p>
+      ${question.solution && !question.options ? `<p>Gabarito: ${e(question.answer)}</p>` : ""}
+    </div>
+    <div class="actions">
+      ${ok == null ? btn("assess", "Acertei", "yes", false) + btn("assess", "Preciso revisar", "no") :
+        btn("advance", session.index + 1 < session.ids.length ? "Próxima questão" : "Continuar", "", false) +
+        (ok ? "" : btn("retry", "Tentar de novo"))}
+    </div>`;
+}
+
+function sessionReview(session, questions) {
+  const wrong = session.ids.filter((key) => session.first?.[key] === false || session.results[key] === false);
+  return `<h2>${session.mode === "exam" ? "Correção do minissimulado" : wrong.length ? "Revisão de erros" : "O que ficou desta sessão"}</h2>
+    ${(session.mode === "exam" ? session.ids : wrong).filter((key) => questions.has(key)).map((key) => {
+      const question = questions.get(key);
+      return `<section class="review-note"><h3>${e(question.topic.title)}</h3>
+        <p>${e(question.prompt)}</p><p>${e(formatAnswer(question))}</p>
+        <p class="muted">${session.first?.[key] === false && session.results[key] === true ? "Corrigido na nova tentativa" :
+          session.results[key] ? "Acertou" : "Precisa revisar"} · Primeira resposta: ${e(session.firstAnswers?.[key] ?? session.answers[key])}</p></section>`;
+    }).join("") || "<p>Você conferiu as respostas desta sessão. Volte ao tópico em outro dia para testar o que lembra.</p>"}
+    ${btn("complete", "Concluir sessão", "", false)}`;
+}
+
+function nextAction() {
+  const { plan } = dailyPlan(journal, subjects, profile);
+  const next = plan[0];
+  return next ? `<p class="muted">Próximo estudo · ${e(next.topic.title)} · ${e(next.subject.name)}</p>
+    ${action(topicUrl(next.subject.id, next.topic.key), "Começar próximo estudo")}` : action("#hoje", "Voltar para Hoje");
+}
+
+function finishView(session, topic) {
+  const run = journal.completed.find((entry) => entry.id === session.id);
+  if (!run) return "";
+  const reviewTitles = run.reviewTitles ?? [];
+  return `<div class="answer-feedback milestone" data-result="correct"><h2>Sessão concluída!</h2>
+    <p>${e(topic?.title ?? (session.mode === "exam" ? "Minissimulado" : "Revisão de erros"))}</p>
+    <p>${run.total ? `<strong>${run.correct} de ${run.total}</strong> respostas acertadas na primeira tentativa${run.self ? " · inclui autocorreção" : ""}.` :
+      "Leitura concluída. Ainda sem exercícios avaliados neste tópico."}</p>
+    ${reviewTitles.length ? `<p>Para revisar: ${e(reviewTitles.join(", "))}.</p>` : ""}
+    </div>${nextAction()}`;
+}
+
+function sessionView(session) {
+  const { subject, topic, questions, question } = sessionContext(session);
+  const title = topic?.title ?? (session.mode === "exam" ? "Minissimulado" : "Revisão de erros");
+  const phaseNames = { learn: "Aprender", practice: "Praticar", correct: "Corrigir", review: "Revisar", done: "Concluir" };
+  let body;
+  if (session.phase === "learn") {
+    body = `${topic.notes.length ? `<ul class="lesson-notes">${topic.notes.map((note) => `<li>${e(note)}</li>`).join("")}</ul>` :
+      '<p>Este tópico veio do seu diário anterior.</p>'}
+      ${topic.example ? `<details class="fold"><summary>Exemplo resolvido</summary><p>${e(topic.example)}</p></details>` : ""}
+      ${btn("learned", session.ids.length ? "Praticar agora" : "Concluir leitura", "", false)}`;
+  } else if (session.phase === "practice" && question) body = practiceView(question, session);
+  else if (session.phase === "correct" && question) body = correctionView(question, session);
+  else if (session.phase === "review") body = sessionReview(session, questions);
+  else if (session.phase === "done") body = finishView(session, topic);
+  else body = '<p>Essa questão pertence a um material que não está disponível neste aparelho.</p>';
+  return back("#estudar/" + e(subject.id), "Voltar à matéria") + `<article class="study-column">
+    <header class="chapter-heading"${share(session.key)}><p class="eyebrow">${e(subject.name)}</p><h1>${e(title)}</h1></header>
+    <p class="phase-label" tabindex="-1">${phaseNames[session.phase]}${question && ["practice", "correct"].includes(session.phase) ?
+      " · Questão " + (session.index + 1) + " de " + session.ids.length : ""}</p>
+    ${body}
+  </article>`;
+}
+
+function deviceData() {
+  return back("#recuperacoes", "Recuperações") + heading("Dados neste dispositivo") + `
+    <p>O progresso é salvo neste navegador. Guarde seu backup em local privado.</p>
+    <div class="actions">${btn("export", "Exportar backup")}</div>
+    <label for="import-data">Restaurar backup ou importar perfil e questões</label>
+    <input id="import-data" type="file" accept=".json,application/json">
+    ${profile?.studyNotes ? `<details class="fold"><summary>Caderno do diário anterior</summary>
+      <p class="private-copy">${e(profile.studyNotes)}</p></details>` : ""}`;
+}
+
+function render(next, { focus = false, animate = false, scroll } = {}) {
+  const subject = next.area === "estudar" && subjectFor(next.id);
+  const session = subject && next.key ? startSession(subject, next.key, next.restart) : null;
+  if (session && next.restart) history.replaceState(history.state, "", sessionUrl(session));
+  const previousScroll = main.scrollTop;
+  const currentNames = new Set([...view.querySelectorAll("[data-shared]")].map((node) => node.dataset.shared));
+  const template = document.createElement("template");
+  template.innerHTML = next.area === "hoje" ? home() : next.area === "recuperacoes" ?
+    next.id === "dados" ? deviceData() : recoveryPage(next.id, subjects, profile, journal) +
+      '<footer class="journal-footer"><a href="#recuperacoes/dados" class="text-link">Dados neste dispositivo</a></footer>' :
+    session ? sessionView(session) : subject ? subjectView(subject) : libraryView();
+  const destination = [...template.content.querySelectorAll("[data-shared]")]
+    .find((node) => currentNames.has(node.dataset.shared));
+  const source = destination && [...view.querySelectorAll("[data-shared]")].find((node) => node.dataset.shared === destination.dataset.shared);
+  const visible = source && source.getBoundingClientRect().bottom > main.getBoundingClientRect().top &&
+    source.getBoundingClientRect().top < main.getBoundingClientRect().bottom;
+  const update = () => {
+    route = { ...next, restart: false };
+    view.replaceChildren(template.content);
+    for (const link of navLinks) {
+      if (link.dataset.section === next.area) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    document.title = ({ hoje: "Hoje", estudar: "Estudar", recuperacoes: "Recuperações" })[next.area] + " · Don’t give up Varesa!";
+    main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? 0;
+    if (focus) view.querySelector("h1")?.focus({ preventScroll: true });
+  };
+  template.content.querySelector("h1")?.setAttribute("tabindex", "-1");
+  if (!animate || !visible || !document.startViewTransition || motion.matches) { update(); return; }
+  source.classList.add("shared-entry");
+  destination.classList.add("shared-entry");
+  transition = document.startViewTransition(update);
+  transition.finished.catch(() => {}).finally(() => { destination.classList.remove("shared-entry"); });
+}
+
+function stashScroll() {
+  const session = route?.area === "estudar" && journal?.sessions[route.key];
+  if (session?.phase && session.phase !== "done" && session.scroll !== main.scrollTop) {
+    session.scroll = main.scrollTop;
+    persist();
   }
-  return `<section class="challenge surface" aria-label="Desafio em andamento">
-    ${body}<footer>${btn("stopPractice", "Encerrar treino")}</footer>
-  </section>`;
 }
-function record(ok) {
-  let q = s.questions.find((v) => v.id === session.ids[session.index]);
-  s.attempts.push({
-    id: uid(),
-    qid: q.id,
-    sid: q.sid,
-    topic: q.topic || "",
-    prompt: q.prompt,
-    answer: session.answer,
-    ok,
-    date: today(),
-    exam: session.mode === "exam",
-  });
-  let prior = q.last;
-  q.last = ok;
-  q.interval = ok ? Math.min(45, Math.max(2, (q.interval || 1) * 2)) : 1;
-  q.due = offset(today(), q.interval);
-  if (prior === false && ok)
-    award("review" + q.id + today(), "Erro revisado", 75);
-  session.correct += Number(ok);
-}
-function advance() {
-  session.index++;
-  session.revealed = false;
-  if (session.index === session.ids.length) {
-    let text = session.correct + " de " + session.ids.length + " acertos";
-    if (session.mode === "exam")
-      award("exam" + session.id, "Simulado · " + text, 100);
-    session = null;
-    save("Treino concluído · " + text);
-  } else save();
-}
-const contactStates = [
-  "Contato pendente",
-  "Mensagem preparada",
-  "Mensagem enviada",
-  "Aguardando resposta",
-  "Resposta recebida",
-  "Resolvido",
-];
-const goals = [
-  "Solicitar conteúdos",
-  "Solicitar exercícios",
-  "Esclarecer dúvidas",
-  "Confirmar datas",
-  "Solicitar orientação",
-  "Refazer atividades",
-  "Agradecer",
-];
-function teachers() {
-  const entries = s.contacts.map((contact) =>
-    `<li class="contact-record surface">
-      <div><h2>${e(contact.name || "Professor a identificar")}</h2>
-      <p class="muted">${e(sub(contact.sid)?.name || "")}</p></div>
-      <dl class="contact-meta"><div><dt>Situação</dt><dd>${e(contact.status)}</dd></div>
-        <div><dt>Próximo contato</dt><dd>${date(contact.next)}</dd></div></dl>
-      <div class="actions">${btn("message", "Mensagem", contact.id, false)}${btn("contact", "Editar", contact.id)}</div>
-    </li>`
-  );
-  return heading("Professores", btn("contact", "Adicionar professor", "", false)) +
-    (entries.length ? `<ul class="contact-list">${entries.join("")}</ul>`
-      : empty("Cadastre um professor e a disciplina para preparar seu primeiro contato."));
-}
-let calDay = today(),
-  calModeState = "Semana";
-function events() {
-  return [
-    ...s.events,
-    ...s.subjects
-      .filter((x) => x.date)
-      .map((x) => ({ id: x.id, date: x.date, type: "Prova", title: x.name })),
-    ...s.missions
-      .filter((m) => !m.done && (m.defer || m.date))
-      .map((m) => ({
-        id: m.id,
-        date: m.defer || m.date,
-        type: "Missão",
-        title: m.title,
-      })),
-    ...s.questions
-      .filter((q) => q.due)
-      .map((q) => ({
-        id: q.id,
-        date: q.due,
-        type: "Revisão",
-        title: q.prompt,
-      })),
-    ...s.contacts
-      .filter((c) => c.next)
-      .map((c) => ({
-        id: c.id,
-        date: c.next,
-        type: "Contato",
-        title: c.name || sub(c.sid)?.name,
-      })),
-  ].sort((a, b) => a.date.localeCompare(b.date));
-}
-function period() {
-  let d = new Date(calDay + "T12:00:00"),
-    start =
-      calModeState === "Mês"
-        ? calDay.slice(0, 8) + "01"
-        : calModeState === "Semana"
-          ? offset(calDay, -d.getDay())
-          : calDay;
-  let n =
-    calModeState === "Mês"
-      ? new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
-      : calModeState === "Semana"
-        ? 7
-        : 1;
-  return Array.from({ length: n }, (_, i) => offset(start, i));
-}
-function calendar() {
-  const entries = events();
-  const days = period();
-  const items = entries.filter((item) => days.includes(item.date));
-  const month = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" })
-    .format(new Date(calDay + "T12:00:00"));
-  const controls = fields(
-    [choices("mode", "Visualização", ["Dia", "Semana", "Mês"]), f("calDay", "Data", "date")],
-    { mode: calModeState, calDay },
-  );
-  const eventList = items.map((item) =>
-    row(item.title, date(item.date) + " · " + item.type + (item.minutes ? " · " + item.minutes + " min" : ""),
-      s.events.includes(item) ? btn("event", "Editar", item.id) : ""),
-  ).join("");
-  const weekdayHead = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
-    .map((day) => `<small>${day}</small>`).join("");
-  const dayButtons = days.map((day) => {
-    const count = entries.filter((entry) => entry.date === day).length;
-    return `<button type="button" class="day${day === calDay ? " active" : ""}"
-      data-a="day" data-id="${day}" aria-label="${date(day)} · ${count} ${count === 1 ? "evento" : "eventos"}"
-      ${day === calDay ? 'aria-current="date"' : ""}>
-      ${Number(day.slice(-2))}${count ? `<span class="day-mark" aria-hidden="true"></span>` : ""}
-    </button>`;
-  }).join("");
-  const periodLabel = calModeState === "Mês" ? month
-    : calModeState === "Semana" ? date(days[0]).slice(0, 5) + " a " + date(days.at(-1)).slice(0, 5)
-    : date(calDay);
-  const calendarGrid = days.length > 1
-    ? `<div class="calendar">${weekdayHead}${
-        '<span aria-hidden="true"></span>'.repeat(new Date(days[0] + "T12:00:00").getDay())
-      }${dayButtons}</div>`
-    : "";
-  return heading("Calendário", '<a class="text-link" href="#10">Cronograma da recuperação →</a>' + btn("event", "Adicionar evento", "", false)) +
-    `<div class="control-bar calendar-controls">${controls}</div>` +
-    folios(
-      `<section class="period-sheet surface" aria-label="Selecionar período">
-        <div class="period-heading">
-          <button type="button" class="button button--secondary period-button" data-a="period" data-id="-1" aria-label="Período anterior">‹</button>
-          <h2>${e(periodLabel)}</h2>
-          <button type="button" class="button button--secondary period-button" data-a="period" data-id="1" aria-label="Próximo período">›</button>
-        </div>${calendarGrid}
-      </section>`,
-      panel(calModeState === "Dia" ? "Agenda do dia" : "Agenda do período",
-        eventList || empty("Nenhum evento neste período."), btn("ics", "Exportar ICS")),
-    );
-}
-const date = (d) => (d ? d.split("-").reverse().join("/") : "A confirmar");
-let simSid = "",
-  simRF = {},
-  chainDraft = {};
-const num = (v) =>
-  v == null
-    ? "—"
-    : v.toLocaleString("pt-BR", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 4,
-      });
-function simulator() {
-  const subject = sub(simSid) || s.subjects[0];
-  if (!subject) return heading("Simulador de notas") +
-    empty("Adicione uma disciplina para simular sua nota.") +
-    '<a class="button" href="#3">Ir para disciplinas</a>';
 
-  simSid = subject.id;
-  const result = grade(subject, s.prefs);
-  const rf = simRF[subject.id] ?? Math.min(10, result.min ?? 6);
-  const selector = fields(
-    [choices("simSid", "Disciplina", s.subjects.map((item) => [item.id, item.name]))],
-    { simSid },
-  );
-  const controls = panel("Nota de recuperação",
-    selector +
-      `<div class="grade-controls">
-        <label>Ajustar nota<input id="range" type="range" min="0" max="10" step=".01" value="${rf}"></label>
-        <label>Nota<input id="rf" type="number" min="0" max="10" step=".01" value="${rf}"></label>
-      </div>` +
-      btn("allRF", "Aplicar a todas as recuperações") +
-      '<p class="muted">Para registrar a nota oficial, abra a ficha em <a href="#3">Disciplinas</a>.</p>',
-  );
-  return heading("Simulador de notas", '<a class="text-link" href="#12">Boletim de recuperação →</a>') +
-    folios(controls, panel("Resultado projetado", `<div id="projection">${projection(subject, rf)}</div>`)) +
-    (subject.chain ? chainPanel(subject) : "");
+function complete(session) {
+  if (session.phase === "done") return;
+  const { topic, questions } = sessionContext(session);
+  const reviewKeys = session.ids.filter((id) => session.first?.[id] === false || session.results[id] === false);
+  journal.completed.push({
+    id: session.id, sid: session.sid, date: currentDay(), mode: session.mode, minutes: session.minutes,
+    topics: topic ? [topic.key] : [...new Set(session.ids.map((id) => questions.get(id).topic.key))],
+    correct: session.ids.filter((id) => (session.first?.[id] ?? session.results[id]) === true).length,
+    total: Object.keys(session.results).length, self: session.ids.some((id) => !isObjective(questions.get(id))),
+    reviewTitles: [...new Set(reviewKeys.map((id) => questions.get(id).topic.title))],
+  });
+  session.phase = "done";
+  if (journal.active === session.key) {
+    journal.active = Object.values(journal.sessions).filter((item) => item.phase !== "done").at(-1)?.key ?? null;
+  }
 }
-function projection(x, rf) {
-  let g = grade(x, s.prefs),
-    sim = grade({ ...x, rf }, s.prefs),
-    count = s.subjects.filter(
-      (z) =>
-        grade(z, s.prefs).passed ||
-        grade({ ...z, rf: simRF[z.id] ?? (z.id === x.id ? rf : z.rf) }, s.prefs)
-          .passed,
-    ).length;
-  return (
-    stats(
-      ["RF mínima", g.ma >= 7 ? "Dispensada" : num(g.min)],
-      [
-        "Meta pessoal",
-        num(
-          x.target ??
-            (g.min == null ? null : Math.min(10, g.min + s.prefs.margin)),
-        ),
-      ],
-      ["MF projetada", num(sim.final)],
-      [
-        "Falta na MF",
-        num(sim.final == null ? null : Math.max(0, 6 - sim.final)),
-      ],
-    ) +
-    row(
-      "Aprovações projetadas",
-      count +
-        " de " +
-        s.subjects.length +
-        " · " +
-        s.subjects.filter((v) => grade(v, s.prefs).passed).length +
-        " registradas",
-    ) +
-    [-1, 0, 1]
-      .map((d, i) => {
-        let v = Math.max(0, Math.min(10, rf + d)),
-          r = grade({ ...x, rf: v }, s.prefs);
-        return row(
-          ["Pessimista", "Esperado", "Otimista"][i],
-          "RF " +
-            num(v) +
-            " · MF " +
-            num(r.final) +
-            " · " +
-            (r.passed ? "Aprovação projetada" : "Abaixo do critério"),
-        );
-      })
-      .join("")
-  );
+
+function respond(session, question, result) {
+  session.first ??= {};
+  session.firstAnswers ??= {};
+  session.first[question.key] ??= result;
+  session.firstAnswers[question.key] ??= session.answers[question.key];
+  session.results[question.key] = result;
+  recordAttempt(journal, question, session, result);
 }
-function chainPanel(x) {
-  let c = (chainDraft[x.id] ??= structuredClone(x.chain));
-  return panel(
-    "Atividades do segundo semestre",
-    empty(
-      "Pesos de N1 e N2 ajustáveis. O valor inicial de 50% para cada é uma hipótese a confirmar.",
-    ) +
-      c.labels
-        .map(
-          (t, i) =>
-            '<div class="grid">' +
-            fields(
-              [
-                f("v" + i, t, "number", { ...marks }),
-                f("w" + i, "Peso (%)", "number", { min: 0, max: 100 }),
-              ],
-              { ["v" + i]: c.values[i], ["w" + i]: c.weights[i] },
-            ) +
-            "</div>",
-        )
-        .join("") +
-      fields(
-        [
-          f("n2", "N2", "number", marks),
-          f("n1weight", "Peso de N1 no semestre (%)", "number", {
-            min: 0,
-            max: 100,
-          }),
-        ],
-        c,
-      ) +
-      '<div id="chain">' +
-      chainResult(x, c) +
-      "</div>",
-  );
+
+function advance(session) {
+  if (session.index + 1 < session.ids.length) {
+    session.index++;
+    session.phase = "practice";
+  } else session.phase = "review";
 }
-function achievements() {
-  const { level, title, progress, xp, streak, expeditions } = adventure(s);
-  const missionDone = s.missions.some((mission) => mission.done) ||
-    s.history.some((entry) => String(entry.key).startsWith("mission"));
-  const medals = [
-    ["Primeiro passo", "Conclua sua primeira missão.", missionDone],
-    ["Dia produtivo", "Conclua sua primeira expedição diária.", expeditions >= 1],
-    ["Ritmo de aventura", "Complete 3 expedições diárias.", expeditions >= 3],
-    ["Explorador", "Chegue ao rank de aventura 3.", level >= 3],
-  ].map(([name, description, earned]) => `<li class="medal-entry">
-    <strong>${name}</strong><small${earned ? ' class="status-done"' : ""}>${earned ? "Conquistada · " : ""}${description}</small>
-  </li>`).join("");
-  const history = s.history.slice().reverse().map((entry) =>
-    row(entry.label, date(entry.date) + " · +" + entry.xp + " EXP")
-  ).join("");
-  const palettes = [
-    ["original", "Electro", 0],
-    ["rosa", "Alvorada", 100],
-    ["aurora", "Brisa", 300],
-  ].map(([id, name, minimum]) =>
-    `<div class="palette-row">
-      <div class="palette-dot" data-palette="${id}" aria-hidden="true"></div>
-      <div><strong>${name}</strong><small>${minimum} EXP</small></div>
-      ${xp >= minimum ? btn("theme", "Equipar", id) : '<small>Bloqueada</small>'}
-    </div>`
-  ).join("");
-  return heading("Conquistas") +
-    folios(
-      `<section class="rank-plate surface">
-        <h2>Rank de aventura</h2><p class="rank-number">${level}</p>
-        <p class="rank-title">${title}</p>
-        ${progressMeter("Progresso do rank", progress, RANK_EXP)}
-        <p class="muted">${progress} / ${RANK_EXP} EXP para o próximo rank</p>
-      </section>` +
-      stats(
-        ["Expedições concluídas", expeditions],
-        ["Dias seguidos", streak],
-        ["Missões concluídas", s.missions.filter((mission) => mission.done).length],
-        ["Tentativas", s.attempts.length],
-        ["Talentos no nível 5", s.subjects.flatMap((item) => item.topics || []).filter((topic) => topic.level === 5).length],
-      ) +
-      panel("Paletas da expedição", palettes),
-      panel("Medalhas", `<ul class="medal-list">${medals}</ul>`) +
-      panel("Histórico de evolução", history || empty("As atividades que rendem EXP aparecem aqui.")),
-    );
+
+function changePhase(session) {
+  session.scroll = 0;
+  persist();
+  render({ ...route, restart: false }, { focus: true, scroll: 0 });
+  view.querySelector(".phase-label")?.focus({ preventScroll: true });
 }
-function settings() {
-  return heading("Configurações") +
-    folios(
-      panel("Perfil e critérios",
-        row(s.name, s.prefs.rule + " · " + s.prefs.decimals + " casas decimais", btn("prefs", "Editar")) +
-        row("Imagem da companheira", "PNG, JPEG ou WebP de até 2 MB.",
-          btn("portrait", "Escolher imagem") +
-          (s.portrait ? btn("removePortrait", "Restaurar Varesa") : ""))),
-      panel("Dados neste dispositivo",
-        row("Backup do diário", "Inclui registros pessoais e deve ser guardado em local privado.",
-          btn("export", "Exportar JSON") + btn("import", "Restaurar backup", "backup")) +
-        row("Perfil acadêmico", "Importe seu perfil para preparar o diário.",
-          btn("import", "Importar perfil", "profile")) +
-        `<p class="model-links"><a href="./data/modelo.json" download>Modelo de perfil</a>
-          <a href="./data/questoes.json" download>Modelo de questões</a></p>`) +
-      `<section class="reset-note">
-        <div><h2>Reiniciar diário</h2><p>Apaga os registros locais e abre a demonstração.</p></div>
-        ${btn("reset", "Apagar dados locais")}
-      </section>`,
-    ) +
-    '<p class="app-version">Don’t give up Varesa! · 1.12.1 · Projeto de fã independente.</p>';
-}
-function download(filename, content, type) {
-  let url = URL.createObjectURL(new Blob([content], { type })),
-    a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
+
+function exportData() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ kind: "varesa-journal", version: 1, profile, journal }, null, 2)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "diario-varesa.private.json";
+  link.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-function pick(accept, fn) {
-  let el = document.createElement("input");
-  el.type = "file";
-  el.accept = accept;
-  el.onchange = async () => {
-    try {
-      if (el.files[0]) await fn(el.files[0]);
-    } catch (err) {
-      notify(err.message);
-    }
-  };
-  el.click();
-}
-function clock() {
-  let c = $("#clock");
-  let t = s.focus,
-    secs = t
-      ? Math.max(0, t.end ? Math.ceil((t.end - Date.now()) / 1000) : t.left)
-      : 25 * 60;
-  if (c)
-    c.textContent =
-      (t?.type || "Foco") +
-      " · " +
-      Math.floor(secs / 60)
-        .toString()
-        .padStart(2, "0") +
-      ":" +
-      String(secs % 60).padStart(2, "0");
-  if (t && secs === 0) {
-    if (t.type === "Foco") award(t.id, "Sessão de estudo concluída", 60);
-    s.focus =
-      t.type === "Foco"
-        ? { ...t, type: "Pausa", end: Date.now() + t.rest * 60000 }
-        : null;
-    save("Etapa concluída. Respire um pouco!");
+
+function validateJournal(value, importedProfile) {
+  if (value?.version !== 1 || !value.sessions || Array.isArray(value.sessions) ||
+      !Array.isArray(value.completed) || !Array.isArray(value.attempts)) throw Error("Backup de estudo incompatível.");
+  const byId = new Map(catalog(importedProfile).map((subject) => [subject.id, subject]));
+  for (const [key, session] of Object.entries(value.sessions)) {
+    const subject = byId.get(session?.sid);
+    const ids = new Set(subject?.topics.flatMap((topic) => topic.questions.map((question) => question.key)));
+    if (!subject || key !== session.key || !Object.hasOwn(durations, session.mode) ||
+        !["learn", "practice", "correct", "review", "done"].includes(session.phase) ||
+        !Array.isArray(session.ids) || !session.ids.every((id) => ids.has(id)) ||
+        !Number.isInteger(session.index) || session.index < 0 || session.index > Math.max(0, session.ids.length - 1) ||
+        !session.answers || !session.results || !session.retries) throw Error("Há uma sessão incompatível neste backup.");
   }
+  if (value.completed.some((item) => !item || !Array.isArray(item.topics) || typeof item.date !== "string") ||
+      value.attempts.some((item) => !item || typeof item.date !== "string") ||
+      (value.active != null && !Object.hasOwn(value.sessions, value.active))) throw Error("Histórico de estudo incompatível.");
 }
-function missionView(m) {
-  let deps = s.missions.find((z) => z.id === m.dependency),
-    steps = (m.subtasks || "").split("\n").filter(Boolean);
-  show(
-    m.title,
-    empty(m.description || m.category) +
-      row(
-        sub(m.sid)?.name || "Geral",
-        m.priority + " · " + m.minutes + " min · " + m.xp + " EXP",
-      ) +
-      row("Prazo", date(m.date)) +
-      (deps ? row("Depende de", deps.title) : "") +
-      steps
-        .map(
-          (v, i) =>
-            '<label class="check"><input type="checkbox" data-step="' +
-            i +
-            '" data-m="' +
-            m.id +
-            '" ' +
-            ((m.checked || []).includes(i) ? "checked" : "") +
-            ">" +
-            e(v) +
-            "</label>",
-        )
-        .join("") +
-      empty(m.notes || "") +
-      '<div class="actions">' +
-      (!m.done
-        ? btn("finish", "Concluir", m.id, false)
-        : empty("Missão concluída")) +
-      btn("editMission", "Editar", m.id) +
-      btn("defer", "Adiar", m.id) +
-      btn("up", "Mover acima", m.id) +
-      btn("down", "Mover abaixo", m.id) +
-      btn("deleteMission", "Excluir", m.id) +
-      "</div>",
-  );
-}
-async function act(a, id) {
-  let m = s.missions.find((x) => x.id === id),
-    x = sub(id),
-    c = s.contacts.find((z) => z.id === id),
-    q = s.questions.find((z) => z.id === id);
-  switch (a) {
-    case "close":
-      dialog.close();
-      break;
-    case "go":
-      location.hash = id;
-      break;
-    case "availability": {
-      let fs = [
-        "Domingo",
-        "Segunda",
-        "Terça",
-        "Quarta",
-        "Quinta",
-        "Sexta",
-        "Sábado",
-      ].map((d, i) =>
-        f("day" + i, d + " (minutos)", "number", {
-          min: 0,
-          max: 720,
-          required: true,
-        }),
-      );
-      edit(
-        "Disponibilidade semanal",
-        fs,
-        Object.fromEntries(
-          fs.map((k) => [k.key, s.prefs[k.key] ?? s.prefs.minutes]),
-        ),
-        (v) => Object.assign(s.prefs, v),
-      );
-      break;
+
+async function importData(file) {
+  if (!file) return;
+  if (file.size > 16e6) throw Error("O arquivo precisa ter até 16 MB.");
+  const data = JSON.parse(await file.text());
+  let nextProfile = profile;
+  let nextJournal = journal;
+  if (data.kind === "varesa-journal" && data.version === 1) {
+    if (data.profile) validate(data.profile, "backup");
+    validateJournal(data.journal, data.profile);
+    nextProfile = data.profile;
+    nextJournal = data.journal;
+  } else if (data.kind === "backup") {
+    validate(data, "backup");
+    nextProfile = data;
+  } else if (data.kind === "questions") {
+    if (!profile) throw Error("Importe um perfil ou backup que contenha as disciplinas dessas questões.");
+    validate(data, "questions", profile);
+    const saved = new Set(profile.questions.map((question) => question.id));
+    nextProfile = { ...profile, questions: [...profile.questions, ...data.questions.filter((question) => !saved.has(question.id))] };
+  } else if (data.kind === "profile") {
+    validate(data, "profile");
+    if (profile && !profile.isDemo) throw Error("Seu diário já tem um perfil. Para trocar o conjunto de dados, restaure um backup.");
+    nextProfile = { ...data, kind: "backup", prefs: { minutes: 24, margin: .5, decimals: 2, rule: "Arredondar" },
+      attempts: [], questions: [], events: [], history: [], contacts: [], missions: [] };
+  } else throw Error("Tipo de arquivo incompatível.");
+  if (data.kind !== "questions" && !confirm("Restaurar os dados do arquivo neste aparelho? Exporte o diário atual se quiser guardar uma cópia.")) return;
+  if (nextJournal === journal) {
+    const incoming = new Map(catalog(nextProfile).map((subject) => [subject.id, subject]));
+    nextJournal = structuredClone(journal);
+    for (const [id, session] of Object.entries(nextJournal.sessions)) {
+      const subject = incoming.get(session.sid);
+      const questionIds = new Set(subject?.topics.flatMap((topic) => topic.questions.map((question) => question.key)));
+      if (!subject || session.ids.some((qid) => !questionIds.has(qid))) delete nextJournal.sessions[id];
     }
-    case "plan": {
-      let [sid, n] = id.split("|"),
-        z = sub(sid),
-        missing = !z.date || !z.topics?.length,
-        t = missing
-          ? "Consultar professor · " + z.name
-          : "Prática de memória · " + z.name;
-      s.events.push({
-        id: uid(),
-        title: t,
-        date: today(),
-        type: "Estudo",
-        minutes: +n,
-      });
-      s.missions.push({
-        ...mission(t),
-        sid,
-        category: missing ? "Mundo" : "Diária",
-        minutes: +n,
-        date: today(),
-        description: missing
-          ? "Confirmar a data e os conteúdos que ainda faltam."
-          : "Responder de memória, conferir e corrigir.",
-      });
-      save("Sessão e missão adicionadas ao dia.");
-      break;
-    }
-    case "mission":
-      missionView(m);
-      break;
-    case "newMission":
-    case "editMission": {
-      let v = m || mission("");
-      edit("Missão", missionFields(v), v, (data) => {
-        let seen = new Set([v.id]),
-          dep = data.dependency;
-        while (dep) {
-          if (seen.has(dep)) throw Error("A dependência formaria um ciclo.");
-          seen.add(dep);
-          dep = s.missions.find((z) => z.id === dep)?.dependency;
-        }
-        if (v.subtasks !== data.subtasks) v.checked = [];
-        Object.assign(v, data);
-        if (!m) s.missions.push(v);
-      });
-      break;
-    }
-    case "finish":
-      if (
-        m.dependency &&
-        !s.missions.find((z) => z.id === m.dependency)?.done
-      ) {
-        notify("Conclua primeiro a missão vinculada.");
-        break;
-      }
-      if (
-        (m.subtasks || "")
-          .split("\n")
-          .filter(Boolean)
-          .some((_, i) => !(m.checked || []).includes(i))
-      ) {
-        notify("Ainda há subtarefas para marcar.");
-        break;
-      }
-      m.done = true;
-      award("mission" + id, m.title, m.xp);
-      dialog.close();
-      save("Missão concluída! +" + m.xp + " EXP");
-      break;
-    case "up":
-    case "down": {
-      let i = s.missions.indexOf(m),
-        j = Math.max(
-          0,
-          Math.min(s.missions.length - 1, i + (a === "up" ? -1 : 1)),
-        );
-      s.missions.splice(i, 1);
-      s.missions.splice(j, 0, m);
-      dialog.close();
-      save("Ordem atualizada.");
-      break;
-    }
-    case "defer":
-      edit(
-        "Adiar missão",
-        [f("defer", "Retomar em", "date", required)],
-        { defer: offset(today(), 1) },
-        (v) => Object.assign(m, v),
-      );
-      break;
-    case "deleteMission":
-      if (confirm("Excluir esta missão e liberar suas dependências?")) {
-        s.missions = s.missions.filter((z) => z !== m);
-        s.missions.forEach((z) => {
-          if (z.dependency === id) z.dependency = "";
-        });
-        dialog.close();
-        save();
-      }
-      break;
-    case "subjectEdit": {
-      let z = x || { id: uid() };
-      edit("Ficha da disciplina", subFields(), z, (v) => {
-        Object.assign(z, v);
-        if (!x) s.subjects.push(z);
-        if (z.rf != null)
-          award("rf" + z.id, "Recuperação realizada · " + z.name, 300);
-      });
-      break;
-    }
-    case "topic": {
-      let z = sub(detail),
-        t = z.topics?.find((k) => k.id === id);
-      edit(
-        "Talento por conteúdo",
-        [
-          f("title", "Conteúdo confirmado", "text", required),
-          f("level", "Autoavaliação (1–5)", "number", {
-            min: 1,
-            max: 5,
-            required: true,
-          }),
-        ],
-        t || { level: 1 },
-        (v) => {
-          let k = t || { id: uid() };
-          Object.assign(k, v);
-          if (!t) (z.topics ??= []).push(k);
-          if (k.level === 5)
-            award("talent" + k.id, "Talento · " + k.title, 150);
-        },
-      );
-      break;
-    }
-    case "question": {
-      let z = q || { id: uid() };
-      edit("Questão", qfields(), z, (v) => {
-        validate(
-          { version: 1, kind: "questions", questions: [{ ...z, ...v }] },
-          "questions",
-          s,
-        );
-        Object.assign(z, v);
-        if (!q) s.questions.push(z);
-      });
-      break;
-    }
-    case "studyNotes":
-      edit(
-        "Caderno de estudo",
-        [f("studyNotes", "Anotações", "textarea")],
-        s,
-        (v) => Object.assign(s, v),
-      );
-      break;
-    case "start": {
-      let pool = s.questions.filter((z) =>
-        id === "due"
-          ? z.due && z.due <= today()
-          : id === "errors"
-            ? z.last === false
-            : true,
-      );
-      if (!pool.length) {
-        notify("Nenhuma questão disponível para este treino.");
-        break;
-      }
-      session = {
-        id: uid(),
-        mode: id,
-        ids: pool.slice(0, id === "exam" ? 10 : 20).map((z) => z.id),
-        index: 0,
-        correct: 0,
-        revealed: false,
-      };
-      render();
-      break;
-    }
-    case "stopPractice":
-      session = null;
-      render();
-      break;
-    case "assess":
-      record(id === "yes");
-      advance();
-      break;
-    case "advance":
-      advance();
-      break;
-    case "focus": {
-      if (s.focus && !confirm("Substituir o temporizador em andamento?")) break;
-      edit(
-        "Sessão de foco",
-        [
-          f("minutes", "Foco (minutos)", "number", {
-            min: 1,
-            max: 90,
-            required: true,
-          }),
-          f("rest", "Pausa (minutos)", "number", {
-            min: 1,
-            max: 30,
-            required: true,
-          }),
-        ],
-        { minutes: 25, rest: 5 },
-        (v) => {
-          s.focus = {
-            ...v,
-            id: uid(),
-            type: "Foco",
-            end: Date.now() + v.minutes * 60000,
-          };
-        },
-      );
-      break;
-    }
-    case "pause":
-      if (s.focus.end) {
-        s.focus.left = Math.max(
-          0,
-          Math.ceil((s.focus.end - Date.now()) / 1000),
-        );
-        s.focus.end = null;
-      } else s.focus.end = Date.now() + s.focus.left * 1000;
-      save();
-      break;
-    case "endfocus":
-      s.focus = null;
-      save();
-      break;
-    case "contact": {
-      let z = c || { id: uid() };
-      edit(
-        "Ficha do professor",
-        [
-          selSub(),
-          f("name", "Nome do professor"),
-          f("channel", "Canal de contato"),
-          f("email", "E-mail", "email"),
-          choices("status", "Estado", contactStates),
-          f("requested", "Informações solicitadas", "textarea"),
-          f("reply", "Resposta recebida", "textarea"),
-          f("last", "Último contato", "date"),
-          f("next", "Próximo acompanhamento", "date"),
-          f("materials", "Materiais enviados", "textarea"),
-          f("notes", "Observações", "textarea"),
-        ],
-        z,
-        (v) => {
-          Object.assign(z, v);
-          if (!c) s.contacts.push(z);
-          if (
-            [
-              "Mensagem enviada",
-              "Aguardando resposta",
-              "Resposta recebida",
-              "Resolvido",
-            ].includes(v.status)
-          )
-            award("contact" + z.id, "Contato com professor", 50);
-        },
-      );
-      break;
-    }
-    case "message": {
-      show(
-        "Preparar mensagem",
-        fields(
-          [
-            choices("goal", "Objetivo", goals),
-            f("message", "Texto para revisar", "textarea"),
-          ],
-          { message: c.message || message(c, 0) },
-        ) +
-          '<div class="actions">' +
-          btn("draft", "Salvar rascunho", id) +
-          btn("copy", "Copiar", id) +
-          btn("mail", "Abrir e-mail", id) +
-          "</div>",
-      );
-      sheet.dataset.contact = id;
-      break;
-    }
-    case "draft":
-      c.message = sheet.querySelector("textarea").value;
-      c.status = "Mensagem preparada";
-      dialog.close();
-      save("Rascunho salvo.");
-      break;
-    case "copy":
-      await navigator.clipboard.writeText(
-        sheet.querySelector("textarea").value,
-      );
-      notify("Mensagem copiada.");
-      break;
-    case "mail":
-      location.href =
-        "mailto:" +
-        encodeURIComponent(c.email || "") +
-        "?subject=" +
-        encodeURIComponent("Recuperação · " + (sub(c.sid)?.name || "")) +
-        "&body=" +
-        encodeURIComponent(sheet.querySelector("textarea").value);
-      break;
-    case "day":
-      calDay = id;
-      calModeState = "Dia";
-      render();
-      break;
-    case "period": {
-      let d = new Date(calDay + "T12:00:00");
-      if (calModeState === "Mês") {
-        d.setDate(1);
-        d.setMonth(d.getMonth() + Number(id));
-        calDay = today(d);
-      } else
-        calDay = offset(calDay, Number(id) * (calModeState === "Dia" ? 1 : 7));
-      render();
-      break;
-    }
-    case "event": {
-      let z = s.events.find((v) => v.id === id);
-      edit(
-        "Evento",
-        [
-          f("title", "Título", "text", required),
-          choices("type", "Tipo", [
-            "Estudo",
-            "Descanso",
-            "Atividade",
-            "Contato",
-            "Revisão",
-            "Prova",
-          ]),
-          f("date", "Data", "date", required),
-          f("minutes", "Duração estimada (min)", "number", {
-            min: 1,
-            max: 1440,
-          }),
-        ],
-        z || { date: calDay },
-        (v) => {
-          if (z) Object.assign(z, v);
-          else s.events.push({ ...v, id: uid() });
-        },
-      );
-      if (z)
-        sheet.insertAdjacentHTML(
-          "beforeend",
-          btn("delEvent", "Excluir evento", id),
-        );
-      break;
-    }
-    case "delEvent":
-      if (confirm("Excluir este evento?")) {
-        s.events = s.events.filter((v) => v.id !== id);
-        dialog.close();
-        save();
-      }
-      break;
-    case "ics": {
-      let clean = (v) =>
-          String(v)
-            .replace(/\\/g, "\\\\")
-            .replace(/\r?\n/g, "\\n")
-            .replace(/[,;]/g, (c) => "\\" + c),
-        lines = [
-          "BEGIN:VCALENDAR",
-          "VERSION:2.0",
-          "PRODID:-//Varesa//Diario//PT-BR",
-          "CALSCALE:GREGORIAN",
-        ];
-      for (let z of events())
-        lines.push(
-          "BEGIN:VEVENT",
-          "UID:" + clean(z.type + "-" + z.id) + "@varesa.local",
-          "DTSTAMP:" +
-            new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
-          "DTSTART;VALUE=DATE:" + z.date.replaceAll("-", ""),
-          "DTEND;VALUE=DATE:" + offset(z.date, 1).replaceAll("-", ""),
-          "SUMMARY:" + clean(z.title),
-          "END:VEVENT",
-        );
-      download(
-        "agenda.ics",
-        [...lines, "END:VCALENDAR", ""].join("\r\n"),
-        "text/calendar",
-      );
-      break;
-    }
-    case "allRF": {
-      let v = Number($("#rf").value);
-      s.subjects
-        .filter((z) => !grade(z, s.prefs).passed)
-        .forEach((z) => (simRF[z.id] = v));
-      render();
-      notify("Cenário coletivo atualizado.");
-      break;
-    }
-    case "theme":
-      localStorage.setItem("varesa-theme", id);
-      document.body.dataset.theme = id;
-      notify("Paleta equipada.");
-      break;
-    case "prefs":
-      edit(
-        "Preferências",
-        [
-          f("name", "Como quer ser chamado?", "text", required),
-          choices("rule", "Critério de cálculo", ["Arredondar", "Truncar"]),
-          choices("decimals", "Casas decimais", ["1", "2", "3"]),
-          f("margin", "Margem de segurança", "number", {
-            step: 0.01,
-            min: 0,
-            max: 5,
-            required: true,
-          }),
-        ],
-        { ...s.prefs, name: s.name },
-        (v) => {
-          s.name = v.name;
-          Object.assign(s.prefs, {
-            rule: v.rule,
-            decimals: +v.decimals,
-            margin: v.margin,
-          });
-        },
-      );
-      break;
-    case "portrait":
-      pick("image/png,image/jpeg,image/webp", async (file) => {
-        if (
-          file.size > 2e6 ||
-          !["image/png", "image/jpeg", "image/webp"].includes(file.type)
-        )
-          throw Error("Selecione uma imagem compatível de até 2 MB.");
-        let reader = new FileReader();
-        reader.onload = () => {
-          s.portrait = reader.result;
-          save("Imagem aplicada.");
-        };
-        reader.readAsDataURL(file);
-      });
-      break;
-    case "removePortrait":
-      delete s.portrait;
-      save();
-      break;
-    case "export":
-      download(
-        "diario-varesa.private.json",
-        JSON.stringify(s, null, 2),
-        "application/json",
-      );
-      break;
-    case "import":
-      pick(".json,application/json", async (file) => {
-        if (file.size > 8e6) throw Error("Limite de 8 MB por arquivo.");
-        let obj = JSON.parse(await file.text());
-        validate(obj, id, s);
-        if (id === "questions") {
-          let ids = new Set(s.questions.map((v) => v.id));
-          let fresh = obj.questions.filter((v) => !ids.has(v.id));
-          s.questions.push(...fresh);
-          await save(fresh.length + " questões importadas.");
-        } else if (
-          confirm(
-            "Substituir o diário atual? Exporte antes se quiser mantê-lo.",
-          )
-        ) {
-          s = id === "backup" ? obj : state(obj);
-          session = null;
-          simRF = {};
-          chainDraft = {};
-          await save("Importação concluída.");
-        }
-      });
-      break;
-    case "reset":
-      if (
-        confirm(
-          "Apagar notas, contatos, questões e todo o histórico deste diário?",
-        )
-      ) {
-        localStorage.removeItem("varesa-theme");
-        document.body.dataset.theme = "";
-        s = state(await demo());
-        s.isDemo = true;
-        session = null;
-        simRF = {};
-        chainDraft = {};
-        await save("Diário reiniciado.");
-      }
-      break;
+    if (!Object.hasOwn(nextJournal.sessions, nextJournal.active)) nextJournal.active = null;
   }
+  await saveQueue.catch(() => {});
+  storedRevision = await writeStudy(nextJournal, storedRevision, nextProfile === profile ? undefined : nextProfile);
+  profile = nextProfile;
+  journal = nextJournal;
+  subjects = catalog(profile);
+  render(route, { scroll: "keep" });
+  notify("Dados importados.");
 }
-function message(c, i) {
-  let text = [
-    "Quais conteúdos serão cobrados na recuperação?",
-    "Poderia indicar exercícios para praticar?",
-    "Poderia me ajudar com esta dúvida: [escreva sua dúvida]?",
-    "Poderia confirmar a data e o horário da recuperação?",
-    "Por qual conteúdo recomenda que eu comece a estudar?",
-    "Existe a possibilidade de refazer alguma atividade?",
-    "Agradeço pela orientação e pelo tempo dedicado a me ajudar.",
-  ][i];
-  return (
-    "Olá" +
-    (c.name ? ", " + c.name : "") +
-    "! Tudo bem?\n\nEstou me preparando para a recuperação de " +
-    (sub(c.sid)?.name || "minha disciplina") +
-    ". " +
-    text +
-    (i === 6 ? "" : "\n\nAgradeço desde já pela ajuda!")
-  );
+
+view.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-a]");
+  if (!button) return;
+  const { a: command, id } = button.dataset;
+  if (command === "export") { exportData(); return; }
+  const session = journal.sessions[route?.key];
+  if (!session) return;
+  const { question } = sessionContext(session);
+  if (command === "learned" && session.phase === "learn") {
+    if (session.ids.length) session.phase = "practice";
+    else complete(session);
+  } else if (command === "assess" && session.phase === "correct" && question && !isObjective(question)) {
+    respond(session, question, id === "yes");
+    advance(session);
+  } else if (command === "advance" && session.phase === "correct") advance(session);
+  else if (command === "retry" && session.phase === "correct") {
+    session.retries[question.key] = true;
+    session.answers[question.key] = "";
+    session.phase = "practice";
+  } else if (command === "complete" && session.phase === "review") complete(session);
+  else return;
+  changePhase(session);
+});
+
+function captureAnswer(event) {
+  if (event.target.name !== "response") return;
+  const session = journal.sessions[route?.key];
+  if (session?.phase !== "practice") return;
+  session.answers[session.ids[session.index]] = event.target.value;
+  persist();
 }
-document.addEventListener("click", (ev) => {
-  let b = ev.target.closest("[data-a]");
-  if (b) act(b.dataset.a, b.dataset.id).catch((err) => notify(err.message));
-  if (ev.target.closest("#sheet a")) dialog.close();
-  if (ev.target.closest(".skip")) {
-    ev.preventDefault();
-    main.focus();
-    main.scrollIntoView({ block: "start" });
+view.addEventListener("input", captureAnswer);
+view.addEventListener("change", (event) => {
+  if (event.target.id === "import-data") {
+    importData(event.target.files[0]).catch((error) => notify(error.message));
   }
 });
-document.addEventListener("change", (ev) => {
-  let t = ev.target;
-  if (t.name === "goal")
-    sheet.querySelector("textarea").value = message(
-      s.contacts.find((c) => c.id === sheet.dataset.contact),
-      goals.indexOf(t.value),
-    );
-  if (t.name === "simSid") {
-    simSid = t.value;
-    render();
-  }
-  if (t.name === "filter") {
-    filter = t.value;
-    render();
-  }
-  if (t.name === "calDay" && t.value) {
-    calDay = t.value;
-    render();
-  }
-  if (t.name === "mode") {
-    calModeState = t.value;
-    render();
-  }
-  if (t.dataset.step != null) {
-    let m = s.missions.find((z) => z.id === t.dataset.m),
-      i = +t.dataset.step;
-    m.checked = (m.checked || []).filter((v) => v !== i);
-    if (t.checked) m.checked.push(i);
-    save();
-  }
-});
-main.addEventListener("input", (ev) => {
-  let t = ev.target,
-    x = sub(simSid);
-  if (t.id === "rf" || t.id === "range") {
-    if (t.value === "" || !t.validity.valid) return;
-    simRF[x.id] = Number(t.value);
-    $(t.id === "rf" ? "#range" : "#rf").value = t.value;
-    $("#projection").innerHTML = projection(x, +t.value);
-  }
-  if (page === 7 && /^(v\d|w\d|n2|n1weight)$/.test(t.name)) {
-    let c = chainDraft[x.id],
-      v = t.value === "" ? NaN : +t.value;
-    if (t.name[0] === "v") c.values[+t.name.slice(1)] = v;
-    else if (t.name[0] === "w") c.weights[+t.name.slice(1)] = v;
-    else c[t.name] = v;
-    $("#chain").innerHTML = chainResult(x);
-  }
-});
-main.addEventListener("submit", (ev) => {
-  if (ev.target.id !== "practice") return;
-  ev.preventDefault();
-  let answer = new FormData(ev.target).get("response").trim();
-  if (!answer) return notify("Informe sua resposta.");
-  let q = s.questions.find((z) => z.id === session.ids[session.index]);
-  session.answer = answer;
-  session.revealed = true;
-  if (q.type === "Numérica" || q.type === "Múltipla escolha") {
-    session.ok =
-      q.type === "Numérica"
-        ? Number(answer.replace(",", ".")) ===
-          Number(q.answer.replace(",", "."))
-        : answer === q.answer;
-    record(session.ok);
-    save();
-  } else render();
-});
-function chainResult(x) {
-  let c = chainDraft[x.id];
-  if (
-    c.weights.some((v) => !Number.isFinite(v) || v < 0) ||
-    Math.abs(c.weights.reduce((a, b) => a + b, 0) - 100) > 0.00001 ||
-    [...c.values, c.n2].some((v) => !Number.isFinite(v) || v < 0 || v > 10) ||
-    !(c.n1weight >= 0 && c.n1weight <= 100)
-  )
-    return empty("Informe notas de 0 a 10 e pesos que totalizem 100%.");
-  let n1 = score(
-      c.values.reduce((a, v, i) => a + (v * c.weights[i]) / 100, 0),
-      s.prefs,
-    ),
-    s2 = score((n1 * c.n1weight + c.n2 * (100 - c.n1weight)) / 100, s.prefs),
-    ma = annual({ ...x, s2, official: null }, s.prefs);
-  return stats(
-    ["N1", num(n1)],
-    ["2º semestre", num(s2)],
-    ["MA simulada", num(ma)],
-    ["RF mínima", ma >= 7 ? "Dispensada" : num(ma == null ? null : 12 - ma)],
-  );
-}
-const demo = async () => {
-  let r = await fetch("./data/demo.json");
-  if (!r.ok) throw Error("Demonstração indisponível");
-  return r.json();
-};
-$("#skip-to-main").addEventListener("click", (event) => {
+
+view.addEventListener("submit", (event) => {
+  if (event.target.id !== "practice") return;
   event.preventDefault();
-  main.focus();
+  const session = journal.sessions[route?.key];
+  if (session?.phase !== "practice") return;
+  const { question } = sessionContext(session);
+  const answer = String(new FormData(event.target).get("response") ?? "").trim();
+  if (!answer) { notify("Escreva ou selecione uma resposta."); return; }
+  session.answers[question.key] = answer;
+  const result = correct(question, answer);
+  if (result != null) respond(session, question, result);
+  if (session.mode === "exam") advance(session);
+  else session.phase = "correct";
+  changePhase(session);
 });
-window.addEventListener("hashchange", () => {
-  if (!s) return;
-  if (dialog.open) dialog.close();
-  render();
-  main.scrollTop = 0;
-  main.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
-});
-try {
-  s = await read();
-  if (!s) {
-    s = state(await demo());
-    s.isDemo = true;
-    await write(s);
+
+main.addEventListener("scroll", () => {
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(stashScroll, 120);
+}, { passive: true });
+document.addEventListener("visibilitychange", () => { if (document.hidden) stashScroll(); });
+window.addEventListener("pagehide", stashScroll);
+document.querySelector("#skip-to-main").addEventListener("click", (event) => { event.preventDefault(); main.focus(); });
+window.addEventListener("hashchange", async () => {
+  stashScroll();
+  const hash = location.hash;
+  if (transition) {
+    transition.skipTransition();
+    await transition.updateCallbackDone.catch(() => {});
+    transition = null;
   }
-  if (awardExpedition(s)) await write(s);
-  document.body.dataset.theme = localStorage.getItem("varesa-theme") || "";
-  render();
-  setInterval(clock, 1000);
-  if ("serviceWorker" in navigator)
-    navigator.serviceWorker
-      .register("./sw.js")
-      .catch(() => notify("Modo offline indisponível neste navegador."));
-} catch (err) {
-  main.textContent =
-    "Não foi possível abrir o diário. Verifique o armazenamento do navegador e recarregue. " +
-    err.message;
+  if (journal && hash === location.hash) render(parseRoute(hash), { focus: true, animate: true });
+});
+
+try {
+  [profile, journal] = await Promise.all([read(keys.profile), read(keys.journal)]);
+} catch {
+  storageAvailable = false;
+  notify("O armazenamento está indisponível. O progresso desta visita pode ser exportado em Dados neste dispositivo.", true);
 }
+journal ??= emptyJournal();
+storedRevision = journal.revision ?? 0;
+subjects = catalog(profile);
+try { document.body.dataset.theme = localStorage.getItem("varesa-theme") || ""; } catch {}
+render(parseRoute(location.hash));
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
