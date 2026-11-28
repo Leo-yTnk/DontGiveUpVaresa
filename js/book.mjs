@@ -32,7 +32,7 @@ const chapters = {
 
 export const bookHref = (subject, topic) => "#estudar/" + e(subject.id) + "/" + e(topic.key) + "/livro";
 
-export function bookView(subject, topic, { controls, standalone = false } = {}) {
+export function bookView(subject, topic, { controls, standalone = false, sharedKey = topic.key } = {}) {
   const page = subject.topics.indexOf(topic);
   const canonical = topic.key === subject.id + "-" + (page + 1);
   const { headings = [], reference = [] } = canonical ? chapters[subject.id]?.[page] ?? {} : {};
@@ -44,7 +44,7 @@ export function bookView(subject, topic, { controls, standalone = false } = {}) 
   </section>`).join("");
   return `<article class="field-book" aria-label="Livro de estudos">
     <div class="book-leaf">
-      <header class="book-chapter" data-shared="${e(topic.key)}">
+      <header class="book-chapter" data-shared="${e(sharedKey)}">
         <p class="book-kicker"><span>${e(subject.name)}</span><span aria-label="Tópico ${page + 1} de ${subject.topics.length}">${page + 1} / ${subject.topics.length}</span></p>
         <h1>${e(topic.title)}</h1>
       </header>

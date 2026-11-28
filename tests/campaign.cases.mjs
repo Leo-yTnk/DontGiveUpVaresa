@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { catalog, emptyJournal } from "../js/learning.mjs";
+import { missions, applyMove, questions, inventory, blankRun, validateCampaign } from "../js/campaign.mjs";
+
+const subjects = catalog();
+const all = missions(subjects);
+const answer = (run, m, q, ok = true) => {
+  const value = ok ? q.answer : q.options?.find(o => o !== q.answer) ?? "-99999";
+  assert.equal(applyMove(run, m, "answer", value), true);
+};
+test("dezessete missões exigem os quatro atos e permitem chegar ao nível 90", () => {
+  const journal = emptyJournal();
+  journal.campaign = {};
+  assert.equal(all.length,17);
+  for (const m of all) {
+    const r = journal.campaign[m.key] = blankRun();
+    assert.equal(applyMove(r,m,"feed"),false);
+    assert.equal(applyMove(r,m,"test"),false);
+    applyMove(r,m,"read");
+    questions(m,false).forEach(q => answer(r,m,q));
+    assert.equal(r.phase,2);
+    applyMove(r,m,"test");
+    const exam = questions(m,true);
+    assert.equal(new Set([...questions(m,false),...exam].map(q=>q.prompt)).size,5);
+    exam.forEach((q,i)=>answer(r,m,q,i!==0));
+    assert.equal(r.phase,4);
+    assert.equal(applyMove(r,m,"feed"),true);
+    assert.equal(applyMove(r,m,"feed"),false);
+    validateCampaign(structuredClone(journal.campaign),subjects);
+  }
+  const bag = inventory(all,journal);
+  assert.equal(bag.level,90);
+  assert.equal(bag.ascensions,6);
+  assert.equal(bag.crystals,11);
+  assert.equal(bag.stocked.length,0);
+  bag.gear.forEach(group=>assert.ok(group.size));
+});
+test("reprovação libera revisão, sem prêmio, e preserva o resultado até a nova tentativa",()=>{
+  const m=all[0], r=blankRun(), journal={campaign:{[m.key]:r}};
+  applyMove(r,m,"read");
+  questions(m,false).forEach(q=>answer(r,m,q,false));
+  applyMove(r,m,"test");
+  questions(m,true).forEach((q,i)=>answer(r,m,q,i===0));
+  assert.equal(r.phase,2);
+  assert.equal(inventory(all,journal).won.length,0);
+  validateCampaign(journal.campaign,subjects);
+  applyMove(r,m,"test");
+  const next=questions(m,true,1);
+  answer(r,m,next[0]);
+  validateCampaign(structuredClone(journal.campaign),subjects);
+  next.slice(1).forEach(q=>answer(r,m,q));
+  assert.equal(inventory(all,journal).stocked.length,1);
+  validateCampaign(journal.campaign,subjects);
+});
