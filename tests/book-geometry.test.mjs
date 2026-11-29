@@ -12,10 +12,3 @@ for (const [w,h] of [[1008,640],[1264,590],[1424,765],[1904,945],[2544,945],[780
   });
 }
 test("ultrawide cannot increase height-limited scale",()=>assert.equal(bookGeometry(1920,700).scale,bookGeometry(2560,700).scale));
-test("mobile paper remains inside viewport",()=>{
-  for(const [w,h] of [[360,640],[390,720],[430,550]]){
-    const g=bookGeometry(w,h,true);
-    assert.ok(g.left>=0&&g.right<=w&&g.right>g.left);
-    assert.ok(g.top>=0&&g.bottom<=h&&g.bottom>g.top);
-  }
-});

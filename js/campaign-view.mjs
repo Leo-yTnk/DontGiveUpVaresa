@@ -1,14 +1,14 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=4.4.0";
 import { explanation, progressMeter } from "./ui.mjs?v=4.2.0";
 import { safeText as e } from "./core.mjs";
-import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.0.0";
-import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.0.0";
+import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.1.0";
+import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.1.0";
 import { examPriority, shortDate } from "./recovery.mjs?v=5.0.0";
 import { actNames, numerals, questions, runFor, reward, inventory, passMark, score } from "./campaign.mjs?v=5.0.0";
 
 const link = (target, label, secondary = false) => `<a class="button${secondary ? " button--secondary" : ""}" href="${target}">${e(label)}</a>`;
 const button = (key, move, label) => `<button type="button" class="button" data-move="${move}" data-mission="${key}">${e(label)}</button>`;
-const shared = key => `data-shared="mission-${key}"`;
+const shared = key => `data-shared="topic-${e(key)}"`;
 const dishIcon = (icon, key) => `<span class="dish-icon" data-shared="dish-${key}" aria-hidden="true">${icon}</span>`;
 const materialCard = (id,n,have) => {
  const a=materials[id];
@@ -55,8 +55,8 @@ export function missionBoard(all, journal, featured, subjects, profile) {
   </div>`;
 }
 
-function steps(phase) {
-  return `<ol class="act-track" aria-label="Atos da missão" data-shared="act-track">${actNames.map((name,i) =>
+function steps(m, phase) {
+  return `<ol class="act-track" aria-label="Atos da missão" data-shared="act-track-${e(m.key)}">${actNames.map((name,i) =>
     `<li class="${i < phase ? "cleared" : ""}" ${i === phase ? 'aria-current="step"' : ""}>
       <b aria-hidden="true">${i < phase ? "✓" : numerals[i]}</b><span class="sr-only">Ato ${numerals[i]}${i < phase ? ", concluído" : ""}: </span><span>${name}</span></li>`).join("")}</ol>`;
 }
@@ -74,7 +74,7 @@ function exercise(m, run) {
     <p class="event-label" data-phase-focus tabindex="-1">Questão ${sheet.length + 1} de ${items.length}</p>
     ${progressMeter(final ? "Respostas registradas no teste" : "Respostas registradas na prática", sheet.length, items.length)}
     ${final ? `<p class="test-rule">Acerte ao menos ${passMark(items.length)} de ${items.length} para passar. A correção aparece no final.</p>` : ""}
-    <fieldset><legend>${e(q.prompt)}</legend>${q.options ? q.options.map(opt =>
+    <fieldset><legend data-shared="prompt-${e(m.key)}-${run.phase}-${sheet.length}">${e(q.prompt)}</legend>${q.options ? q.options.map(opt =>
       `<label class="answer-option"><input type="radio" name="answer" required value="${e(opt)}"><span>${e(opt)}</span></label>`).join("") :
       '<label class="numeric-label">Sua resposta<input type="text" inputmode="decimal" autocomplete="off" maxlength="100" name="answer" required placeholder="Digite o número"></label>'}</fieldset>
     ${final ? "" : consultation(m)}
@@ -133,7 +133,7 @@ function acceptPage(m, all, journal) {
   const concepts = chapterConcepts(m.subject, m.topic);
   return `<section class="act-paper mission-accept"><p class="event-label">${e(m.subject.name)} · Missão disponível</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1>
     ${concepts.length ? `<p>${concepts.map(e).join(" · ")}</p>` : ""}
-    ${steps(-1)}
+    ${steps(m, -1)}
     ${button(m.key,"begin","Aceitar e abrir o livro")}
     <details class="fold reward-details" open><summary>Recompensas da missão</summary><div class="reward-preview">
       <div>${dishIcon(loot.dish[0],m.key)}<strong>${e(loot.dish[1])}</strong></div>
@@ -150,7 +150,7 @@ function actCover(m, phase) {
 function immediateFeedback(m,run) {
   const i=run.practice.length-1, a=run.practice[i], q=questions(m,false)[i];
   return `<section class="act-paper immediate-feedback"><p class="event-label">${a.ok ? "Resposta correta" : "Vamos revisar"} · Questão ${i+1}</p>
-  <h2 data-phase-focus tabindex="-1">${a.ok ? "Muito bem!" : "Entenda a resposta"}</h2><h3>${e(q.prompt)}</h3>
+  <h2 data-phase-focus tabindex="-1">${a.ok ? "Muito bem!" : "Entenda a resposta"}</h2><h3 data-shared="prompt-${e(m.key)}-1-${i}">${e(q.prompt)}</h3>
   <dl class="answer-comparison"><div><dt>Sua resposta</dt><dd>${e(a.value)}</dd></div><div><dt>Resposta esperada</dt><dd>${e(q.answer)}</dd></div></dl>
   <h3>Resolução</h3>${explanation(q.solution)}${a.ok ? "" : consultation(m, true)}${button(m.key,"feedback",run.phase===2?"Avançar para revisão":"Próxima questão")}</section>`;
 }
@@ -161,11 +161,11 @@ export function missionPage(m, all, journal) {
   const phase = run.pendingFeedback ? 1 : run.phase;
   const body = !accepted ? acceptPage(m, all, journal) :
     run.pendingFeedback ? immediateFeedback(m, run) :
-    reading ? bookView(m.subject, m.topic, { sharedKey: "mission-" + m.key, controls: button(m.key,"read","Praticar"), act: "Ato I · Conhecimento" }) :
+    reading ? bookView(m.subject, m.topic, { controls: button(m.key,"read","Praticar"), act: "Ato I · Conhecimento" }) :
     phase === 2 ? review(m, run) : phase === 4 ? prize(m, run, all, journal) : exercise(m, run);
   return `<div class="event-mission"><div class="mission-toolbar"><a class="text-link back-link" href="#missoes">‹ Missões</a>
     ${accepted ? `<span class="mission-state" data-state="${phase === 4 ? "complete" : "active"}">${phase === 4 ? "Concluída" : phase + " de 4 atos concluídos"}</span>` : ""}</div>
-    ${accepted && !reading ? `<div class="mission-progress">${steps(phase)}</div>
+    ${accepted && !reading ? `<div class="mission-progress">${steps(m, phase)}</div>
       ${phase < 4 ? actCover(m, phase) : `<header class="act-cover"><div><p class="event-label">Missão concluída</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1></div></header>`}` : ""}${body}</div>`;
 }
 export function kitchen(all, journal) {

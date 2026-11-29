@@ -1,7 +1,8 @@
-import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.0.0";
+import { captureMotion, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.1.0";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.1.0";
 import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=5.0.0";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.0.0";
-import { bookHref, bookView, renderBookContent, turnBookPage } from "./book.mjs?v=5.0.0";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.1.0";
+import { bookHref, bookView, renderBookContent, turnBookPage } from "./book.mjs?v=5.1.0";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
@@ -17,7 +18,6 @@ const main = document.querySelector("main");
 const view = document.querySelector("#view");
 const notice = document.querySelector("#notice");
 const navLinks = [...document.querySelectorAll(".world-nav-link")];
-const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const keys = { journal: "learning-v1", profile: "profile" };
 const pageScroll = new Map();
 const pageArea = { estudar: "missoes", cozinha: "progresso" };
@@ -31,7 +31,6 @@ const legacyRoutes = {
 let profile, journal, subjects, campaign;
 let moving = false;
 let saveQueue = Promise.resolve();
-let transition;
 let displayedHash;
 let route;
 let scrollTimer;
@@ -134,9 +133,9 @@ function libraryView() {
   return heading("Domínios de estudo") + `<div class="study-index">${order.map((subject) => {
     const practiced = new Set(journal.completed.filter((entry) => entry.sid === subject.id && entry.total > 0)
       .flatMap((entry) => entry.topics));
-    return `<a class="study-entry" href="#estudar/${e(subject.id)}"${share(subject.id)}>
+    return `<a class="study-entry" href="#estudar/${e(subject.id)}">
       <span class="domain-emblem" aria-hidden="true">${subject.topics.length ? sigil() : icon("book-open")}</span>
-      <span><strong>${e(subject.name)}</strong><small>${subject.topics.length ?
+      <span><strong${share("subject-" + subject.id)}>${e(subject.name)}</strong><small>${subject.topics.length ?
         practiced.size + " de " + subject.topics.length + " tópicos praticados" : "Material pendente"}</small></span>
     </a>`;
   }).join("")}</div>`;
@@ -175,7 +174,7 @@ function subjectView(subject) {
   const reviewCount = reviewItems(journal, subject, profile).length;
   const canSimulate = subject.topics.some((topic) => topic.questions.some(isObjective));
   return back("#estudar", "Domínios") + `<div class="study-column lesson-panel">
-    <header class="chapter-heading"${share(subject.id)}><h1>${e(subject.name)}</h1>
+    <header class="chapter-heading"><h1${share("subject-" + subject.id)}>${e(subject.name)}</h1>
       ${subject.exam ? `<p class="muted">Prova em ${shortDate(subject.exam.date)} · ${timeLabel(subject.exam)}</p>` : ""}
     </header>
     ${subject.guide ? `<p>${e(subject.guide.preparation)}</p>` : ""}
@@ -184,8 +183,8 @@ function subjectView(subject) {
       "<p>Os materiais desta matéria ainda não estão disponíveis.</p>"}
     <p class="muted">${e(preparation(journal, subject, profile))}</p>
     ${subject.topics.length ? `<section class="chapter-list"><h2>Tópicos da prova</h2>
-      ${subject.topics.map((topic) => `<a class="journal-row chapter-row" href="${bookHref(subject, topic)}"${share(topic.key)}>
-        <span><strong>${e(topic.title)}</strong><small>${topicStatus(topic, done.has(topic.key))}</small></span>
+      ${subject.topics.map((topic) => `<a class="journal-row chapter-row" href="${bookHref(subject, topic)}">
+        <span><strong${share("topic-" + topic.key)}>${e(topic.title)}</strong><small>${topicStatus(topic, done.has(topic.key))}</small></span>
         <span>Ler no livro</span></a>`).join("")}</section>` : ""}
     ${canSimulate || reviewCount ? `<section class="chapter-list"><h2>Prática</h2>
       ${reviewCount ? `<a href="${topicUrl(subject.id, "revisao-" + subject.id)}" class="journal-row">Rever erros <span>${reviewCount}</span></a>` : ""}
@@ -210,7 +209,7 @@ function practiceView(question, session) {
     `<label class="answer-option"><input type="radio" name="response" value="${e(option)}" required
       ${value === option ? "checked" : ""}> <span>${e(option)}</span></label>`).join("");
   return `<form id="practice">
-    <fieldset><legend>${e(question.prompt)}</legend>
+    <fieldset><legend${share("prompt-" + question.key)}>${e(question.prompt)}</legend>
       ${options || `<label for="response" class="muted">${question.numeric ? "Sua resposta numérica" : "Escreva o que você lembra"}</label>
         <textarea id="response" name="response" rows="3" maxlength="12000" ${question.numeric ? 'inputmode="decimal"' : ""} required>${e(value)}</textarea>`}
     </fieldset>
@@ -221,7 +220,7 @@ function practiceView(question, session) {
 
 function correctionView(question, session) {
   const ok = session.results[question.key];
-  return `<h2>${e(question.prompt)}</h2>
+  return `<h2${share("prompt-" + question.key)}>${e(question.prompt)}</h2>
     <div class="answer-feedback" data-result="${ok === true ? "correct" : "review"}">
       <p><strong>${ok == null ? "Compare sua resposta" : ok ? "Resposta correta" : "Vamos rever este ponto"}</strong></p>
       <p>Sua resposta: ${e(session.answers[question.key])}</p>
@@ -290,7 +289,7 @@ function sessionView(session) {
   else if (session.phase === "done") body = finishView(session, topic);
   else body = '<p>Essa questão pertence a um material que não está disponível neste aparelho.</p>';
   return back("#estudar/" + e(subject.id), "Voltar ao domínio") + `<article class="study-column lesson-panel">
-    <header class="chapter-heading"${share(session.key)}><p class="eyebrow">${e(subject.name)}</p><h1>${e(title)}</h1></header>
+    <header class="chapter-heading"><p class="eyebrow">${e(subject.name)}</p><h1${share("topic-" + session.key)}>${e(title)}</h1></header>
     <p class="phase-label" tabindex="-1">${phaseNames[session.phase]}${question && ["practice", "correct"].includes(session.phase) ?
       " · Questão " + (session.index + 1) + " de " + session.ids.length : ""}</p>
     ${question && ["practice", "correct"].includes(session.phase) ? progressMeter(session.mode === "exam" ? "Progresso do simulado" : "Progresso da prática", session.index + Number(session.phase === "correct"), session.ids.length) : ""}
@@ -350,53 +349,24 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
     "cronograma" : "progresso" : pageArea[next.area] ?? next.area;
   const title = template.content.querySelector("h1");
   title?.setAttribute("tabindex", "-1");
-  const update = () => {
-    route = { ...next, restart: false, practice: false };
-    displayedHash = hash;
-    main.dataset.area = next.area;
-    renderBookContent(view, template.content);
-    navLinks.forEach(link => {
-      if (link.dataset.section === navArea) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    });
-    document.title = (title?.textContent ?? "Jornada") + " · Don’t Give Up, Varesa!";
-    main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? pageScroll.get(hash) ?? 0;
-    if (focus) (view.querySelector("[data-phase-focus], .phase-label") ?? view.querySelector("h1"))?.focus({ preventScroll: true });
-  };
-  const inBook = !!template.content.querySelector(".field-book");
-  const wasInBook = !!view.querySelector(".field-book");
-  const reduced = motion.matches;
-  // Match one visible heading across views. Keep the learning canvas outside
-  // full-page transition captures and use a short reveal when entering it.
-  const sharedHeading = [...template.content.querySelectorAll("[data-shared]")].find(node =>
-    node.dataset.shared.startsWith("mission-") && [...view.querySelectorAll("[data-shared]")].some(old =>
-      old.dataset.shared === node.dataset.shared && old.getClientRects().length));
-  if (animate && !reduced && !inBook && !wasInBook && sharedHeading && document.startViewTransition && !transition) {
-    const old = [...view.querySelectorAll("[data-shared]")].find(node => node.dataset.shared === sharedHeading.dataset.shared && node.getClientRects().length);
-    old.classList.add("shared-entry");
-    view.classList.add("view-changing");
-    const active = document.startViewTransition(() => {
-      sharedHeading.classList.add("shared-entry");
-      update();
-    });
-    transition = active;
-    active.ready.catch(() => {});
-    active.finished.catch(() => {}).finally(() => {
-      old.classList.remove("shared-entry");
-      sharedHeading.classList.remove("shared-entry");
-      view.classList.remove("view-changing");
-      if (transition === active) transition = undefined;
-    });
-  } else {
-    update();
-    if (!reduced && (animate || !wasInBook)) {
-      const selector = inBook ? ".book-chapter,.book-scroll" :
-        ".journey-copy,.journey-overview,.page-heading,.event-directory,.act-cover,.act-paper,.schedule-next,.progress-overview,.kitchen-heading";
-      [...view.querySelectorAll(selector)].slice(0, 4).forEach((node, i) => node.animate?.(
-        [{ opacity: .7, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }],
-        { duration: 180, delay: i * 24, easing: "cubic-bezier(.22,.72,.18,1)" }));
-    }
+  if (next.area === "missoes" && !mission && route?.area === "missoes" && route.id) {
+    const previousMission = [...template.content.querySelectorAll(".mission-line")]
+      .find(link => link.getAttribute("href") === "#missoes/" + route.id);
+    previousMission?.closest("details")?.setAttribute("open", "");
   }
+  const before = animate && captureMotion(view);
+  route = { ...next, restart: false, practice: false };
+  displayedHash = hash;
+  main.dataset.area = next.area;
+  renderBookContent(view, template.content);
+  navLinks.forEach(link => {
+    if (link.dataset.section === navArea) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  document.title = (title?.textContent ?? "Jornada") + " · Don’t Give Up, Varesa!";
+  main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? pageScroll.get(hash) ?? 0;
+  if (focus) (view.querySelector("[data-phase-focus], .phase-label") ?? view.querySelector("h1"))?.focus({ preventScroll: true });
+  if (before) playMotion(view, before);
 }
 
 function stashScroll() {
@@ -589,7 +559,6 @@ async function campaignMove(key, action, value = "") {
       location.hash = "#missoes/" + key;
     } else if (route === currentRoute) {
       render(route, { animate: true, focus: true, scroll: 0 });
-      if (transition) await transition.finished.catch(() => {});
     } else if (["jornada", "missoes", "progresso", "cozinha"].includes(route.area)) {
       render(route, { scroll: "keep" });
     }
@@ -675,16 +644,10 @@ main.addEventListener("scroll", () => {
 document.addEventListener("visibilitychange", () => { if (document.hidden) stashScroll(); });
 window.addEventListener("pagehide", stashScroll);
 document.querySelector("#skip-to-main").addEventListener("click", (event) => { event.preventDefault(); main.focus(); });
-window.addEventListener("hashchange", async () => {
+window.addEventListener("hashchange", () => {
   if (displayedHash !== undefined) pageScroll.set(displayedHash, main.scrollTop);
   stashScroll();
-  const hash = location.hash;
-  if (transition) {
-    const pending = transition;
-    pending.skipTransition();
-    await pending.updateCallbackDone.catch(() => {});
-  }
-  if (journal && hash === location.hash) render(parseRoute(hash), { focus: true, animate: true });
+  if (journal) render(parseRoute(location.hash), { focus: true, animate: true });
 });
 
 try {

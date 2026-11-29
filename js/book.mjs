@@ -1,6 +1,6 @@
 import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.0.0";
 import { safeText as e } from "./core.mjs";
-import { bookGeometry } from "./book-geometry.mjs?v=4.4.6";
+import { bookGeometry } from "./book-geometry.mjs?v=5.1.0";
 
 const chapters = {
   juridico: [
@@ -115,7 +115,7 @@ function bookPages(subject, topic) {
     </section>`).join("");
 }
 
-export function bookView(subject, topic, { controls, standalone = false, sharedKey = topic.key, act = "" } = {}) {
+export function bookView(subject, topic, { controls, standalone = false, act = "" } = {}) {
   const page = subject.topics.indexOf(topic);
   const previous = subject.topics[page - 1];
   const next = subject.topics[page + 1];
@@ -123,7 +123,7 @@ export function bookView(subject, topic, { controls, standalone = false, sharedK
     <div class="book-leaf">
       <header class="book-chapter">
         <p class="book-kicker"><span>${e(subject.name)}${act ? " · " + e(act) : ""}</span><span aria-label="Tópico ${page + 1} de ${subject.topics.length}">${page + 1} / ${subject.topics.length}</span></p>
-        <h1 data-shared="${e(sharedKey)}">${e(topic.title)}</h1>
+        <h1 data-shared="topic-${e(topic.key)}">${e(topic.title)}</h1>
       </header>
       <div class="book-scroll">${bookPages(subject, topic)}</div>
       <footer class="book-footer">
@@ -183,7 +183,11 @@ export function turnBookPage(book, delta) {
   const page = pagesIn(book)[next];
   if (portrait.matches) page.scrollTop = positions.get(book.dataset.topic)?.scroll[next] || 0;
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    page.animate?.([{ opacity: .65 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+    page.getAnimations?.().forEach(animation => animation.cancel());
+    page.animate?.([
+      { opacity: .5, translate: (portrait.matches ? delta * 12 : 0) + "px 0" },
+      { opacity: 1, translate: "none" },
+    ], { duration: 210, easing: "cubic-bezier(.22,.72,.18,1)" });
   }
 }
 
@@ -192,17 +196,20 @@ function fitBook(book) {
   const height = book.clientHeight;
   if (!width || !height) return;
   book.dataset.bookMode = portrait.matches ? "portrait" : "spread";
-  const geometry = bookGeometry(width, height, portrait.matches);
+  const leaf = book.querySelector(".book-leaf");
+  if (portrait.matches) {
+    leaf.removeAttribute("style");
+    return;
+  }
+  const geometry = bookGeometry(width, height);
   const art = book.querySelector(".book-art");
   if (art) Object.assign(art.style, {
     left: geometry.x + "px", top: geometry.y + "px", transform: "scale(" + geometry.scale + ")",
   });
-  Object.assign(book.querySelector(".book-leaf").style, {
+  Object.assign(leaf.style, {
     left: geometry.left + "px", top: geometry.top + "px",
     width: (geometry.right - geometry.left) + "px", height: (geometry.bottom - geometry.top) + "px",
   });
-  book.style.setProperty("--paper-top", geometry.top + "px");
-  book.style.setProperty("--paper-height", (geometry.bottom - geometry.top) + "px");
 }
 
 function createBook(book) {

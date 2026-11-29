@@ -183,18 +183,11 @@ main {
 .phase-label { font-weight: 650; color: var(--accent-dark); }
 .private-copy { white-space: pre-wrap; }
 
-:root { view-transition-name: none; }
-.view-changing { view-transition-name: journal-page; }
-.shared-entry { view-transition-name: journal-entry; }
-::view-transition-group(journal-page), ::view-transition-group(journal-entry) {
-  animation-duration: var(--time-shared);
-  animation-timing-function: var(--ease-shared);
-}
-::view-transition-group(journal-entry) { z-index: 1; }
-::view-transition-old(journal-page) { animation: page-out var(--time-quick) ease-out both; }
-::view-transition-new(journal-page) { animation: page-in var(--time-shared) var(--ease-shared) both; }
-@keyframes page-out { to { opacity: 0; } }
-@keyframes page-in { from { opacity: .35; transform: translateY(4px); } }
+/* Inline labels need a transformable box to travel into a page title. */
+strong[data-shared] { display: inline-block; }
+.shared-moving { position: relative; z-index: 2; pointer-events: none; }
+:is(.field-book, .journey-hero):has(.shared-moving) { overflow: visible; }
+.journey-art { border-radius: inherit; }
 
 @media (max-width: 760px) {
   .brand span { display: none; }

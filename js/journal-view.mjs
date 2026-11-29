@@ -38,7 +38,7 @@ export function journey(all, journal, subjects, profile, now = new Date()) {
       <div class="journey-copy">
         <h1>Jornada</h1>
         <p class="eyebrow">${next ? "Próxima atividade · " + e(next.subject.name) : "Missões concluídas"}</p>
-        <h2 ${next ? 'data-shared="mission-' + next.key + '"' : ""}>${title}</h2>
+        <h2 ${next ? 'data-shared="topic-' + next.key + '"' : ""}>${title}</h2>
         ${saved ? `<p class="journey-act">${e(missionStatus(saved))}</p>` : ""}
         <a href="${targetLink}" class="button button--gold">${action}</a>
       </div>
