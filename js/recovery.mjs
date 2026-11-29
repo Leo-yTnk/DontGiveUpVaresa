@@ -1,7 +1,7 @@
-import { breaks, isRemovedSubject, schoolDays } from "../data/recuperacao-2026.mjs";
+import { breaks, isRemovedSubject, schoolDays } from "../data/recuperacao-2026.mjs?v=5.2.2";
 import { safeText as e } from "./core.mjs";
-import { examTime, marks, marksFor, preparation, studyDay, upcoming } from "./learning.mjs?v=5.2.0";
-import { heading, row, subjectIcon } from "./ui.mjs?v=5.1.2";
+import { examTime, marks, marksFor, preparation, studyDay, upcoming } from "./learning.mjs?v=5.2.2";
+import { heading, row, subjectIcon } from "./ui.mjs?v=5.2.2";
 
 export const shortDate = (date) => date.slice(5).split("-").reverse().join("/");
 export const fullDate = (date) => new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" })

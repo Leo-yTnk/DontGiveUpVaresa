@@ -2,7 +2,7 @@ import { safeText as text } from "./core.mjs";
 
 // Content and actions are HTML from view helpers. Labels and values are escaped here.
 export const bootstrapIcon = (name) =>
-  `<svg class="icon" aria-hidden="true"><use href="./assets/icons/bootstrap.svg#${name}"></use></svg>`;
+  `<svg class="icon" aria-hidden="true"><use href="./assets/icons/bootstrap.svg?v=5.2.2#${name}"></use></svg>`;
 
 const subjectIcons = new Map(Object.entries({
   fiscal: "calculator", estatistica: "bar-chart", tecnologia: "laptop", historia: "clock-history",

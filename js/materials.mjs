@@ -1,5 +1,5 @@
 // Generated from assets/genshin/manifest.json.
-import { mealGoal } from "./campaign.mjs?v=5.2.0";
+import { mealGoal } from "./campaign.mjs?v=5.2.2";
 export const materials = {
   "escoffier": {
     "name": "Escoffier",

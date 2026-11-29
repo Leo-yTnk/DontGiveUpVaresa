@@ -1,8 +1,8 @@
-import { bootstrapIcon, subjectIcon } from "./ui.mjs?v=5.1.2";
-import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.0.0";
+import { bootstrapIcon, subjectIcon } from "./ui.mjs?v=5.2.2";
+import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.2.2";
 import { safeText as e } from "./core.mjs";
 import { bookGeometry, bookSeam, bookStrip } from "./book-geometry.mjs?v=5.1.3";
-import { learningBank } from "./mastery.mjs";
+import { learningBank } from "./mastery.mjs?v=5.2.2";
 
 const chapters = {
   juridico: [

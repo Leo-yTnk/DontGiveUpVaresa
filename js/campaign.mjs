@@ -1,7 +1,7 @@
 import { acts } from "../data/atos.mjs";
-import { correct } from "./learning.mjs?v=5.2.0";
-import { learningBank } from "./mastery.mjs";
-import { notebookLesson } from "./notebook.mjs";
+import { correct } from "./learning.mjs?v=5.2.2";
+import { learningBank } from "./mastery.mjs?v=5.2.2";
+import { notebookLesson } from "./notebook.mjs?v=5.2.2";
 
 export const actNames = ["Leitura", "Prática", "Revisão", "Teste final"];
 export const numerals = ["I", "II", "III", "IV"];

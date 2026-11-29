@@ -1,12 +1,12 @@
-import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=4.4.0";
-import { bootstrapIcon, explanation, progressMeter, subjectIcon } from "./ui.mjs?v=5.1.2";
+import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=5.2.2";
+import { bootstrapIcon, explanation, progressMeter, subjectIcon } from "./ui.mjs?v=5.2.2";
 import { safeText as e } from "./core.mjs";
-import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.2.0";
-import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.2.0";
-import { examPriority, shortDate } from "./recovery.mjs?v=5.2.0";
-import { actNames, numerals, questions, runFor, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion } from "./campaign.mjs?v=5.2.0";
-import { hintLevels, learningBank, skillEvidence } from "./mastery.mjs";
-import { studyDay, track } from "./learning.mjs?v=5.2.0";
+import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.2.2";
+import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.2.2";
+import { examPriority, shortDate } from "./recovery.mjs?v=5.2.2";
+import { actNames, numerals, questions, runFor, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion } from "./campaign.mjs?v=5.2.2";
+import { hintLevels, learningBank, skillEvidence } from "./mastery.mjs?v=5.2.2";
+import { studyDay, track } from "./learning.mjs?v=5.2.2";
 
 const link = (target, label, secondary = false) => `<a class="button${secondary ? " button--secondary" : ""}" href="${target}">${e(label)}</a>`;
 const button = (key, move, label) => `<button type="button" class="button" data-move="${move}" data-mission="${key}">${e(label)}</button>`;

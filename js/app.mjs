@@ -1,17 +1,17 @@
-import { captureMotion, playActOpening, playDisclosure, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.1.3";
-import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.2.0";
-import { missions, inventory, applyMove, runFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.2.0";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.2.0-learning";
-import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.2.0";
+import { captureMotion, playActOpening, playDisclosure, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.2.2";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.2.2";
+import { missions, inventory, applyMove, runFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.2.2";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.2.2";
+import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.2.2";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
-import { recoveryPage, recoverySchedule, shortDate, timeLabel } from "./recovery.mjs?v=5.2.0";
-import { bootstrapIcon, btn, heading, progressMeter, explanation, subjectIcon } from "./ui.mjs?v=5.1.2";
+import { recoveryPage, recoverySchedule, shortDate, timeLabel } from "./recovery.mjs?v=5.2.2";
+import { bootstrapIcon, btn, heading, progressMeter, explanation, subjectIcon } from "./ui.mjs?v=5.2.2";
 import {
   catalog, correct, dailyPlan, emptyJournal, isObjective, marks,
   nextReviewDate, preparation, questProgress, questionsForRecall, recordAttempt, reviewItems, studyDay, track,
-} from "./learning.mjs?v=5.2.0";
+} from "./learning.mjs?v=5.2.2";
 import { materials } from "../data/materiais-2026.mjs";
 
 const main = document.querySelector("main");
