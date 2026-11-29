@@ -1,7 +1,7 @@
 import { safeText as e } from "./core.mjs";
-import { actNames, inventory, numerals, runFor, score } from "./campaign.mjs?v=5.0.0";
-import { marksFor, preparation, recommend, studyDay, upcoming } from "./learning.mjs?v=4.2.0";
-import { formatMark, shortDate, timeLabel, recoveryReport, recoveryResults } from "./recovery.mjs?v=5.0.0";
+import { actNames, inventory, numerals, runFor, score } from "./campaign.mjs?v=5.1.4";
+import { marksFor, preparation, recommend, studyDay, upcoming } from "./learning.mjs?v=5.1.4";
+import { formatMark, shortDate, timeLabel, recoveryReport, recoveryResults } from "./recovery.mjs?v=5.1.4";
 import { bootstrapIcon, heading, progressMeter, row } from "./ui.mjs?v=5.1.2";
 
 export const missionLink = mission => "#missoes/" + mission.key;
@@ -25,7 +25,7 @@ export function nextMission(all, journal, subjects, profile, now = new Date()) {
 
 export function journey(all, journal, subjects, profile, now = new Date()) {
   const next = nextMission(all, journal, subjects, profile, now);
-  const nextExam = upcoming(now)[0];
+  const nextExam = upcoming(now, new Set(subjects.map(({ id }) => id)))[0];
   const subject = subjects.find(item => item.id === nextExam?.subject);
   const target = subject ? marksFor(subject, profile).min : null;
   const { won, level } = inventory(all, journal);

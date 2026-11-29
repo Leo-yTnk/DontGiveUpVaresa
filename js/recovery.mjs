@@ -1,6 +1,6 @@
 import { breaks, schoolDays } from "../data/recuperacao-2026.mjs";
 import { safeText as e } from "./core.mjs";
-import { examTime, marks, marksFor, preparation, studyDay, upcoming } from "./learning.mjs?v=4.2.0";
+import { examTime, marks, marksFor, preparation, studyDay, upcoming } from "./learning.mjs?v=5.1.4";
 import { heading, row } from "./ui.mjs?v=5.1.2";
 
 export const shortDate = (date) => date.slice(5).split("-").reverse().join("/");
@@ -11,7 +11,7 @@ export const formatMark = (number) => number == null ? "—" :
   new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(number);
 
 export function examPriority(subject, profile, now = new Date()) {
-  if (!subject.exam || !marks.has(subject.id) || examTime(subject.exam) < now) return "";
+  if (!subject.exam || examTime(subject.exam) < now) return "";
   const days = (Date.parse(subject.exam.date) - Date.parse(studyDay(now))) / 864e5;
   return days <= 2 || (marksFor(subject, profile).min ?? 0) >= 7 ? "Prioridade alta" : "Recuperação";
 }
@@ -19,10 +19,10 @@ export function examPriority(subject, profile, now = new Date()) {
 export function recoverySchedule(mode, subjects, profile, journal, { legacy = false, now = new Date() } = {}) {
   const onlyExams = mode === "provas";
   const today = studyDay(now);
-  const next = upcoming(now)[0];
   const bySubject = new Map(subjects.map(subject => [subject.id, subject]));
+  const next = upcoming(now, bySubject)[0];
   const days = schoolDays.map(({ date, entries }) => {
-    const items = onlyExams ? entries.filter(item => item.type === "Prova") :
+    const items = onlyExams ? entries.filter(item => item.type === "Prova" && bySubject.has(item.subject)) :
       [...entries, ...breaks.filter(({ start }) => entries.some(entry => entry.start > start))]
         .sort((a, b) => a.start.localeCompare(b.start));
     if (!items.length) return "";
@@ -31,7 +31,7 @@ export function recoverySchedule(mode, subjects, profile, journal, { legacy = fa
       const exam = item.type === "Prova";
       const subject = bySubject.get(item.subject);
       const label = [!onlyExams && item.type, timeLabel(item), !onlyExams && item.period + "ª aula", item.room].filter(Boolean).join(" · ");
-      const target = exam && subject && marks.has(subject.id) ? marksFor(subject, profile).min : null;
+      const target = exam && subject ? marksFor(subject, profile).min : null;
       const preparationLabel = exam && subject?.topics.length ? preparation(journal, subject, profile) : "";
       const priority = exam && subject ? examPriority(subject, profile, now) : "";
       return `<li class="schedule-event"${exam ? " data-exam" : ""}>

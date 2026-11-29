@@ -18,7 +18,7 @@ export const examTime = (exam) => new Date(exam.date + "T" + exam.start + ":00-0
 export const upcoming = (now, ids = marks) => exams.filter((exam) => ids.has(exam.subject) && examTime(exam) >= now);
 export const emptyJournal = () => ({ version: 1, sessions: {}, attempts: [], completed: [], active: null });
 
-export function catalog(profile) {
+export function catalog(profile, { includeAll = false } = {}) {
   const list = Object.entries(disciplines).map(([id, name]) => {
     const guide = studyGuides[id];
     const topics = (guide?.sections ?? []).map((section, index) => {
@@ -47,8 +47,7 @@ export function catalog(profile) {
     });
     return { id, name, guide, exam: exams.find((exam) => exam.subject === id), topics };
   });
-  if (!profile || profile.isDemo) return list;
-  for (const original of profile.subjects ?? []) {
+  for (const original of (profile?.isDemo ? [] : profile?.subjects ?? [])) {
     const id = schoolSubject(original.name) ?? "local-" + original.id;
     let subject = list.find((item) => item.id === id);
     if (!subject) {
@@ -75,7 +74,10 @@ export function catalog(profile) {
       else subject.topics.push({ key: "local-" + original.id + "-" + index, title, notes: [], questions });
     });
   }
-  return list;
+  return includeAll ? list : list.filter((subject) => {
+    const { ma } = marksFor(subject, profile);
+    return ma != null && ma < 7;
+  });
 }
 
 export function marksFor(subject, profile) {
@@ -115,7 +117,7 @@ export function preparation(journal, subject, profile) {
 
 export function recommend(journal, subjects, profile, now = new Date()) {
   const day = studyDay(now);
-  const live = new Set(upcoming(now).map((exam) => exam.subject));
+  const live = new Set(upcoming(now, new Set(subjects.map(({ id }) => id))).map((exam) => exam.subject));
   const completedToday = new Set(journal.completed.filter((session) => session.date === day && ["lesson", "recall"].includes(session.mode)).flatMap((session) => session.topics));
   const recent = journal.completed.filter((session) => session.date === day).at(-1);
   const candidates = subjects.flatMap((subject) => {

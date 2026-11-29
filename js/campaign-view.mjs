@@ -2,9 +2,9 @@ import { materials, ascensions, materialBundle, materialInventory } from "./mate
 import { bootstrapIcon, explanation, progressMeter } from "./ui.mjs?v=5.1.2";
 import { safeText as e } from "./core.mjs";
 import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.1.3";
-import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.1.2";
-import { examPriority, shortDate } from "./recovery.mjs?v=5.0.0";
-import { actNames, numerals, questions, runFor, reward, inventory, passMark, score } from "./campaign.mjs?v=5.0.0";
+import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.1.4";
+import { examPriority, shortDate } from "./recovery.mjs?v=5.1.4";
+import { actNames, numerals, questions, runFor, reward, inventory, passMark, score } from "./campaign.mjs?v=5.1.4";
 
 const link = (target, label, secondary = false) => `<a class="button${secondary ? " button--secondary" : ""}" href="${target}">${e(label)}</a>`;
 const button = (key, move, label) => `<button type="button" class="button" data-move="${move}" data-mission="${key}">${e(label)}</button>`;

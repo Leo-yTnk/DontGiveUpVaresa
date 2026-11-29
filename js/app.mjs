@@ -1,17 +1,17 @@
 import { captureMotion, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.1.3";
-import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.1.2";
-import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=5.0.0";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.1.3";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.1.4";
+import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=5.1.4";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.1.4";
 import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.1.3";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
-import { recoveryPage, recoverySchedule, shortDate, timeLabel } from "./recovery.mjs?v=5.0.0";
+import { recoveryPage, recoverySchedule, shortDate, timeLabel } from "./recovery.mjs?v=5.1.4";
 import { bootstrapIcon, btn, heading, progressMeter, explanation } from "./ui.mjs?v=5.1.2";
 import {
   catalog, correct, dailyPlan, emptyJournal, isObjective, marks,
   nextReviewDate, preparation, questProgress, questionsForRecall, recordAttempt, reviewItems, studyDay, track,
-} from "./learning.mjs?v=4.2.0";
+} from "./learning.mjs?v=5.1.4";
 import { materials } from "../data/materiais-2026.mjs";
 
 const main = document.querySelector("main");
@@ -435,8 +435,9 @@ function exportData() {
 function validateJournal(value, importedProfile) {
   if (value?.version !== 1 || !value.sessions || Array.isArray(value.sessions) ||
       !Array.isArray(value.completed) || !Array.isArray(value.attempts)) throw Error("Backup de estudo incompatível.");
-  validateCampaign(value.campaign, catalog(importedProfile));
-  const byId = new Map(catalog(importedProfile).map((subject) => [subject.id, subject]));
+  const importedSubjects = catalog(importedProfile, { includeAll: true });
+  validateCampaign(value.campaign, importedSubjects);
+  const byId = new Map(importedSubjects.map((subject) => [subject.id, subject]));
   for (const [key, session] of Object.entries(value.sessions)) {
     const subject = byId.get(session?.sid);
     const ids = new Set(subject?.topics.flatMap((topic) => topic.questions.map((question) => question.key)));
@@ -478,7 +479,7 @@ async function importData(file) {
   } else throw Error("Tipo de arquivo incompatível.");
   if (data.kind !== "questions" && !confirm("Restaurar os dados do arquivo neste aparelho? Exporte o diário atual se quiser guardar uma cópia.")) return;
   if (nextJournal === journal) {
-    const incoming = new Map(catalog(nextProfile).map((subject) => [subject.id, subject]));
+    const incoming = new Map(catalog(nextProfile, { includeAll: true }).map((subject) => [subject.id, subject]));
     nextJournal = structuredClone(journal);
     for (const [id, session] of Object.entries(nextJournal.sessions)) {
       const subject = incoming.get(session.sid);

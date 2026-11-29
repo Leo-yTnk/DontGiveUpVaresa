@@ -1,5 +1,5 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "5.1.3";
+  cacheName = prefix + "5.1.4";
 const files = [
   "./",
   "./index.html",
@@ -8,11 +8,11 @@ const files = [
   "./style.css?v=5.1.2",
   "./assets/css/event.css?v=5.0.0",
   "./manifest.webmanifest",
-  "./js/app.mjs?v=5.1.3",
+  "./js/app.mjs?v=5.1.4",
   "./js/motion.mjs?v=5.1.3",
-  "./js/journal-view.mjs?v=5.1.2",
-  "./js/recovery.mjs?v=5.0.0",
-  "./js/learning.mjs?v=4.2.0",
+  "./js/journal-view.mjs?v=5.1.4",
+  "./js/recovery.mjs?v=5.1.4",
+  "./js/learning.mjs?v=5.1.4",
   "./data/pratica-2026.mjs?v=3.0.0",
   "./data/materiais-2026.mjs",
   "./data/recuperacao-2026.mjs",
@@ -21,8 +21,8 @@ const files = [
   "./js/ui.mjs?v=5.1.2",
   "./js/book.mjs?v=5.1.3",
   "./js/book-geometry.mjs?v=5.1.3",
-  "./js/campaign.mjs?v=5.0.0",
-  "./js/campaign-view.mjs?v=5.1.3",
+  "./js/campaign.mjs?v=5.1.4",
+  "./js/campaign-view.mjs?v=5.1.4",
   "./js/materials.mjs?v=4.4.0",
   "./assets/genshin/manifest.json",
   "./assets/genshin/escoffier.png",
@@ -63,7 +63,7 @@ self.addEventListener("install", (event) =>
     caches
       .open(cacheName)
       .then((cache) =>
-        cache.addAll(files.map((file) => new Request(file, { cache: file === "./" || file === "./index.html" ? "reload" : "default" }))),
+        cache.addAll(files.map((file) => new Request(file, { cache: "reload" }))),
       )
       .then(() => self.skipWaiting()),
   ),
