@@ -1,4 +1,4 @@
-import { captureMotion, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.1.3";
+import { captureMotion, playActOpening, playDisclosure, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.1.3";
 import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.2.0";
 import { missions, inventory, applyMove, runFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.2.0";
 import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.2.0-learning";
@@ -7,7 +7,7 @@ import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
 import { recoveryPage, recoverySchedule, shortDate, timeLabel } from "./recovery.mjs?v=5.2.0";
-import { bootstrapIcon, btn, heading, progressMeter, explanation } from "./ui.mjs?v=5.1.2";
+import { bootstrapIcon, btn, heading, progressMeter, explanation, subjectIcon } from "./ui.mjs?v=5.1.2";
 import {
   catalog, correct, dailyPlan, emptyJournal, isObjective, marks,
   nextReviewDate, preparation, questProgress, questionsForRecall, recordAttempt, reviewItems, studyDay, track,
@@ -43,8 +43,6 @@ const sessionUrl = (session) => "#estudar/" + session.sid + "/" + session.key;
 const topicUrl = (sid, key, recall = false) => sessionUrl({ sid, key }) +
   (recall ? "/relembrar" : journal.sessions[key]?.phase === "done" ? "/novo" : "");
 const planUrl = ({ subject, topic, recall }) => topicUrl(subject.id, topic.key, recall);
-const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#${name}"></use></svg>`;
-const sigil = () => '<img src="./assets/sigil.svg" alt="" width="28" height="28">';
 const back = (href, label) => `<a href="${href}" class="text-link back-link">${bootstrapIcon("arrow-left")} ${e(label)}</a>`;
 const action = (href, label) => `<a href="${href}" class="button">${e(label)}</a>`;
 const share = (id) => ` data-shared="${e(id)}"`;
@@ -134,7 +132,7 @@ function libraryView() {
     const practiced = new Set(journal.completed.filter((entry) => entry.sid === subject.id && entry.total > 0)
       .flatMap((entry) => entry.topics));
     return `<a class="study-entry" href="#estudar/${e(subject.id)}">
-      <span class="domain-emblem" aria-hidden="true">${subject.topics.length ? sigil() : icon("book-open")}</span>
+      <span class="domain-emblem">${subjectIcon(subject.id)}</span>
       <span><strong${share("subject-" + subject.id)}>${e(subject.name)}</strong><small>${subject.topics.length ?
         practiced.size + " de " + subject.topics.length + " tópicos praticados" : "Material pendente"}</small></span>
     </a>`;
@@ -174,7 +172,7 @@ function subjectView(subject) {
   const reviewCount = reviewItems(journal, subject, profile).length;
   const canSimulate = subject.topics.some((topic) => topic.questions.some(isObjective));
   return back("#estudar", "Domínios") + `<div class="study-column lesson-panel">
-    <header class="chapter-heading"><h1${share("subject-" + subject.id)}>${e(subject.name)}</h1>
+    <header class="chapter-heading"><h1 class="subject-title"${share("subject-" + subject.id)}>${subjectIcon(subject.id)}${e(subject.name)}</h1>
       ${subject.exam ? `<p class="muted">Prova em ${shortDate(subject.exam.date)} · ${timeLabel(subject.exam)}</p>` : ""}
     </header>
     ${subject.guide ? `<p>${e(subject.guide.preparation)}</p>` : ""}
@@ -263,7 +261,7 @@ function finishView(session, topic) {
   const earned = questProgress(journal).rewards.get(run.id) ?? 0;
   const revisit = nextReviewDate(journal, session);
   return `<div class="answer-feedback milestone" data-result="correct"><h2>Missão concluída!</h2>
-    ${earned ? `<span class="xp-badge">${sigil()} +${earned} XP</span>` : ""}
+    ${earned ? `<span class="xp-badge">${bootstrapIcon("check2-circle")} +${earned} XP</span>` : ""}
     <p>${e(topic?.title ?? (session.mode === "exam" ? "Simulado" : "Revisão de erros"))}</p>
     <p>${run.total ? `<strong>${run.correct} de ${run.total}</strong> respostas acertadas na primeira tentativa${run.self ? " · inclui autocorreção" : ""}.` :
       "Leitura concluída. Ainda sem exercícios avaliados neste tópico."}</p>
@@ -355,6 +353,7 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
     previousMission?.closest("details")?.setAttribute("open", "");
   }
   const before = animate && captureMotion(view);
+  const previousAct = view.querySelector("[data-act-scene]")?.dataset.actScene;
   route = { ...next, restart: false, practice: false };
   displayedHash = hash;
   main.dataset.area = next.area;
@@ -367,6 +366,8 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
   main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? pageScroll.get(hash) ?? 0;
   if (focus) (view.querySelector("[data-phase-focus], .phase-label") ?? view.querySelector("h1"))?.focus({ preventScroll: true });
   if (before) playMotion(view, before);
+  const act = view.querySelector("[data-act-scene]");
+  if (act && act.dataset.actScene !== previousAct) playActOpening(act);
 }
 
 function stashScroll() {
@@ -438,7 +439,7 @@ function validateJournal(value, importedProfile) {
   if (value?.version !== 1 || !value.sessions || Array.isArray(value.sessions) ||
       !Array.isArray(value.completed) || !Array.isArray(value.attempts)) throw Error("Backup de estudo incompatível.");
   if (value.studyMinutes !== undefined && ![15, 30, 45, 60].includes(value.studyMinutes)) throw Error("Tempo de estudo incompatível.");
-  const importedSubjects = catalog(importedProfile, { includeAll: true });
+  const importedSubjects = catalog(importedProfile, { includeAll: true, includeRemoved: true });
   validateCampaign(value.campaign, importedSubjects);
   const byId = new Map(importedSubjects.map((subject) => [subject.id, subject]));
   for (const [key, session] of Object.entries(value.sessions)) {
@@ -587,7 +588,10 @@ async function campaignMove(key, action, value = "", assisted = false) {
   finally { moving = false; }
 }
 
+let activatedDetails;
 view.addEventListener("click", (event) => {
+  const summary = event.target.closest("summary");
+  if (summary?.parentElement.matches("details")) activatedDetails = summary.parentElement;
   const move = event.target.closest("[data-move]");
   if (move) { campaignMove(move.dataset.mission, move.dataset.move); return; }
   const button = event.target.closest("[data-a]");
@@ -635,6 +639,10 @@ view.addEventListener("change", (event) => {
 });
 
 view.addEventListener("toggle", (event) => {
+  if (event.target === activatedDetails) {
+    activatedDetails = undefined;
+    playDisclosure(event.target);
+  }
   if (event.target.open && event.target.matches(".lesson-hint, .lesson-consult")) {
     const form = event.target.closest("#act-answer");
     if (form) form.dataset.assisted = "true";
@@ -694,3 +702,4 @@ subjects = catalog(profile);
 campaign = missions(subjects);
 render(parseRoute(location.hash));
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+

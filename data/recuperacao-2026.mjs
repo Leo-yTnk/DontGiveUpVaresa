@@ -2,7 +2,6 @@ export const disciplines = {
   fiscal: "Contabilidade Fiscal",
   estatistica: "Estatística",
   tecnologia: "Tecnologias digitais",
-  varejo: "Gestão de Varejo",
   historia: "História",
   portugues: "Língua Portuguesa",
   geografia: "Geografia",
@@ -29,10 +28,10 @@ const slots = [
 
 // Each row follows the eight class periods in the coordination schedule.
 export const schoolDays = [
-  ["2026-11-27", ["fiscal", "estatistica", "tecnologia", "varejo", "historia", "portugues", "geografia"]],
-  ["2026-11-30", ["varejo", "jogos", "portugues", "ciencias", "juridico", "juridico!", "ingles", "historia!"]],
+  ["2026-11-27", ["fiscal", "estatistica", "tecnologia", null, "historia", "portugues", "geografia"]],
+  ["2026-11-30", [null, "jogos", "portugues", "ciencias", "juridico", "juridico!", "ingles", "historia!"]],
   ["2026-12-01", ["processos", "estatistica!", "tecnologia!", "jogos!", "ciencias", "matematica", "matematica", "portugues"]],
-  ["2026-12-02", ["varejo!", "portugues!", "educacao", "economia", "ingles!", "matematica", "geografia!"]],
+  ["2026-12-02", [null, "portugues!", "educacao", "economia", "ingles!", "matematica", "geografia!"]],
   ["2026-12-03", ["economia!", "fiscal", "matematica", null, "educacao!", "ciencias!"]],
   ["2026-12-04", ["processos!", "matematica!", "fiscal!"]],
 ].map(([date, classes]) => ({
@@ -57,7 +56,6 @@ export const recoveryMarks = [
   ["matematica", 4.36],
   ["estatistica", 5.06],
   ["economia", 5.57],
-  ["varejo", 5.75],
   ["processos", 6.56],
   ["ingles", 6.62],
   ["fiscal", 6.64],
@@ -71,10 +69,13 @@ export const breaks = [
   { start: "11:40", end: "12:40", title: "Almoço" },
 ];
 
-const normalize = (name) => name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const normalize = (name) => name.trim().normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+export const isRemovedSubject = (name) => /\bgestao (?:de|do) varejo\b/.test(normalize(name));
 export function schoolSubject(name) {
   const normalized = normalize(name);
   if (normalized.includes("contabilidade fiscal")) return "fiscal";
   if (normalized.includes("economia e matematica financeira") || normalized.includes("economia e mercado de capitais")) return "economia";
+  if (normalized === "gpe") return "processos";
   return Object.keys(disciplines).find((id) => normalize(disciplines[id]) === normalized);
 }
+

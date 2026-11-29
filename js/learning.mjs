@@ -1,9 +1,10 @@
 import { extraQuestions } from "../data/desafios.mjs";
 import { annual, grade } from "./core.mjs";
-import { disciplines, recoveryMarks, schoolEvents, schoolSubject } from "../data/recuperacao-2026.mjs";
+import { disciplines, isRemovedSubject, recoveryMarks, schoolEvents, schoolSubject } from "../data/recuperacao-2026.mjs";
 import { studyGuides } from "../data/resumos-2026.mjs";
 import { examples, practice, transfer } from "../data/pratica-2026.mjs?v=3.0.0";
 import { learningBank, reviewSchedule, skillEvidence } from "./mastery.mjs";
+import { notebookGuides } from "./notebook.mjs";
 
 export const timeZone = "America/Sao_Paulo";
 const dateFormat = new Intl.DateTimeFormat("sv-SE", { timeZone });
@@ -19,8 +20,13 @@ export const examTime = (exam) => new Date(exam.date + "T" + exam.start + ":00-0
 export const upcoming = (now, ids = marks) => exams.filter((exam) => ids.has(exam.subject) && examTime(exam) >= now);
 export const emptyJournal = () => ({ version: 1, sessions: {}, attempts: [], completed: [], active: null });
 
-export function catalog(profile, { includeAll = false } = {}) {
+export function catalog(profile, { includeAll = false, includeRemoved = false } = {}) {
   const list = Object.entries(disciplines).map(([id, name]) => {
+    const notebook = notebookGuides[id];
+    if (notebook) {
+      return { id, name, guide: notebook, exam: exams.find(exam => exam.subject === id),
+        topics: notebook.sections.map(topic => ({ ...topic, questions: [...topic.questions] })) };
+    }
     const guide = studyGuides[id];
     const topics = (guide?.sections ?? []).map((section, index) => {
       const [prompt, options, solution] = practice[id][index];
@@ -51,7 +57,9 @@ export function catalog(profile, { includeAll = false } = {}) {
     return { id, name, guide, exam: exams.find((exam) => exam.subject === id), topics };
   });
   for (const original of (profile?.isDemo ? [] : profile?.subjects ?? [])) {
-    const id = schoolSubject(original.name) ?? "local-" + original.id;
+    const removed = isRemovedSubject(original.name);
+    if (removed && !includeRemoved) continue;
+    const id = removed ? "varejo" : schoolSubject(original.name) ?? "local-" + original.id;
     let subject = list.find((item) => item.id === id);
     if (!subject) {
       subject = { id, name: original.name, topics: [] };
@@ -92,6 +100,7 @@ export const isObjective = (question) => Boolean(question.options || question.nu
 
 export function correct(question, answer) {
   if (question.options) return answer === question.answer;
+  if (question.spelling) return answer.trim().normalize("NFC").toLowerCase() === question.answer.toLowerCase();
   if (question.short) return norm(answer).replace(/[.!?]+$/, "") === norm(question.answer);
   if (!question.numeric) return null;
   const decimal = (value) => /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value.trim());
@@ -260,3 +269,4 @@ export function questionsForRecall(journal, topic, profile, day = studyDay()) {
   const applied = topic.questions.find((question) => question.key === topic.key + "-apply");
   return [...new Set([...(applied ? [applied] : []), ...pending, ...(!pending.length && !applied ? topic.questions : [])])];
 }
+

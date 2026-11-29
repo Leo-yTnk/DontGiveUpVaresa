@@ -8,7 +8,7 @@ import { learningBank, reviewSchedule, skillEvidence } from "../js/mastery.mjs";
 const subjects = catalog();
 const all = missions(subjects);
 
-test("as 17 missões retomam o diagnóstico, consolidam em outra questão e liberam uma receita após o teste", () => {
+test("as missões retomam o diagnóstico, consolidam em outra questão e liberam uma receita após o teste", () => {
   for (const m of all) {
     const journal = emptyJournal();
     let run = blankRun();

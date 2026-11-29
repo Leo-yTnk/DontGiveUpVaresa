@@ -1,10 +1,13 @@
 import { learningContent } from "../data/aprendizagem-2026.mjs";
 import { assessment, conceptExtensions } from "../data/trilha-2026.mjs";
+import { notebookLesson } from "./notebook.mjs";
 
 const intervals = [1, 3, 7, 14];
 const dayMs = 864e5;
 
 export function learningBank(key) {
+  const lesson = notebookLesson(key);
+  if (lesson) return lesson.bank;
   const row = learningContent[key];
   if (!row) return null;
   const [prerequisite, diagnostic, review, retention, writing] = row;
@@ -77,3 +80,4 @@ export function hintLevels(question, topic) {
     question.solution ?? question.answer,
   ];
 }
+

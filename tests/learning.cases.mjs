@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { schoolEvents } from "../data/recuperacao-2026.mjs";
 import {
   catalog, correct, dailyPlan, emptyJournal, examTime, exams, marksFor, preparation,
   recommend, recordAttempt, reviewItems, studyDay, upcoming,
@@ -70,4 +71,11 @@ test("mantém questões, notas e tentativas compatíveis com o perfil legado", (
   assert.equal(marksFor(math, original).final, 6.18);
   assert.deepEqual(reviewItems(emptyJournal(), math, original), [legacy]);
   assert.equal(catalog({ ...original, isDemo: true }).flatMap((item) => item.topics).some((item) => item.title === "Radicais"), false);
+});
+test("remove Varejo do catálogo e da grade sem deslocar Português", () => {
+  const profile = { subjects: [{ id: "antigo", name: "Gestão de Varejo", official: 5.75 }] };
+  assert.ok(!catalog(profile, { includeAll: true }).some(subject => subject.id === "varejo"));
+  assert.ok(!schoolEvents.some(event => event.subject === "varejo"));
+  const portugues = schoolEvents.find(event => event.subject === "portugues" && event.type === "Prova");
+  assert.equal(portugues.start, "07:50");
 });

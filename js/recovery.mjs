@@ -1,7 +1,7 @@
-import { breaks, schoolDays } from "../data/recuperacao-2026.mjs";
+import { breaks, isRemovedSubject, schoolDays } from "../data/recuperacao-2026.mjs";
 import { safeText as e } from "./core.mjs";
 import { examTime, marks, marksFor, preparation, studyDay, upcoming } from "./learning.mjs?v=5.2.0";
-import { heading, row } from "./ui.mjs?v=5.1.2";
+import { heading, row, subjectIcon } from "./ui.mjs?v=5.1.2";
 
 export const shortDate = (date) => date.slice(5).split("-").reverse().join("/");
 export const fullDate = (date) => new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" })
@@ -35,7 +35,7 @@ export function recoverySchedule(mode, subjects, profile, journal, { legacy = fa
       const preparationLabel = exam && subject?.topics.length ? preparation(journal, subject, profile) : "";
       const priority = exam && subject ? examPriority(subject, profile, now) : "";
       return `<li class="schedule-event"${exam ? " data-exam" : ""}>
-        <div class="schedule-subject"><strong>${e(item.title)}</strong><small>${e(label)}</small>
+        <div class="schedule-subject"><strong class="subject-title">${subjectIcon(item.subject)}${e(item.title)}</strong><small>${e(label)}</small>
           ${priority || preparationLabel ? `<small>${[priority, preparationLabel].filter(Boolean).map(e).join(" · ")}</small>` : ""}</div>
         ${target == null ? "" : `<div class="schedule-target"><small>Meta na prova</small><strong>${formatMark(target)}</strong></div>`}
         ${exam && subject?.topics.length ? `<a href="#estudar/${e(item.subject)}" class="text-link">Estudar</a>` : ""}
@@ -45,10 +45,11 @@ export function recoverySchedule(mode, subjects, profile, journal, { legacy = fa
       <summary><time datetime="${date}">${e(fullDate(date))}</time></summary>
       <ul>${rows}</ul></details>`;
   }).join("");
+  const archived = (profile?.isDemo ? [] : profile?.events ?? []).filter(event => !isRemovedSubject(event.title));
   const tests = legacy ? "#recuperacoes/provas" : "#cronograma";
   const full = legacy ? "#recuperacoes/cronograma" : "#cronograma/grade";
   return `${next ? `<section class="schedule-next">
-      <p class="eyebrow">Próxima prova de recuperação</p><h2>${e(next.title)}</h2>
+      <p class="eyebrow">Próxima prova de recuperação</p><h2 class="subject-title">${subjectIcon(next.subject)}${e(next.title)}</h2>
       <p>${e(fullDate(next.date))} · ${e(timeLabel(next))}</p>
       ${bySubject.get(next.subject)?.topics.length ? `<a class="button" href="#estudar/${e(next.subject)}">Preparar para a prova</a>` : ""}
     </section>` : ""}
@@ -62,8 +63,8 @@ export function recoverySchedule(mode, subjects, profile, journal, { legacy = fa
         subject.topics.map(topic => topic.title).join(" · ") || "Conteúdo ainda sem material",
         `<a class="text-link" href="#estudar/${e(subject.id)}">Abrir matéria</a>`)).join("")}
     </details>
-    ${!profile?.isDemo && profile?.events?.length ? `<details class="fold"><summary>Registros do calendário anterior</summary>
-      ${[...profile.events].sort((a, b) => a.date.localeCompare(b.date)).map(event => row(event.title, shortDate(event.date))).join("")}
+    ${archived.length ? `<details class="fold"><summary>Registros do calendário anterior</summary>
+      ${archived.sort((a, b) => a.date.localeCompare(b.date)).map(event => row(event.title, shortDate(event.date))).join("")}
     </details>` : ""}
     <p class="muted">Fonte da grade: coordenação. O edital de Jurídico indica dezembro de forma geral. A grade informa aula e prova em 30/11.</p>`;
 }
@@ -76,7 +77,7 @@ export function recoveryReport(subjects, profile, journal) {
   const rows = report.map((subject) => {
     const { ma, min, final } = marksFor(subject, profile);
     const required = min == null ? "—" : ma >= 7 && !marks.has(subject.id) ? "Aprovado por média" : formatMark(min);
-    return `<tr><th scope="row"><a href="#estudar/${e(subject.id)}">${e(subject.name)}</a></th>
+    return `<tr><th scope="row"><a href="#estudar/${e(subject.id)}" class="subject-title">${subjectIcon(subject.id)}${e(subject.name)}</a></th>
       <td>${formatMark(ma)}</td><td><strong>${required}</strong></td>
       ${officialResults ? `<td>${formatMark(subject.official?.rf)}</td><td>${formatMark(final)}</td>` : ""}</tr>`;
   }).join("");
@@ -117,3 +118,4 @@ export function recoveryPage(mode, subjects, profile, journal) {
     </nav>${tab === "notas" ? recoveryReport(subjects, profile, journal) : tab === "cronograma" ?
       recoverySchedule(mode, subjects, profile, journal, { legacy: true }) : recoveryResults(subjects, profile, journal)}`;
 }
+

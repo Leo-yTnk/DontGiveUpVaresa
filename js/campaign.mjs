@@ -1,6 +1,7 @@
 import { acts } from "../data/atos.mjs";
 import { correct } from "./learning.mjs?v=5.2.0";
 import { learningBank } from "./mastery.mjs";
+import { notebookLesson } from "./notebook.mjs";
 
 export const actNames = ["Leitura", "Prática", "Revisão", "Teste final"];
 export const numerals = ["I", "II", "III", "IV"];
@@ -12,11 +13,14 @@ const artifacts = ["Flor da Horta", "Pluma da Colheita", "Ampulheta de Cobre", "
 const talents = ["Ataque normal", "Habilidade elemental", "Supremo"];
 
 export function missions(subjects) {
-  return subjects.flatMap(subject => subject.topics.filter(topic => Object.hasOwn(acts, topic.key))
+  const ordered = subjects.flatMap(subject => subject.topics.filter(topic => Object.hasOwn(acts, topic.key) || notebookLesson(topic.key))
     .map(topic => ({ subject, topic })))
     .sort((a,b) => (a.subject.exam?.date ?? "").localeCompare(b.subject.exam?.date ?? "") ||
-      a.subject.name.localeCompare(b.subject.name, "pt-BR") || a.topic.key.localeCompare(b.topic.key))
-    .map((mission, index) => ({ ...mission, index, key: mission.topic.key }));
+      a.subject.name.localeCompare(b.subject.name, "pt-BR") || a.topic.key.localeCompare(b.topic.key, "pt-BR", { numeric: true }));
+  const legacy = ordered.filter(({ topic }) => Object.hasOwn(acts, topic.key));
+  const added = ordered.filter(({ topic }) => notebookLesson(topic.key));
+  const rewardOrder = new Map([...legacy, ...added].map(({ topic }, index) => [topic.key, index]));
+  return ordered.map((mission, index) => ({ ...mission, index, key: mission.topic.key, rewardIndex: rewardOrder.get(mission.topic.key) }));
 }
 
 export const blankRun = () => ({ phase: 0, practice: [], final: [], lastFinal: [], tries: 0, fed: false });
@@ -26,7 +30,7 @@ export const score = (answers) => answers.filter(answer => answer.ok).length;
 
 export function questions(mission, final, round = 0) {
   const { key, topic, index } = mission;
-  const [extra, ...test] = acts[key];
+  const [extra, ...test] = acts[key] ?? notebookLesson(key).acts;
   const base = final ? [topic.questions.find(q => q.key === key + "-apply"), ...test] :
     [topic.questions.find(q => q.key === key + "-check"), extra];
   const added = topic.questions.filter(question => question.challenge);
@@ -156,15 +160,19 @@ export function reward(index) {
     kind === 1 ? "Catalisador da Colheita" : talents[Math.floor(index / 3) % talents.length];
   return { dish: dishes[index % dishes.length], item, kind };
 }
+// Existing diaries reach level 90 after the original number of meals.
+export const mealGoal = Object.keys(acts).length;
+
 export function inventory(all, journal) {
   const won = all.filter(m => runFor(journal, m.key).phase === 4);
   const stocked = won.filter(m => !runFor(journal, m.key).fed);
   const fed = won.length - stocked.length;
-  const level = all.length ? Math.min(90, 1 + Math.floor(89 * fed / all.length)) : 1;
+  const goal = Math.min(mealGoal, all.length);
+  const level = goal ? Math.min(90, 1 + Math.floor(89 * fed / goal)) : 1;
   const ascensions = [20,40,50,60,70,80].filter(cap => level > cap).length;
   const gear = [new Map(), new Map(), new Map()];
   for (const mission of won) {
-    const { item, kind } = reward(mission.index);
+    const { item, kind } = reward(mission.rewardIndex ?? mission.index);
     gear[kind].set(item, (gear[kind].get(item) ?? 0) + 1);
   }
   return { won, stocked, fed, level, ascensions, crystals: won.length - ascensions, gear };

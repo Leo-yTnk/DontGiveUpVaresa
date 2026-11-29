@@ -1,10 +1,10 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=4.4.0";
-import { bootstrapIcon, explanation, progressMeter } from "./ui.mjs?v=5.1.2";
+import { bootstrapIcon, explanation, progressMeter, subjectIcon } from "./ui.mjs?v=5.1.2";
 import { safeText as e } from "./core.mjs";
 import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.2.0";
 import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.2.0";
 import { examPriority, shortDate } from "./recovery.mjs?v=5.2.0";
-import { actNames, numerals, questions, runFor, reward, inventory, passMark, score, campaignItems, campaignQuestion } from "./campaign.mjs?v=5.2.0";
+import { actNames, numerals, questions, runFor, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion } from "./campaign.mjs?v=5.2.0";
 import { hintLevels, learningBank, skillEvidence } from "./mastery.mjs";
 import { studyDay, track } from "./learning.mjs?v=5.2.0";
 
@@ -17,7 +17,6 @@ const materialCard = (id,n,have) => {
  return `<div class="material-card rarity-${a.rarity??1}"><img src="./assets/genshin/${a.filename}" width="64" height="64" alt="" loading="lazy" decoding="async"><strong>${e(a.name)}</strong><small>${have===undefined ? "×"+n.toLocaleString("pt-BR") : have.toLocaleString("pt-BR")+" / "+n.toLocaleString("pt-BR")}</small></div>`;
 };
 const materialCards = (cost,stock) => Object.entries(cost).filter(([,n])=>n>0).map(([id,n])=>materialCard(id,n,stock===undefined?undefined:Math.max(0,stock[id]??0))).join("");
-const courseIcons = { juridico: "§", estatistica: "Σ", fiscal: "≡", matematica: "√", economia: "%" };
 const recipes = [
   [["🥕", "Cenoura"], ["🥔", "Batata"], ["🥣", "Massa"]],
   [["🎃", "Abóbora"], ["🧅", "Cebola"], ["🌿", "Ervas"]],
@@ -45,7 +44,7 @@ export function missionBoard(all, journal, featured, subjects, profile) {
         const subject = group[0].subject;
         const priority = examPriority(subject, profile);
         return `<details class="mission-group" ${subject.id === (featured?.subject.id ?? all[0]?.subject.id) ? "open" : ""}>
-        <summary><span class="subject-mark" aria-hidden="true">${courseIcons[subject.id]}</span>
+        <summary><span class="subject-mark">${subjectIcon(subject.id)}</span>
         <span><strong>${e(subject.name)}</strong>${subject.exam ? `<small>Prova em ${shortDate(subject.exam.date)}${priority ? " · " + e(priority) : ""}</small>` : ""}</span>
         <small class="group-count">${group.filter(m => runFor(journal,m.key).phase===4).length} / ${group.length}</small></summary>
         <ul>${group.map(m => {
@@ -57,7 +56,7 @@ export function missionBoard(all, journal, featured, subjects, profile) {
         }).join("")}</ul></details>`;
       }).join("")}
       ${unavailable.length ? `<details class="mission-group unavailable"><summary>Matérias sem missão <small>${unavailable.length}</small></summary>
-        <ul>${unavailable.map(subject => `<li><a class="mission-line" href="#estudar/${e(subject.id)}"><strong>${e(subject.name)}</strong>
+        <ul>${unavailable.map(subject => `<li><a class="mission-line" href="#estudar/${e(subject.id)}"><strong class="subject-title">${subjectIcon(subject.id)}${e(subject.name)}</strong>
           <span class="mission-state" data-state="locked">${subject.topics.length ? "Materiais disponíveis" : "Bloqueada · sem material"}</span></a></li>`).join("")}</ul>
       </details>` : ""}
     </div>
@@ -137,10 +136,10 @@ function writtenFeedback(m, run) {
       `<label class="answer-option"><input type="checkbox"><span>${e(item)}</span></label>`).join("")}</fieldset></details>`;
 }
 function prize(m, run, all, journal) {
-  const loot = reward(m.index);
+  const loot = reward(m.rewardIndex);
   const bag = inventory(all,journal);
   const {ordered}=materialInventory(all,journal,bag);
-  const bundle=materialBundle(ordered.indexOf(m.key)+1,all.length);
+  const bundle=materialBundle(ordered.indexOf(m.key)+1,Math.min(mealGoal, all.length));
   const next = [...all.slice(m.index+1),...all.slice(0,m.index)].find(n => runFor(journal,n.key).phase!==4);
   const evidence = skillEvidence(track(journal, m.topic), studyDay(), m.subject.exam?.date);
   return `<section class="act-paper prize"><p class="event-label" data-phase-focus tabindex="-1">Teste aprovado · ${score(run.lastFinal)} de ${run.lastFinal.length}</p>
@@ -164,8 +163,8 @@ const actDescriptions = [
   "Resolva o teste sem consultar o material. A correção aparece no final.",
 ];
 function acceptPage(m, all, journal) {
-  const loot = reward(m.index);
-  const bundle=materialBundle(inventory(all,journal).won.length+1,all.length);
+  const loot = reward(m.rewardIndex);
+  const bundle=materialBundle(inventory(all,journal).won.length+1,Math.min(mealGoal, all.length));
   const concepts = chapterConcepts(m.subject, m.topic);
   return `<section class="act-paper mission-accept"><p class="event-label">${e(m.subject.name)} · Missão disponível</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1>
     ${concepts.length ? `<p>${concepts.map(e).join(" · ")}</p>` : ""}
@@ -204,7 +203,8 @@ export function missionPage(m, all, journal) {
     }) :
     phase === 2 && (!run.flow || run.resultPending || run.consolidation.some(item => item.ok) || run.consolidation.length === 2) ? review(m, run) :
     phase === 4 ? prize(m, run, all, journal) : exercise(m, run);
-  return `<div class="event-mission"><div class="mission-toolbar"><a class="text-link back-link" href="#missoes">${bootstrapIcon("arrow-left")} Missões</a>
+  const scene = accepted ? m.key + "-" + (diagnostic ? "diagnostic" : phase) : "";
+  return `<div class="event-mission"${scene ? ` data-act-scene="${e(scene)}"` : ""}><div class="mission-toolbar"><a class="text-link back-link" href="#missoes">${bootstrapIcon("arrow-left")} Missões</a>
     ${accepted ? `<span class="mission-state" data-state="${phase === 4 ? "complete" : "active"}">${phase === 4 ? "Concluída" : phase + " de 4 atos concluídos"}</span>` : ""}</div>
     ${accepted && !reading ? `<div class="mission-progress">${steps(m, phase)}</div>
       ${diagnostic ? `<header class="act-cover"><h1 ${shared(m.key)}>${e(m.topic.title)}</h1></header>` : phase < 4 ? actCover(m, phase) : `<header class="act-cover"><div><p class="event-label">Missão concluída</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1></div></header>`}` : ""}${body}</div>`;
@@ -215,7 +215,8 @@ export function kitchen(all, journal, meal) {
   const complete = all.length > 0 && bag.fed === all.length;
   const line = meal ? "Que delícia! Obrigada!" : complete ? "Já provei todos os pratos!" :
     bag.stocked.length ? "O que temos de gostoso hoje?" : "Volta quando o próximo prato estiver pronto!";
-  const nextLevel = all.length ? 1 + Math.floor(89 * (bag.fed + 1) / all.length) : 1;
+  const goal = Math.min(mealGoal, all.length);
+  const nextLevel = goal ? Math.min(90, 1 + Math.floor(89 * (bag.fed + 1) / goal)) : 1;
 
   return `<div class="event-kitchen">
     <a class="text-link back-link" href="#progresso">${bootstrapIcon("arrow-left")} Progresso</a>
@@ -247,12 +248,12 @@ export function kitchen(all, journal, meal) {
             ? "Todos os pratos foram servidos." : "Passe no teste final de uma missão para ganhar um prato."}</p></div>
         </header>
         ${bag.stocked.length ? `<ul class="kitchen-dishes">${bag.stocked.map(m => {
-          const { dish } = reward(m.index);
+          const { dish } = reward(m.rewardIndex);
           return `<li><details class="recipe-card"><summary class="kitchen-dish">${dishIcon(dish[0], m.key)}
             <span class="kitchen-dish-name"><strong>${e(dish[1])}</strong><small>${e(m.topic.title)}</small></span>
             <span aria-hidden="true">＋</span></summary>
             <form class="kitchen-recipe" data-mission="${e(m.key)}"><fieldset><legend>Coloque os ingredientes na tigela</legend>
-              ${recipes[m.index % recipes.length].map(([icon, name]) =>
+              ${recipes[m.rewardIndex % recipes.length].map(([icon, name]) =>
                 `<label class="answer-option"><input type="checkbox" name="ingredient" value="${e(name)}" required><span><span aria-hidden="true">${icon}</span> ${e(name)}</span></label>`).join("")}
             </fieldset><button type="submit" class="button">${bootstrapIcon("basket2")} Preparar e servir</button></form>
           </details></li>`;
@@ -262,7 +263,7 @@ export function kitchen(all, journal, meal) {
     <div class="kitchen-collection">
       <details class="kitchen-fold"><summary>Pratos servidos</summary>
         ${bag.fed ? `<ul>${bag.won.filter(m => runFor(journal,m.key).fed).map(m =>
-          `<li>${e(reward(m.index).dish[1])} · ${e(m.topic.title)}</li>`).join("")}</ul>` :
+          `<li>${e(reward(m.rewardIndex).dish[1])} · ${e(m.topic.title)}</li>`).join("")}</ul>` :
           "<p>Os pratos aparecem aqui depois de servidos.</p>"}</details>
       <details class="kitchen-fold"><summary>Equipamento e talentos</summary><div class="gear-grid">
         ${["Artefatos", "Arma", "Talentos"].map((label, i) => `<div><h3>${label}</h3>${bag.gear[i].size ?
@@ -280,3 +281,4 @@ export function kitchen(all, journal, meal) {
     </div>
   </div>`;
 }
+

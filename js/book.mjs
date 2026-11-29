@@ -1,4 +1,4 @@
-import { bootstrapIcon } from "./ui.mjs?v=5.1.2";
+import { bootstrapIcon, subjectIcon } from "./ui.mjs?v=5.1.2";
 import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.0.0";
 import { safeText as e } from "./core.mjs";
 import { bookGeometry, bookSeam, bookStrip } from "./book-geometry.mjs?v=5.1.3";
@@ -34,9 +34,15 @@ const chapters = {
   ],
 };
 
+const sectionIcons = {
+  concept: "lightbulb", reference: "journal-text", example: "pen",
+  definition: "book-half", timeline: "diagram-3", diagram: "diagram-3",
+  "common-error": "info-circle", observation: "info-circle", synthesis: "list-check",
+};
+
 function studySection(kind, title, content) {
   return `<section class="book-section book-section--${kind}">
-    <h2>${e(title)}</h2>
+    <h2>${bootstrapIcon(sectionIcons[kind] ?? "book")}${e(title)}</h2>
     <div class="book-section-content">${content}</div>
   </section>`;
 }
@@ -45,7 +51,7 @@ function editorialBlock(resource) {
   const { kind, title, columns, rows, entries, caption, text } = resource;
   if (columns) {
     return `<div class="book-section book-table-scroll" role="region" aria-label="${e(title)}" tabindex="0">
-      <table class="book-table"><caption>${e(title)}</caption>
+      <table class="book-table"><caption><span>${bootstrapIcon("list-check")}${e(title)}</span></caption>
         <thead><tr>${columns.map(column => `<th scope="col">${e(column)}</th>`).join("")}</tr></thead>
         <tbody>${rows.map(([label, ...values]) => `<tr><th scope="row">${e(label)}</th>
           ${values.map(value => `<td>${e(value)}</td>`).join("")}</tr>`).join("")}</tbody>
@@ -78,25 +84,26 @@ function studyBlocks(subject, topic, includeChecks = true) {
   const sections = topic.notes.map((note, index) =>
     studySection("concept", topic.noteHeadings?.[index] ?? headings[index] ?? (index ? "Complemento " + index : "Ideia principal"), `<p>${e(note)}</p>`));
   const bank = learningBank(topic.key);
+  const blocks = [...sections];
+  if (topic.visual) blocks.push(editorialBlock(topic.visual));
+  blocks.push(...(editorialResources[topic.key] ?? []).map(editorialBlock));
+  if (reference.length) blocks.push(studySection("reference", "Fórmulas e regras",
+    `<ul>${reference.map(line => `<li>${e(line)}</li>`).join("")}</ul>`));
+  if (topic.example) blocks.push(studySection("example", "Exemplo resolvido", `<p>${e(topic.example)}</p>`));
   if (includeChecks && bank) {
-    sections.unshift(studySection("reference", "Antes de começar", `<p>${e(bank.prerequisite)}</p>
+    if (!topic.visual) blocks.unshift(studySection("reference", "Antes de começar", `<p>${e(bank.prerequisite)}</p>
       <p>Ao terminar, resolva um caso de ${e(topic.title.toLocaleLowerCase("pt-BR"))} e explique o motivo de cada decisão.</p>`));
-    if (topic.question && topic.answer) sections.splice(Math.ceil(sections.length / 2), 0,
+    if (bank.extension) blocks.push(studySection("concept", "Por trás do raciocínio", `<p>${e(bank.extension)}</p>`));
+    if (topic.question && topic.answer) blocks.push(
       studySection("example", "Pare e tente de memória",
         `<p>${e(topic.question)}</p><details><summary>Conferir explicação</summary><p>${e(topic.answer)}</p></details>`));
-    sections.push(studySection("concept", "Por trás do raciocínio", `<p>${e(bank.extension)}</p>`));
   }
-  const extras = [];
-  if (reference.length) extras.push(studySection("reference", "Fórmulas e regras",
-    `<ul>${reference.map(line => `<li>${e(line)}</li>`).join("")}</ul>`));
-  if (topic.example) extras.push(studySection("example", "Exemplo resolvido", `<p>${e(topic.example)}</p>`));
-  const blocks = [...sections, ...extras, ...(editorialResources[topic.key] ?? []).map(editorialBlock)];
   if (!sections.length) blocks.unshift(studySection("concept","Material de estudo","<p>O resumo ainda está pendente.</p>"));
   if (includeChecks && !bank && topic.question && topic.answer) blocks.push(studySection("example","Verificação de aprendizagem",
     `<p><strong>${e(topic.question)}</strong></p><details><summary>Conferir explicação</summary><p>${e(topic.answer)}</p></details>`));
   const check = topic.questions?.find(q=>q.key===topic.key+"-check");
   if (includeChecks && check?.solution) blocks.push(studySection("reference","Aplicação orientada",`<p><strong>${e(check.prompt)}</strong></p><p>${e(check.solution)}</p>`));
-  if (includeChecks && bank && (headings.length || reference.length)) blocks.push(studySection("reference", "Síntese",
+  if (includeChecks && bank && (headings.length || reference.length)) blocks.push(studySection("synthesis", "Síntese",
     `<ul>${(reference.length ? reference : headings).map(line => `<li>${e(line)}</li>`).join("")}</ul>`));
   return blocks;
 }
@@ -121,7 +128,7 @@ export function bookView(subject, topic, { controls, act = "", lead = "" } = {})
     <div class="book-leaf">
       <section class="book-page" aria-label="Página de leitura" tabindex="0">
         <header class="book-chapter">
-          <p class="book-kicker"><span>${e(subject.name)}${act ? " · " + e(act) : ""}</span></p>
+          <p class="book-kicker">${subjectIcon(subject.id)}<span>${e(subject.name)}${act ? " · " + e(act) : ""}</span></p>
           <h1 data-shared="topic-${e(topic.key)}">${e(topic.title)}</h1>
         </header>
         ${lead}${studyBlocks(subject, topic).join("")}
@@ -233,3 +240,4 @@ export function renderBookContent(view, fragment) {
   fitBook(persistentBook);
   persistentBook.querySelector(".book-page").scrollTop = positions.get(topic) ?? 0;
 }
+

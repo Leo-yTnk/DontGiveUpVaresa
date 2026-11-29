@@ -4,6 +4,15 @@ import { safeText as text } from "./core.mjs";
 export const bootstrapIcon = (name) =>
   `<svg class="icon" aria-hidden="true"><use href="./assets/icons/bootstrap.svg#${name}"></use></svg>`;
 
+const subjectIcons = new Map(Object.entries({
+  fiscal: "calculator", estatistica: "bar-chart", tecnologia: "laptop", historia: "clock-history",
+  portugues: "pen", geografia: "globe2", jogos: "controller", ciencias: "heart-pulse",
+  juridico: "bank", ingles: "translate", processos: "gear", matematica: "diagram-3",
+  educacao: "cash-coin", economia: "graph-up",
+}));
+
+export const subjectIcon = id => bootstrapIcon(subjectIcons.get(id) ?? "book");
+
 const actionGroup = (actions) => actions ? `<div class="actions">${actions}</div>` : "";
 
 export const btn = (action, label, id = "", secondary = true) =>
@@ -43,3 +52,4 @@ export function explanation(solution) {
   return lines.length > 1 ? `<ol class="solution-steps">${lines.map(line => `<li>${text(line)}</li>`).join("")}</ol>` :
     `<p>${text(lines[0])}</p>`;
 }
+

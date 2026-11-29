@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { catalog, emptyJournal } from "../js/learning.mjs";
-import { missions, applyMove, questions, inventory, blankRun, validateCampaign } from "../js/campaign.mjs";
+import { missions, applyMove, questions, inventory, blankRun, validateCampaign, mealGoal } from "../js/campaign.mjs";
 
 const subjects = catalog();
 const all = missions(subjects);
@@ -9,10 +9,10 @@ const answer = (run, m, q, ok = true) => {
   const value = ok ? q.answer : q.options?.find(o => o !== q.answer) ?? "-99999";
   assert.equal(applyMove(run, m, "answer", value), true);
 };
-test("dezessete missões exigem os quatro atos e permitem chegar ao nível 90", () => {
+test("as missões exigem os quatro atos e permitem chegar ao nível 90", () => {
   const journal = emptyJournal();
   journal.campaign = {};
-  assert.equal(all.length,17);
+  assert.equal(all.length, 34);
   for (const m of all) {
     const r = journal.campaign[m.key] = blankRun();
     assert.equal(applyMove(r,m,"feed"),false);
@@ -22,7 +22,8 @@ test("dezessete missões exigem os quatro atos e permitem chegar ao nível 90", 
     assert.equal(r.phase,2);
     applyMove(r,m,"test");
     const exam = questions(m,true);
-    assert.equal(new Set([...questions(m,false),...exam].map(q=>q.prompt)).size,10);
+    const prompts = [...questions(m, false), ...exam].map(q => q.prompt);
+    assert.equal(new Set(prompts).size, prompts.length);
     exam.forEach((q,i)=>answer(r,m,q,i!==0));
     assert.equal(r.phase,4);
     assert.equal(applyMove(r,m,"feed"),true);
@@ -32,7 +33,7 @@ test("dezessete missões exigem os quatro atos e permitem chegar ao nível 90", 
   const bag = inventory(all,journal);
   assert.equal(bag.level,90);
   assert.equal(bag.ascensions,6);
-  assert.equal(bag.crystals,11);
+  assert.equal(bag.crystals, all.length - bag.ascensions);
   assert.equal(bag.stocked.length,0);
   bag.gear.forEach(group=>assert.ok(group.size));
 });
@@ -98,7 +99,10 @@ test("materiais seguem as seis ascensões e preservam o nível existente",()=>{
  const bag=inventory(all,journal),{stock}=materialInventory(all,journal,bag);
  assert.equal(bag.level,90);
  assert.equal(stock["vajrada-gema"],0);
- assert.equal(stock.mora,10000);
+ const beforeNewLessons = inventory(all, { campaign: Object.fromEntries(Object.entries(journal.campaign).slice(0, mealGoal)) });
+ assert.equal(beforeNewLessons.level, 90);
+ const bonus = materialBundle(mealGoal + 1, mealGoal).mora;
+ assert.equal(stock.mora, bonus * (all.length - Math.ceil(80 * mealGoal / 89)));
  assert.equal(ascensions.length,6);
  assert.equal(materialBundle(1,all.length)["vajrada-gema"],undefined);
 });
@@ -146,7 +150,7 @@ test("mantém uma página por tema e oferece consulta sem o gabarito da prática
   const { subject, topic } = all.find(mission => mission.key === "estatistica-1");
   const book = bookView(subject, topic);
   assert.equal((book.match(/class="book-page"/g) ?? []).length, 1);
-  assert.match(book, /<caption>Exemplo de frequência<\/caption>/);
+  assert.match(book, /<caption>[\s\S]*?Exemplo de frequência<\/span><\/caption>/);
   assert.match(book, /Aplicação orientada/);
   assert.doesNotMatch(studyReference(subject, topic), /Aplicação orientada/);
 });

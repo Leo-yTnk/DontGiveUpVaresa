@@ -1,4 +1,4 @@
-# Don’t Give Up, Varesa! · 5.2.0
+# Don’t Give Up, Varesa! · 5.2.1
 
 Diário de recuperação do 8º ano, com estudos para as provas de 2026.
 
@@ -22,3 +22,4 @@ Execute `python3 -m http.server 8000` na raiz e acesse http://localhost:8000. Ro
 A encadernação original é HTML e CSS em `js/book-art.mjs`. A moldura preserva a escala dos adornos e se alonga por uma faixa sem ornamentos para preencher a altura disponível. Cada tema ocupa uma página HTML de uma coluna, com rolagem dentro do livro. As rotas atualizam o conteúdo no mesmo documento, com animação de elementos compartilhados. A preferência do sistema por movimento reduzido é respeitada.
 
 Varesa é uma personagem de Genshin Impact, da HoYoverse. Este é um projeto de fã independente. As licenças dos [ícones](assets/icons/LICENSE-Font-Awesome.txt), da [DM Serif Display](assets/fonts/OFL-DM-Serif-Display.txt) e da [Inter](assets/fonts/OFL-Inter.txt) acompanham o repositório.
+

@@ -1,4 +1,5 @@
 // Generated from assets/genshin/manifest.json.
+import { mealGoal } from "./campaign.mjs?v=5.2.0";
 export const materials = {
   "escoffier": {
     "name": "Escoffier",
@@ -121,7 +122,8 @@ export const ascensions = [
 // Distribute the exact cost of each tier over the missions needed to unlock it.
 // This keeps existing saves compatible and makes all six ascensions reachable.
 export function materialBundle(ordinal,total) {
- if(ordinal<1 || ordinal>total || total<1)return {};
+ if(ordinal<1 || total<1)return {};
+ if(ordinal>total)return {mora:10000};
  let start=0;
  for(const tier of ascensions){
   const end=Math.ceil(tier.level*total/89);
@@ -138,7 +140,7 @@ export function materialInventory(all,journal,bag){
  const ordered=[...new Set((journal.completed??[]).filter(r=>r.id?.startsWith("mission-")).map(r=>r.id.slice(8)).filter(k=>wonKeys.has(k)))];
  for(const m of bag.won)if(!ordered.includes(m.key))ordered.push(m.key);
  const stock={};
- for(let i=1;i<=ordered.length;i++)for(const [id,n] of Object.entries(materialBundle(i,all.length)))stock[id]=(stock[id]??0)+n;
+ for(let i=1;i<=ordered.length;i++)for(const [id,n] of Object.entries(materialBundle(i,Math.min(mealGoal, all.length))))stock[id]=(stock[id]??0)+n;
  for(const tier of ascensions.slice(0,bag.ascensions))for(const [id,n] of Object.entries(tier.cost))stock[id]=(stock[id]??0)-n;
  return {stock,ordered,next:ascensions[bag.ascensions]};
 }

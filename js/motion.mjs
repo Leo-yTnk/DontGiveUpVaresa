@@ -5,7 +5,7 @@ const shared = "[data-shared]";
 const entrance = [
   ".journey-copy", ".journey-overview > section", ".page-heading", ".mission-group",
   ".study-entry", ".chapter-row", ".chapter-heading", ".lesson-panel > :is(#practice, .answer-feedback)",
-  ".act-cover", ".act-paper", ".act-paper > :is(h2, .answer-comparison, fieldset, .lesson-consult, .button)",
+  ".mission-accept", ".act-paper > :is(h2, .answer-comparison, fieldset, .lesson-consult, .button)",
   ".book-page",
   ".schedule-next", ".schedule-event", ".progress-overview", ".kitchen-heading",
 ].join(",");
@@ -68,3 +68,35 @@ export function playMotion(root, before) {
     { opacity: 1, translate: "none" },
   ], { duration: 205, delay: index * 24, easing: ease, fill: "backwards" }));
 }
+
+export function playActOpening(scene) {
+  if (reducedMotion.matches) return;
+  const cover = scene.querySelector(".act-cover, .book-chapter");
+  const diamond = cover?.querySelector(".act-diamond");
+  cover?.animate?.([
+    { opacity: .35, translate: "0 10px" },
+    { opacity: 1, translate: "none" },
+  ], { duration: 270, easing: ease });
+  diamond?.animate?.([
+    { scale: .55, opacity: .4 },
+    { scale: 1, opacity: 1 },
+  ], { duration: 320, easing: ease });
+  scene.querySelector(".act-paper, .book-page > .book-section")?.animate?.([
+    { opacity: .55, translate: "0 8px" },
+    { opacity: 1, translate: "none" },
+  ], { duration: 250, delay: 60, fill: "backwards", easing: ease });
+}
+
+const disclosureAnimations = new WeakMap();
+
+export function playDisclosure(details) {
+  disclosureAnimations.get(details)?.forEach(animation => animation.cancel());
+  if (!details.open || reducedMotion.matches) return;
+  const children = [...details.children].filter(node => node.localName !== "summary").slice(0, 4);
+  const animations = children.map((node, index) => node.animate?.([
+    { opacity: .35, translate: "0 -6px" },
+    { opacity: 1, translate: "none" },
+  ], { duration: 210, delay: index * 18, fill: "backwards", easing: ease })).filter(Boolean);
+  disclosureAnimations.set(details, animations);
+}
+
