@@ -1,5 +1,5 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "4.3.0";
+  cacheName = prefix + "4.3.1";
 const files = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const files = [
   "./style.css?v=4.2.0",
   "./assets/css/event.css?v=4.3.0",
   "./manifest.webmanifest",
-  "./js/app.mjs?v=4.3.0",
+  "./js/app.mjs?v=4.3.1",
   "./js/recovery.mjs?v=4.2.0",
   "./js/learning.mjs?v=4.2.0",
   "./data/pratica-2026.mjs?v=3.0.0",
@@ -16,9 +16,9 @@ const files = [
   "./data/recuperacao-2026.mjs",
   "./data/resumos-2026.mjs",
   "./js/ui.mjs?v=4.2.0",
-  "./js/book.mjs?v=4.3.0",
+  "./js/book.mjs?v=4.3.1",
   "./js/campaign.mjs?v=4.3.0",
-  "./js/campaign-view.mjs?v=4.3.0",
+  "./js/campaign-view.mjs?v=4.3.1",
   "./data/atos.mjs",
   "./data/desafios.mjs",
   "./assets/livro-varesa.svg?v=3.1.0",

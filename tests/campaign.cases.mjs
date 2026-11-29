@@ -65,3 +65,24 @@ test("uma aprovação anterior continua válida com o banco ampliado", () => {
   validateCampaign({[m.key]: r}, subjects);
   assert.equal(inventory(all, {campaign: {[m.key]: r}}).fed, 1);
 });
+
+test("aceite, capa de ato e feedback persistente na prática",()=>{
+ const m=all[0],r=blankRun();
+ assert.equal(applyMove(r,m,"accept"),true);
+ assert.equal(r.startedPhase,-1);
+ assert.equal(applyMove(r,m,"start"),true);
+ assert.equal(r.startedPhase,0);
+ assert.equal(applyMove(r,m,"read"),true);
+ assert.equal(applyMove(r,m,"start"),true);
+ assert.equal(r.startedPhase,1);
+ for(const q of questions(m,false)){
+  answer(r,m,q);
+  assert.equal(r.pendingFeedback,true);
+  validateCampaign({[m.key]:structuredClone(r)},subjects);
+  assert.equal(applyMove(r,m,"feedback"),true);
+  assert.equal(r.pendingFeedback,false);
+ }
+ assert.equal(r.phase,2);
+ assert.equal(applyMove(r,m,"start"),true);
+ assert.equal(r.startedPhase,2);
+});

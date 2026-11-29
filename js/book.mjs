@@ -46,7 +46,7 @@ export function bookView(subject, topic, { controls, standalone = false, sharedK
   const previous = subject.topics[page - 1];
   const next = subject.topics[page + 1];
   const sections = topic.notes.map((note, index) =>
-    studyCard("concept", headings[index] ?? (index ? "Complemento " + index : "Ideia principal"), `<p>${e(note)}</p>`));
+    studyCard("concept", topic.noteHeadings?.[index] ?? headings[index] ?? (index ? "Complemento " + index : "Ideia principal"), `<p>${e(note)}</p>`));
   const extras = [];
   if (reference.length) extras.push(studyCard("reference", "Fórmulas e regras",
     `<ul>${reference.map(line => `<li>${e(line)}</li>`).join("")}</ul>`));

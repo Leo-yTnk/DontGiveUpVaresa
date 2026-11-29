@@ -197,3 +197,44 @@ export const studyGuides = {
     ],
   },
 };
+
+/* Complementos didáticos: procedimentos e erros frequentes, alinhados ao resumo existente. */
+const extensions = {
+ juridico: [
+  [["Roteiro de análise","Identifique o fato e quem o praticou. Descreva o prejuízo concreto e explique a ligação entre fato e dano. Depois determine se o caso exige prova de culpa ou se há uma hipótese de responsabilidade objetiva. Sem nexo causal, não basta apontar que houve dano."],["Atenção na prova","Responsabilidade objetiva não significa indenização automática: continuam relevantes o dano, o nexo causal e o fundamento jurídico aplicável. Dolo é intenção; culpa pode decorrer de negligência, imprudência ou imperícia."]],
+  [["Elementos do estabelecimento","Bens materiais incluem máquinas, utensílios e estoque; bens imateriais podem incluir marcas e outros direitos utilizados na atividade. O elemento central é a organização desses bens para exercer a empresa."],["Distinção essencial","Empresa é a atividade econômica organizada; empresário é quem a exerce; estabelecimento é o complexo de bens. O imóvel pode integrar o estabelecimento, mas não é sinônimo dele."]],
+  [["Sequência de raciocínio","Localize quem pede a tutela (autor), contra quem (réu), qual é o pedido e quais fatos o justificam. A citação permite ao réu participar do processo; a contestação é a defesa. Documentos, testemunhas e perícia podem ajudar a esclarecer fatos controvertidos."],["Atenção na prova","Sentença não é a mesma coisa que pedido ou contestação. É um pronunciamento judicial; pode haver hipóteses de encerramento sem julgamento do mérito e possibilidade de recurso. A sequência concreta depende do procedimento."]]
+ ],
+ estatistica: [
+  [["Tabela de frequências passo a passo","Organize os valores em linhas. Conte quantas observações pertencem a cada valor (f). Some as frequências para obter n. Divida cada f por n e multiplique por 100 para obter a porcentagem. Acrescente a coluna x × f se precisar da média."],["Erro frequente","Não tire a média apenas dos valores distintos quando têm frequências diferentes. Exemplo: 2 aparece três vezes e 8 uma vez. A média é (2 × 3 + 8 × 1) ÷ 4 = 3,5, não 5."]],
+  [["Construção de um box plot","Calcule Q1, Q2 e Q3 depois de ordenar os valores. A caixa representa o intervalo entre Q1 e Q3; Q2 é a mediana. Calcule os limites de 1,5 AIQ e encontre as observações mais extremas ainda dentro desses limites. Desenhe os bigodes até elas."],["Erro frequente","Os limites calculados não são necessariamente observações e não devem virar automaticamente os extremos dos bigodes. Métodos de quartis variam: nesta recuperação siga o procedimento específico indicado nos slides."]],
+  [["Exemplo comparativo","Os conjuntos 4, 5, 6 e 1, 5, 9 têm média 5. Os desvios do primeiro são −1, 0, 1; do segundo são −4, 0, 4. As variâncias populacionais são 2/3 e 32/3, respectivamente. O segundo apresenta maior dispersão."],["Unidades e interpretação","A variância está na unidade original elevada ao quadrado; o desvio padrão retorna à unidade original. Não confunda desvio padrão pequeno com média pequena. Confira se o enunciado pede população ou amostra."]],
+  [["Leitura de resultados","Observe primeiro o sinal da covariância ou de r. Depois, para Pearson, compare a magnitude absoluta de r, que varia de 0 a 1. Valores próximos de ±1 indicam associação linear forte; próximos de zero, associação linear fraca."],["Limites da interpretação","Correlação zero não exclui relações não lineares. Uma correlação forte não demonstra, sozinha, que uma variável causa a outra. A covariância depende das unidades, enquanto r é adimensional."]]
+ ],
+ economia: [
+  [["Variações sucessivas","Transforme cada porcentagem em fator multiplicativo: aumento de 8% equivale a 1,08; queda de 8%, a 0,92. Multiplique os fatores antes de subtrair 1. Exemplo: +10% e −10% dão 1,10 × 0,90 = 0,99, ou queda de 1%."],["Indicadores não equivalentes","IPCA mede variação de preços, IDH sintetiza dimensões do desenvolvimento humano e Gini mede desigualdade. Um indicador não pode substituir o outro: crescimento de renda média pode coexistir com desigualdade."]],
+  [["Comparação de investimentos","Compare o emissor, o prazo de resgate, o risco de crédito e a regra de remuneração. Prefixado tem taxa contratada; pós-fixado acompanha um indicador; híbrido combina componentes. Mesmo renda fixa pode oscilar antes do vencimento."],["Atenção na prova","Selic é uma referência de juros, não a rentabilidade automática de todo investimento. Ações não garantem dividendos nem retorno. O FGC só protege produtos e valores elegíveis nas condições vigentes."]],
+  [["Procedimento de cálculo","Identifique C, M, i e n. Converta a porcentagem para decimal (2% = 0,02) e alinhe a unidade de taxa e prazo. Substitua em M = C(1+i)ⁿ. Exemplo: 500 a 4% ao mês por 2 meses resulta em 500 × 1,04² = 540,80."],["Taxas equivalentes e arredondamento","Não multiplique uma taxa mensal por 12 para obter a taxa anual efetiva composta. A taxa equivalente de 2% ao mês é (1,02)¹² − 1, aproximadamente 26,82% ao ano. Preserve casas decimais durante o cálculo e arredonde dinheiro no final."]]
+ ],
+ fiscal: [
+  [["Método das partidas dobradas","Classifique as contas afetadas. Em uma compra à vista, Estoques (ativo) aumenta por débito e Caixa (ativo) diminui por crédito. Em uma venda a prazo, Clientes aumenta por débito e Receita aumenta por crédito."],["Dois registros na venda","A receita corresponde ao preço de venda; o CMV corresponde ao custo dos itens vendidos. Registre separadamente a entrada do valor ou direito a receber e a baixa do estoque. Não use o preço de venda como custo da mercadoria."]],
+  [["Média móvel com exemplo","Compre 10 unidades por R$ 4 e depois 10 por R$ 6. O saldo é 20 unidades, custo total R$ 100 e média R$ 5. Se vender 8, o CMV pela média móvel será R$ 40 e o estoque final R$ 60."],["PEPS e resultado","Com os mesmos lotes, pelo PEPS as primeiras 8 unidades saem a R$ 4: CMV de R$ 32 e estoque final de R$ 68. Na DRE, o CMV reduz a receita líquida para apurar o lucro bruto; não é uma segunda receita."]],
+  [["Competência versus caixa","Se uma venda é realizada em novembro e recebida em dezembro, a receita pertence, em regra, ao período em que foi reconhecida pelo regime de competência, não necessariamente ao mês do recebimento."],["Apuração simplificada do imposto","Separe débitos das saídas, créditos admitidos das entradas e saldos anteriores. Subtraia os créditos e o saldo credor dos débitos, considerando ajustes fornecidos. Saldo negativo pode representar crédito a transportar; siga as regras do enunciado."]]
+ ],
+ matematica: [
+  [["Organização de expressões","Retire parênteses respeitando os sinais, agrupe termos semelhantes e aplique as regras de potência. Exemplo: 3x² − (x² − 2x) = 2x² + 2x. Fatorando, resulta em 2x(x+1)."],["Identificação de padrões","Comece pelo maior fator comum. Depois verifique se existe diferença de quadrados ou quadrado perfeito. Em x² − 6x + 9, os extremos são x² e 3², e o termo central é −2·x·3; portanto, (x−3)². Não confunda (a+b)² com a²+b²."]],
+  [["Substituição e eliminação","Em x+y=9 e x−y=3, somar as equações elimina y: 2x=12, x=6. Substitua na primeira: y=3. Confira nas duas. Na substituição, isole uma incógnita e substitua sua expressão na outra equação."],["Geometria e conferência","Desenhe a figura e marque relações de ângulos. Se dois ângulos consecutivos de um paralelogramo são x e 2x, então 3x=180°, logo 60° e 120°. Não suponha que todos os quadriláteros têm ângulos retos."]],
+  [["Simplificação de radicais","Procure fatores que sejam potências perfeitas: √48=√(16×3)=4√3. Radicais semelhantes podem ser somados: 2√3+4√3=6√3. Em geral, √(a+b) não é √a+√b."],["Problemas de Pitágoras","Identifique o triângulo retângulo antes de calcular. Para achar um cateto, reorganize: a²=h²−b². Exemplo: h=13 e b=5 dão a=√(169−25)=12. Use a mesma unidade para todos os lados."]],
+  [["Escolha da razão trigonométrica","Marque o ângulo e a incógnita. Se conhece a hipotenusa e procura o cateto oposto, use seno; se procura o adjacente, cosseno. Se o problema envolve os dois catetos, use tangente. Escreva a razão antes de substituir os dados."],["Área de figuras compostas","Divida a figura em partes conhecidas e some ou subtraia as áreas. Calcule alturas perpendiculares quando necessário. Exemplo: trapézio de bases 10 e 6, altura 4: (10+6)×4÷2=32 unidades². Não confunda perímetro com área."]]
+ ]
+};
+for (const [id, topics] of Object.entries(extensions)) {
+  topics.forEach((entries,i)=>{
+    const section=studyGuides[id].sections[i];
+    section.noteHeadings={};
+    for(const [heading,paragraph] of entries){
+      section.noteHeadings[section.notes.length]=heading;
+      section.notes.push(paragraph);
+    }
+  });
+}
