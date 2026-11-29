@@ -104,11 +104,15 @@ test("materiais seguem as seis ascensões e preservam o nível existente",()=>{
 });
 
 import {bookView} from "../js/book.mjs";
-test("livro em HTML mantém decoração separada da folha superior e conteúdo paginado",()=>{
+import {originalBookHTML} from "../js/book-art.mjs";
+test("livro usa geometria original sem reconstruir a decoração em cada render",()=>{
  const {subject,topic}=all[0],html=bookView(subject,topic,{standalone:true,controls:"<button>Continuar</button>"});
- assert.ok(html.indexOf('class="book-decoration"')<html.indexOf('class="book-leaf"'));
- assert.ok(html.indexOf('class="book-leaf"')<html.indexOf('class="book-scroll"'));
+ assert.ok(html.includes('class="book-leaf"'));
  assert.ok(html.includes('data-book-turn="1"'));
- assert.ok(html.includes('class="book-frame"'));
- assert.ok(!html.includes("livro-varesa.svg"));
+ assert.ok(!html.includes('id="capa"'));
+ assert.ok(originalBookHTML.length>230000);
+ for(const id of ["capa","fechos-laterais","cartao","medalhao","bloco-de-folhas","pagina-superior","ornamentos-pagina","marcador"])
+   assert.ok(originalBookHTML.includes('id="'+id+'"'));
+ assert.ok(originalBookHTML.includes("var(--grao)"));
+ assert.ok(originalBookHTML.includes("var(--fibra)"));
 });

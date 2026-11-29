@@ -1,3 +1,4 @@
+import { originalBookHTML } from "./book-art.mjs?v=4.4.2";
 import { safeText as e } from "./core.mjs";
 
 const chapters = {
@@ -60,22 +61,7 @@ export function bookView(subject, topic, { controls, standalone = false, sharedK
   const spreads = [];
   for(let i=0;i<cards.length;i+=2) spreads.push(cards.slice(i,i+2));
   return `<article class="field-book" aria-label="Livro de estudos">
-    <div class="book-decoration" aria-hidden="true">
-      <div class="book-cover-layer"></div>
-      <div class="book-clasp book-clasp-top"></div><div class="book-clasp book-clasp-bottom"></div>
-      <div class="book-gold book-gold-top"></div><div class="book-gold book-gold-bottom"></div>
-      <div class="book-ticket"><span></span></div>
-      <div class="book-medallion"><i></i><i></i><i></i><i></i><b></b></div>
-      <div class="book-paper-layer book-paper-bottom"></div>
-      <div class="book-paper-layer book-paper-middle"></div>
-      <div class="book-paper-layer book-paper-upper"></div>
-      <div class="book-ribbon"></div>
-    </div>
     <div class="book-leaf">
-      <div class="book-frame" aria-hidden="true">
-        <span class="book-corner top-left"></span><span class="book-corner top-right"></span>
-        <span class="book-corner bottom-left"></span><span class="book-corner bottom-right"></span>
-      </div>
       <header class="book-chapter">
         <p class="book-kicker"><span>${e(subject.name)}</span><span aria-label="Tópico ${page + 1} de ${subject.topics.length}">${page + 1} / ${subject.topics.length}</span></p>
         <h1 data-shared="${e(sharedKey)}">${e(topic.title)}</h1>
@@ -89,4 +75,81 @@ export function bookView(subject, topic, { controls, standalone = false, sharedK
       </nav>` : ""}
     </div>
   </article>`;
+}
+
+// The original 1672×941 artwork is parsed only once. The reading leaf lives
+// inside its original upper-page group; only its content is replaced.
+let persistentBook;
+let bookObserver;
+function fitBook(book) {
+  const w=book.clientWidth,h=book.clientHeight;
+  if(!w||!h)return;
+  const sx=w/1672,sy=h/900;
+  const art=book.querySelector(".book-art");
+  art.style.setProperty("--book-sx",sx);
+  art.style.setProperty("--book-sy",sy);
+  art.style.setProperty("--book-ix",1/sx);
+  art.style.setProperty("--book-iy",1/sy);
+  art.style.setProperty("--book-ornament-y",Math.min(1,sx/sy));
+  art.style.setProperty("--book-ornament-x",Math.min(1,sy/sx));
+  art.style.setProperty("--book-content-w",(1274*sx)+"px");
+  art.style.setProperty("--book-content-h",(610*sy)+"px");
+}
+function anchorOrnament(node,x,y) {
+  if(!node)return;
+  const wrapper=document.createElement("div");
+  wrapper.className="book-ornament-anchor";
+  wrapper.style.transformOrigin=x+"px "+y+"px";
+  node.before(wrapper);wrapper.append(node);
+}
+function createBook(book,leaf) {
+  const tpl=document.createElement("template");
+  tpl.innerHTML=originalBookHTML;
+  const art=tpl.content.firstElementChild;
+  art.classList.add("book-art");
+  art.querySelector("#pagina-superior").append(leaf);
+  // Adapt the vertical paper span without squashing the original individual
+  // ornaments on tall/narrow screens. Every original path and gradient remains.
+  for(const [id,x,y] of [["cartao",1180,113],["medalhao",1180,113],["encaixe-superior",836,100],["encaixe-inferior",836,840],["fecho-superior",1555,310],["fecho-inferior",1555,700],["marcador",1116,813]]) {
+    anchorOrnament(art.querySelector("#"+id),x,y);
+  }
+  const corners=art.querySelector("#ornamentos-pagina")?.children[1];
+  if(corners){
+    [...corners.children].forEach((node,i)=>anchorOrnament(node,i%2?1494:168,i<2?139:782));
+  }
+  book.append(art);
+  bookObserver=new ResizeObserver(()=>fitBook(book));
+  bookObserver.observe(book);
+  return book;
+}
+export function renderBookContent(view,fragment) {
+  const incoming=fragment.querySelector(".field-book");
+  if(!incoming){view.replaceChildren(fragment);return;}
+  const leaf=incoming.querySelector(".book-leaf");
+  if(!persistentBook){
+    persistentBook=createBook(incoming,leaf);
+    view.replaceChildren(fragment);
+  }else{
+    persistentBook.querySelector(".book-leaf").replaceChildren(...leaf.childNodes);
+    const oldParent=persistentBook.parentNode,newParent=incoming.parentNode;
+    const sameParent=view.contains(persistentBook)&&(
+      (oldParent===view&&newParent===fragment)||
+      (oldParent?.classList?.contains("event-mission")&&newParent?.classList?.contains("event-mission"))
+    );
+    if(sameParent){
+      // Keep the book and its artwork connected to the DOM between topics.
+      const before=[],after=[];let found=false;
+      for(const node of [...newParent.childNodes]){
+        if(node===incoming){found=true;continue;}
+        (found?after:before).push(node);
+      }
+      for(const node of [...oldParent.childNodes])if(node!==persistentBook)node.remove();
+      persistentBook.before(...before);
+      persistentBook.after(...after);
+    }else{
+      incoming.replaceWith(persistentBook);
+      view.replaceChildren(fragment);
+    }
+  }
+  fitBook(persistentBook);
 }

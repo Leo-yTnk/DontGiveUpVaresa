@@ -1,6 +1,6 @@
 import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=4.3.0";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.4.1";
-import { bookHref, bookView } from "./book.mjs?v=4.4.1";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.4.2";
+import { bookHref, bookView, renderBookContent } from "./book.mjs?v=4.4.2";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
@@ -332,7 +332,7 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
   const shouldAnimate = animate && !motion.matches && view.hasChildNodes();
   const update = () => {
     route = { ...next, restart: false, practice: false };
-    view.replaceChildren(template.content);
+    renderBookContent(view,template.content);
     main.dataset.area = next.area;
     const { level } = inventory(campaign, journal);
     rank.innerHTML = sigil() + '<span>Nível ' + level + '</span>';
