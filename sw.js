@@ -1,5 +1,5 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "5.2.4";
+  cacheName = prefix + "5.2.5";
 const files = [
   "./",
   "./index.html",
@@ -46,7 +46,7 @@ const files = [
   "./assets/genshin/mora.png",
   "./data/atos.mjs",
   "./data/desafios.mjs",
-  "./assets/css/book.css?v=5.2.4",
+  "./assets/css/book.css?v=5.2.5",
   "./js/book-art.mjs?v=4.4.2",
   "./assets/book-textures/grain.webp",
   "./assets/book-textures/fiber.webp",

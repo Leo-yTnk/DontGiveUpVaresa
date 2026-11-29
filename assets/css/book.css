@@ -100,7 +100,7 @@ main:has(.field-book) > #view > .back-link { display: flex; padding-inline: var(
   scrollbar-gutter: stable;
   padding-block: var(--space-1) var(--space-3);
   padding-inline: max(3px, calc((100% - 56rem) / 2));
-  font-size: clamp(1rem, .875rem + .3cqi, 1.125rem);
+  font-size: calc(clamp(1rem, .875rem + .3cqi, 1.125rem) - 3px);
   line-height: 1.6;
 }
 .book-page:focus-visible { outline-offset: -2px; border-radius: var(--radius-control); }
