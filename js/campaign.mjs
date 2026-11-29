@@ -7,8 +7,9 @@ import { notebookLesson } from "./notebook.mjs?v=5.2.3";
 export const actNames = ["Compreender", "Praticar", "Dominar"];
 export const numerals = ["I", "II", "III"];
 const dishes = [
-  ["🥧", "Torta de legumes"], ["🍲", "Caldo de abóbora"], ["🥞", "Panquecas de frutas"],
-  ["🍛", "Arroz de especiarias"], ["🥗", "Salada da colheita"], ["🍮", "Flã de baunilha"],
+  ["mushroom-pizza", "Pizza de cogumelos"], ["cream-of-mushroom-soup", "Creme de cogumelos"],
+  ["fruit-tandem-turnovers", "Pastéis de frutas"], ["butter-chicken", "Frango na manteiga"],
+  ["fruits-aplenty", "Frutas em abundância"], ["rose-custard", "Creme de rosas"],
 ];
 const artifacts = ["Flor da Horta", "Pluma da Colheita", "Ampulheta de Cobre", "Cálice de Barro", "Tiara de Ramos"];
 const talents = ["Ataque normal", "Habilidade elemental", "Supremo"];

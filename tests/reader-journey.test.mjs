@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bookView, chapterSlides, studyReference } from "../js/book.mjs";
+import { bookView, chapterSlides, isLastBookSlide, studyReference } from "../js/book.mjs";
 import { missions } from "../js/campaign.mjs";
 import { journey } from "../js/journal-view.mjs";
 import { topicVisuals } from "../data/visuais-caderno.mjs";
@@ -34,7 +34,7 @@ test("o leitor aceita composições editoriais aninhadas", () => {
 test("a Jornada oferece a prova mais próxima, o cronograma e acesso à Cozinha", () => {
   const now = new Date("2026-11-29T12:00:00-03:00");
   const html = journey(all, emptyJournal(), subjects, undefined, now);
-  assert.match(html, /today-card-copy"><strong>Jurídico<\/strong>/);
+  assert.match(html, /today-card-top">[\s\S]*?<small>8 min<\/small>[\s\S]*?<strong>Jurídico<\/strong>\s*<span class="today-card-topic">/);
   assert.match(html, /id="journey-schedule-title"/);
   assert.match(html, /href="#jornada\/grade"/);
   assert.match(html, /href="#cozinha"/);
@@ -61,4 +61,20 @@ test("as fontes ilustradas ficam nos slides certos e têm alternativa gráfica i
     assert.match(page, /<figcaption><a href="https:\/\/commons\.wikimedia\.org\//);
     assert.match(page, /<figure class="book-visual">/);
   }
+});
+
+test("a ação de prática aparece somente no último slide", t => {
+  const { subject, topic } = all[0];
+  const lastKey = "varesa:slide:" + topic.key;
+  const positions = new Map();
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: key => positions.get(key) },
+  });
+  t.after(() => delete globalThis.localStorage);
+  const options = { controls: "<button>Praticar</button>" };
+  assert.match(bookView(subject, topic, options), /data-book-last-action hidden/);
+  positions.set(lastKey, String(chapterSlides(subject, topic).length - 1));
+  assert.match(bookView(subject, topic, options), /data-book-last-action><button>Praticar/);
+  assert.equal(isLastBookSlide(topic.key), true);
 });

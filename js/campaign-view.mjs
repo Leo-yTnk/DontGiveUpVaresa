@@ -1,10 +1,10 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=5.2.3";
 import { bootstrapIcon, explanation, progressMeter, subjectIcon } from "./ui.mjs?v=5.2.2";
 import { safeText as e } from "./core.mjs";
-import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.3.1";
-import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.3.0";
+import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.3.2";
+import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.3.2";
 import { examPriority, shortDate } from "./recovery.mjs?v=5.3.0";
-import { actNames, numerals, runFor, modernRunFor, visibleAct, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion, questionsForMission } from "./campaign.mjs?v=5.3.0";
+import { actNames, numerals, runFor, modernRunFor, visibleAct, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion, questionsForMission } from "./campaign.mjs?v=5.3.2";
 import { displayAnswer, practiceTarget } from "./mission-practice.mjs?v=5.3.0";
 import { learningBank, skillEvidence } from "./mastery.mjs?v=5.2.3";
 import { studyDay, track } from "./learning.mjs?v=5.2.3";
@@ -12,19 +12,19 @@ import { studyDay, track } from "./learning.mjs?v=5.2.3";
 const link = (target, label, secondary = false) => `<a class="button${secondary ? " button--secondary" : ""}" href="${target}">${e(label)}</a>`;
 const button = (key, move, label) => `<button type="button" class="button" data-move="${move}" data-mission="${key}">${e(label)}</button>`;
 const shared = key => `data-shared="topic-${e(key)}"`;
-const dishIcon = (icon, key) => `<span class="dish-icon" data-shared="dish-${key}" aria-hidden="true">${icon}</span>`;
+const dishIcon = (dish, key) => `<span class="dish-icon" data-shared="dish-${e(key)}" aria-hidden="true"><img src="./assets/genshin/foods/${dish}.png" width="64" height="64" alt="" decoding="async"></span>`;
 const materialCard = (id,n,have) => {
  const a=materials[id];
  return `<div class="material-card rarity-${a.rarity??1}"><img src="./assets/genshin/${a.filename}" width="64" height="64" alt="" loading="lazy" decoding="async"><strong>${e(a.name)}</strong><small>${have===undefined ? "×"+n.toLocaleString("pt-BR") : have.toLocaleString("pt-BR")+" / "+n.toLocaleString("pt-BR")}</small></div>`;
 };
 const materialCards = (cost,stock) => Object.entries(cost).filter(([,n])=>n>0).map(([id,n])=>materialCard(id,n,stock===undefined?undefined:Math.max(0,stock[id]??0))).join("");
 const recipes = [
-  [["🥕", "Cenoura"], ["🥔", "Batata"], ["🥣", "Massa"]],
-  [["🎃", "Abóbora"], ["🧅", "Cebola"], ["🌿", "Ervas"]],
-  [["🍓", "Frutas"], ["🌾", "Farinha"], ["🥛", "Leite"]],
-  [["🍚", "Arroz"], ["🧅", "Cebola"], ["🌿", "Especiarias"]],
-  [["🥬", "Folhas"], ["🍅", "Tomate"], ["🥕", "Cenoura"]],
-  [["🥛", "Leite"], ["🥚", "Ovo"], ["🌿", "Baunilha"]],
+  [["🍄", "Cogumelo"], ["🧀", "Queijo"], ["🌾", "Farinha"]],
+  [["🍄", "Cogumelo"], ["🥛", "Leite"], ["🧂", "Sal"]],
+  [["🍎", "Frutas"], ["🌾", "Farinha"], ["🧈", "Manteiga"]],
+  [["🍗", "Frango"], ["🧈", "Manteiga"], ["🧅", "Cebola"]],
+  [["🍐", "Pera"], ["🍇", "Uvas"], ["🍎", "Maçã"]],
+  [["🌹", "Rosa"], ["🥛", "Leite"], ["🥚", "Ovo"]],
 ];
 
 export function missionBoard(all, journal, featured, subjects, profile) {
@@ -71,8 +71,8 @@ function steps(m, phase) {
       <b aria-hidden="true">${i < phase ? "✓" : numerals[i]}</b><span class="sr-only">Ato ${numerals[i]}${i < phase ? ", concluído" : ""}: </span><span>${name}</span></li>`).join("")}</ol>`;
 }
 
-function consultation(mission, open = false) {
-  return `<details class="lesson-consult"${open ? " open" : ""}><summary>${open ? "Conceitos para revisar" : "Consultar material"}</summary>
+function consultation(mission) {
+  return `<details class="lesson-consult"><summary aria-label="Consultar material" title="Consultar material"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5" stroke-linecap="round"/></svg></summary>
     <div class="consult-content" tabindex="0" role="region" aria-label="Resumo de ${e(mission.topic.title)}">${studyReference(mission.subject, mission.topic)}</div></details>`;
 }
 const complexTypes = new Set(["multiple", "matching", "ordering"]);
@@ -156,9 +156,11 @@ function exercise(m, run, pool, history) {
   const content = pending ? `<section class="exercise-card act-paper">${body}<h2>${e(q.prompt)}</h2>
       <p><strong>Sua resposta</strong> ${e(displayAnswer(q, pending.value))}</p>${feedbackPanel(q, pending, m)}</section>` :
     `<form class="exercise-card act-paper" id="act-answer" data-mission="${m.key}" data-exercise-type="${e(q.type)}">
-      ${body}<fieldset><legend data-phase-focus tabindex="-1">${e(q.prompt)}</legend>
+      ${body}<div class="exercise-question">
+        <h2 id="exercise-prompt" data-phase-focus tabindex="-1">${e(q.prompt)}</h2>
+        ${final ? "" : consultation(m)}</div>
+      <fieldset aria-labelledby="exercise-prompt">
         <p>${instructions[q.type]}</p>${exerciseFields(q)}</fieldset>
-      ${final ? "" : consultation(m)}
       <button class="button">${bootstrapIcon("check2-circle")}${final ? (complete + 1 === total ? "Entregar avaliação" : "Registrar e continuar") : "Verificar resposta"}</button>
     </form>`;
   return content;
@@ -250,7 +252,7 @@ export function missionPage(m, all, journal) {
     reading ? bookView(m.subject, m.topic, { controls: button(m.key, "read", "Praticar"), act: "Ato I · Compreender" }) :
     run.phase === 2 ? assessmentCover(m, run) : exercise(m, run, questionsForMission(m), journal.attempts?.filter(item => item.skill === m.key));
   const scene = run.accepted || run.phase === 4 ? m.key + "-" + phase : "";
-  return `<div class="event-mission"${scene ? ` data-act-scene="${e(scene)}"` : ""}><div class="mission-toolbar"><a class="text-link back-link" href="#missoes">${bootstrapIcon("arrow-left")} Missões</a>
+  return `<div class="event-mission"${reading ? ' data-reading' : ""}${scene ? ` data-act-scene="${e(scene)}"` : ""}><div class="mission-toolbar"><a class="text-link back-link" href="#missoes">${bootstrapIcon("arrow-left")} Missões</a>
     ${scene ? `<span class="mission-state" data-state="${phase === 3 ? "complete" : "active"}">${phase === 3 ? "Concluída" : phase + " de 3 atos concluídos"}</span>` : ""}</div>
     ${scene && !reading ? `<div class="mission-progress">${steps(m, phase)}</div>
       ${phase < 3 ? actCover(m, phase) : `<header class="act-cover"><div><p class="event-label">Missão concluída</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1></div></header>`}` : ""}${body}</div>`;
@@ -313,7 +315,7 @@ export function kitchen(all, journal, meal) {
           `<li>${e(reward(m.rewardIndex).dish[1])} · ${e(m.topic.title)}</li>`).join("")}</ul>` :
           "<p>Os pratos aparecem aqui depois de servidos.</p>"}</details>
       <details class="kitchen-fold"><summary>Equipamento e talentos</summary><div class="gear-grid">
-        ${["Artefatos", "Arma", "Talentos"].map((label, i) => `<div><h3>${label}</h3>${bag.gear[i].size ?
+        ${["Artefatos", "Arma", "Talentos"].map((label, i) => `<div><h3>${label}</h3>${i === 1 ? '<img class="weapon-reward" src="./assets/genshin/varesa-weapon.webp" width="64" height="64" alt="" decoding="async">' : ""}${bag.gear[i].size ?
           [...bag.gear[i]].map(([name, n]) => `<p>${e(name)} · ${i === 2 ? "nível" : "grau"} ${n}</p>`).join("") :
           "<p>A obter nas missões.</p>"}</div>`).join("")}
       </div></details>

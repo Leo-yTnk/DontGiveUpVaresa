@@ -25,7 +25,10 @@ main:has(.field-book) > #view > .back-link { display: flex; padding-inline: var(
 }
 .event-mission:has(.field-book) .mission-toolbar {
   margin-block-end: var(--space-1);
-  padding-inline: var(--space-2);
+  padding: var(--space-1) clamp(.35rem, 2vw, 1rem);
+}
+.event-mission[data-reading] .mission-toolbar :is(.back-link, .mission-state) {
+  padding: .4rem clamp(.5rem, 1.8vw, .85rem);
 }
 .book-reader {
   flex: 1 0 auto;
@@ -92,7 +95,12 @@ main:has(.field-book) > #view > .back-link { display: flex; padding-inline: var(
 }
 .field-book:not(:has(.book-artwork)) .book-leaf { background: var(--book-paper); border-radius: var(--radius-control); }
 .book-footer { flex: none; }
-.book-chapter { margin-block-end: var(--space-4); }
+.book-chapter { margin-block-end: clamp(.85rem, 2cqi, 1.45rem); }
+.book-chapter h1 { margin: 0; }
+.book-kicker { display: flex; align-items: center; gap: var(--space-2); }
+.book-slide { display: grid; gap: clamp(.75rem, 1.5cqi, 1.2rem); }
+.book-slide > .book-section { margin: 0; }
+.book-slide :is(.book-section, .book-visual) { overflow-wrap: anywhere; }
 .book-kicker {
   margin-block-end: var(--space-1);
   color: var(--book-muted);
@@ -109,7 +117,7 @@ main:has(.field-book) > #view > .back-link { display: flex; padding-inline: var(
   scrollbar-color: var(--book-muted) transparent;
   scrollbar-gutter: stable;
   padding-block: var(--space-1) var(--space-3);
-  padding-inline: max(3px, calc((100% - 56rem) / 2));
+  padding-inline: max(clamp(.2rem, .9cqi, .7rem), calc((100% - 54rem) / 2));
   font-size: calc(clamp(1rem, .875rem + .3cqi, 1.125rem) - 3px);
   line-height: 1.6;
 }
@@ -124,7 +132,7 @@ main:has(.field-book) > #view > .back-link { display: flex; padding-inline: var(
   padding: clamp(.75rem, 2.4cqi, 1.125rem);
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
-  background-color: var(--surface-soft);
+  background-color: var(--book-paper);
 }
 .book-section:is(.book-section--example, .book-section--common-error) {
   outline: 1px dashed var(--line);
@@ -242,7 +250,7 @@ main:has(.field-book) > #view > .back-link { display: flex; padding-inline: var(
   margin: 0;
   padding: clamp(.7rem, 1.8cqi, 1.15rem);
   color: var(--book-ink);
-  background: var(--surface-soft);
+  background: var(--book-paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
 }
@@ -316,5 +324,12 @@ main:has(.field-book) > #view > .back-link { display: flex; padding-inline: var(
 .book-angle-label { position: absolute; inset: auto 19% 1.45rem auto; color: var(--accent-dark); font-weight: 700; }
 @container (min-width: 51rem) {
   .book-slide .book-composition--split { grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); }
-  .book-slide .book-composition--column:only-child > .book-section--concept { padding-inline: .15rem; }
+  .book-slide .book-composition--split:has(> .book-composition) { column-gap: clamp(.85rem, 1.8cqi, 1.3rem); }
 }
+
+.book-actions[hidden] { display: none; }
+.book-slide :is(.book-section--formula, .book-section--example, .book-visual) {
+  background: var(--book-paper);
+  border-radius: var(--radius-control);
+}
+.book-compare > div { border-radius: .3rem; }

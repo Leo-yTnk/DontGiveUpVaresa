@@ -236,7 +236,12 @@ function slideBody(slides, index) {
   return slides[index].map(renderComponent).join("");
 }
 
-export function bookView(subject, topic, { controls, act = "" } = {}) {
+export function isLastBookSlide(key) {
+  const total = readers.get(key)?.length;
+  return Boolean(total && readPosition(key, total) === total - 1);
+}
+
+export function bookView(subject, topic, { controls, act = "", requireLastSlide = true } = {}) {
   const slides = chapterSlides(subject, topic);
   readers.set(topic.key, slides);
   const index = readPosition(topic.key, slides.length);
@@ -259,7 +264,7 @@ export function bookView(subject, topic, { controls, act = "" } = {}) {
         <button type="button" data-book-step="1" aria-label="Próximo slide" ${index === slides.length - 1 ? "disabled" : ""}>${bootstrapIcon("arrow-right")}</button>
       </nav>
       <progress class="book-slide-progress" aria-label="Progresso da leitura" value="${index + 1}" max="${slides.length}"></progress>
-      <div class="book-actions">${controls ?? ""}</div>
+      <div class="book-actions"${requireLastSlide ? " data-book-last-action" : ""}${requireLastSlide && !isLastBookSlide(topic.key) ? " hidden" : ""}>${controls ?? ""}</div>
     </footer>
   </div>`;
 }
@@ -292,7 +297,10 @@ function stepSlide(reader, delta) {
   const forward = reader.querySelector('[data-book-step="1"]');
   back.disabled = next === 0;
   forward.disabled = next === slides.length - 1;
-  if (reader.contains(document.activeElement) && document.activeElement.disabled) page.focus({ preventScroll: true });
+  const action = reader.querySelector("[data-book-last-action]");
+  if (action) action.hidden = !isLastBookSlide(topic);
+  const focused = document.activeElement;
+  if (reader.contains(focused) && (focused.disabled || focused.closest("[hidden]"))) page.focus({ preventScroll: true });
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     content.animate?.([{ opacity: .55, transform: `translateX(${delta * 8}px)` }, { opacity: 1, transform: "none" }],
       { duration: 160, easing: "ease-out" });

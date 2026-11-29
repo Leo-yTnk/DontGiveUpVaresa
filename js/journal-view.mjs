@@ -1,5 +1,5 @@
 import { safeText as e } from "./core.mjs";
-import { actNames, inventory, numerals, runFor, visibleAct, score, questionsForMission } from "./campaign.mjs?v=5.3.0";
+import { actNames, inventory, numerals, runFor, visibleAct, score, questionsForMission } from "./campaign.mjs?v=5.3.2";
 import { dailyPlan, dueReviews, marksFor, preparation, recommend, studyDay, track, upcoming } from "./learning.mjs?v=5.2.3";
 import { skillEvidence } from "./mastery.mjs?v=5.2.3";
 import { formatMark, shortDate, timeLabel, recoveryReport, recoveryResults, recoverySchedule } from "./recovery.mjs?v=5.3.0";
@@ -64,11 +64,11 @@ function todayActivities(all, journal, subjects, profile, now) {
 
 function todayCard(item) {
   return `<li><a class="today-card" href="${item.link}">
-    <span class="today-card-icon">${subjectIcon(item.subject.id)}</span>
-    <span class="today-card-copy"><strong>${e(item.subject.name)}</strong>
-      <span>${item.recall ? "Revisar · " : ""}${e(item.topic.title)}</span></span>
-    <span class="today-card-meta">${item.completed ? `<span aria-label="Concluída">${bootstrapIcon("check2-circle")}</span>` : ""}
-      <small>${item.minutes} min</small></span>
+    <span class="today-card-top"><span class="today-card-icon">${subjectIcon(item.subject.id)}</span>
+      <span class="today-card-meta">${item.completed ? `<span aria-label="Concluída">${bootstrapIcon("check2-circle")}</span>` : ""}
+        <small>${item.minutes} min</small></span></span>
+    <strong>${item.recall ? "Revisar · " : ""}${e(item.subject.name)}</strong>
+    <span class="today-card-topic">${e(item.topic.title)}</span>
   </a></li>`;
 }
 

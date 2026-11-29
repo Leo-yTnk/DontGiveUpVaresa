@@ -1,9 +1,9 @@
 import { captureMotion, playActOpening, playDisclosure, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.2.2";
-import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.3.0";
-import { missions, inventory, applyMove, modernRunFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.3.0";
-import { missionBoard, missionPage, kitchen, readMissionAnswer } from "./campaign-view.mjs?v=5.3.1";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.3.2";
+import { missions, inventory, applyMove, modernRunFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.3.2";
+import { missionBoard, missionPage, kitchen, readMissionAnswer } from "./campaign-view.mjs?v=5.3.2";
 import { gradeExercise } from "./mission-practice.mjs?v=5.3.0";
-import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.3.1";
+import { bookHref, bookView, isLastBookSlide, renderBookContent } from "./book.mjs?v=5.3.2";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
@@ -318,7 +318,7 @@ function readingView(subject, topic) {
     `<button type="button" class="button" data-move="study" data-mission="${e(studyMission.key)}">Praticar</button>` :
     action(href, studyMission ? "Retomar missão" : label);
   return back("#estudar/" + e(subject.id), "Voltar ao domínio") +
-    bookView(subject, topic, { controls });
+    bookView(subject, topic, { controls, requireLastSlide: studyMission ? run.phase === 0 : hasPractice });
 }
 
 function render(next, { focus = false, animate = false, scroll, meal } = {}) {
@@ -327,6 +327,7 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
   const session = subject && next.key && !next.book ? startSession(subject, next) : null;
   if (session && next.restart) history.replaceState(history.state, "", sessionUrl(session));
   const previousScroll = main.scrollTop;
+  view.style.minHeight = "";
   const template = document.createElement("template");
   const mission = next.area === "missoes" && campaign.find(item => item.key === next.id);
   switch (next.area) {
@@ -365,7 +366,12 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
     else link.removeAttribute("aria-current");
   });
   document.title = (title?.textContent ?? "Jornada") + " · Don’t Give Up, Varesa!";
-  main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? pageScroll.get(hash) ?? 0;
+  const targetScroll = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? pageScroll.get(hash) ?? 0;
+  if (scroll === "keep" && view.querySelector(".exercise-card, #practice, .immediate-feedback")) {
+    const shortage = targetScroll - (main.scrollHeight - main.clientHeight);
+    if (shortage > 0) view.style.minHeight = (view.offsetHeight + shortage) + "px";
+  }
+  main.scrollTop = targetScroll;
   const scheduleRoute = next.area === "cronograma" || (next.area === "jornada" && ["grade", "provas"].includes(next.id));
   const scheduleTitle = scheduleRoute && view.querySelector("#journey-schedule-title");
   if (scheduleTitle && scroll !== "keep") {
@@ -420,8 +426,8 @@ function advance(session) {
   } else session.phase = "review";
 }
 
-async function changePhase(session) {
-  session.scroll = 0;
+async function changePhase(session, keepScroll = false) {
+  session.scroll = keepScroll ? main.scrollTop : 0;
   const currentRoute = route;
   const saving = persist();
   if (session.phase === "done" || (session.mode === "exam" && session.phase === "review")) {
@@ -430,7 +436,7 @@ async function changePhase(session) {
     await saving;
   }
   if (currentRoute !== route) return;
-  render({ ...route, restart: false }, { focus: true, animate: true, scroll: 0 });
+  render({ ...route, restart: false }, { focus: true, animate: true, scroll: keepScroll ? "keep" : 0 });
 }
 
 function exportData() {
@@ -529,7 +535,7 @@ async function serveDish(key) {
 
 async function campaignMove(key, action, value = "", assisted = false) {
   const mission = campaign.find(item => item.key === key);
-  if (!mission || moving) return;
+  if (!mission || moving || (["read", "study"].includes(action) && !isLastBookSlide(key))) return;
   const currentRoute = route;
   const oldRun = modernRunFor(journal, key);
   const run = structuredClone(oldRun);
@@ -586,7 +592,8 @@ async function campaignMove(key, action, value = "", assisted = false) {
       render(route, { scroll: "keep", meal });
       view.querySelector("#kitchen-menu-title")?.focus({ preventScroll: true });
     } else if (route === currentRoute) {
-      render(route, { animate: true, focus: true, scroll: 0 });
+      const keepScroll = ["answer", "feedback"].includes(action);
+      render(route, { animate: true, focus: true, scroll: keepScroll ? "keep" : 0 });
     } else if (["jornada", "missoes", "progresso", "cozinha"].includes(route.area)) {
       render(route, { scroll: "keep" });
     }
@@ -600,7 +607,10 @@ async function campaignMove(key, action, value = "", assisted = false) {
 let activatedDetails;
 view.addEventListener("click", (event) => {
   const summary = event.target.closest("summary");
-  if (summary?.parentElement.matches("details")) activatedDetails = summary.parentElement;
+  if (summary?.parentElement.matches(".exercise-question .lesson-consult")) {
+    const consult = summary.parentElement;
+    if (!consult.open) consult.closest("#act-answer").dataset.assisted = "true";
+  } else if (summary?.parentElement.matches("details")) activatedDetails = summary.parentElement;
   const move = event.target.closest("[data-move]");
   if (move) { campaignMove(move.dataset.mission, move.dataset.move); return; }
   const button = event.target.closest("[data-a]");
@@ -610,7 +620,7 @@ view.addEventListener("click", (event) => {
   const session = journal.sessions[route?.key];
   if (!session) return;
   const { question } = sessionContext(session);
-  if (command === "learned" && session.phase === "learn") {
+  if (command === "learned" && session.phase === "learn" && isLastBookSlide(session.key)) {
     if (session.ids.length) session.phase = "practice";
     else complete(session);
   } else if (command === "assess" && session.phase === "correct" && question && !isObjective(question)) {
@@ -623,7 +633,7 @@ view.addEventListener("click", (event) => {
     session.phase = "practice";
   } else if (command === "complete" && session.phase === "review") complete(session);
   else return;
-  changePhase(session);
+  changePhase(session, ["assess", "advance", "retry"].includes(command));
 });
 
 function captureAnswer(event) {
@@ -645,6 +655,15 @@ view.addEventListener("change", (event) => {
     render(route, { scroll });
     view.querySelector("#study-duration")?.focus({ preventScroll: true });
   }
+});
+
+view.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const consult = event.target.closest(".exercise-question")?.querySelector(".lesson-consult[open]");
+  if (!consult) return;
+  event.preventDefault();
+  consult.open = false;
+  consult.querySelector("summary").focus({ preventScroll: true });
 });
 
 view.addEventListener("toggle", (event) => {
@@ -685,7 +704,7 @@ view.addEventListener("submit", (event) => {
   if (result != null) respond(session, question, result);
   if (session.mode === "exam") advance(session);
   else session.phase = "correct";
-  changePhase(session);
+  changePhase(session, true);
 });
 
 main.addEventListener("scroll", () => {

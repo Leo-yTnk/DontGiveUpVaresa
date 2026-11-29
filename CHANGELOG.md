@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.3.2 · Revisão da leitura e da prática
+
+- Reorganiza os cards da sessão, aproxima os cards do papel do caderno e libera a prática no último slide.
+- Coloca a consulta em uma lupa ao lado da questão e preserva a rolagem entre respostas.
+- Ilustra seis recompensas da cozinha com os pratos do pacote de imagens.
+
 ## 5.3.1 · Caderno ilustrado
 
 - Agrupa conceitos e exemplos por slide, com comparações, diagramas, gráficos e fotografias com crédito.
