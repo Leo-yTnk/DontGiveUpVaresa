@@ -4,56 +4,70 @@
   font-weight: 400;
   font-display: swap;
 }
-
 @font-face {
   font-family: Inter;
   src: url("../fonts/inter-variable.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
-
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --font-body: Inter, system-ui, sans-serif;
   --font-title: "DM Serif Display", Georgia, serif;
-  --text-body: .9375rem;
+  --text-meta: .8125rem;
   --text-ui: .875rem;
-  --text-meta: .875rem;
-  --text-section: 1.3rem;
+  --text-body: 1rem;
   --text-entry: 1.125rem;
-  --ink: #fff1dc;
-  --secondary: #d2c2d0;
-  --line: #514253;
-  --control-border: #8a6379;
-  --surface: #252130;
-  --surface-soft: #33273d;
-  --surface-inset: #1d1a28;
-  --canvas: #15151f;
-  --nav-ink: #fff0d5;
-  --nav-bg: #383148;
-  --nav-hover: #4a3c55;
-  --nav-border: #79677b;
-  --accent: #e7bbee;
-  --accent-dark: #f1cbf3;
-  --accent-soft: #482d50;
-  --positive: #9be1c6;
-  --positive-soft: #253d3d;
-  --portrait-mat: #d9e8f0;
-  --paper-shadow: 0 12px 30px #0e0d1660;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --radius-control: 9px;
-  --radius-surface: 16px;
+  --text-section: clamp(1.25rem, 2.25vw, 1.5rem);
+  --text-page: clamp(1.75rem, 3.5vw, 2rem);
+  --text-hero: clamp(2rem, 4.4vw, 2.5rem);
+  --canvas: #faf6ef;
+  --surface: #fffaf3;
+  --surface-inset: #fffdf9;
+  --surface-soft: #f2e9dd;
+  --ink: #2c222a;
+  --secondary: #655764;
+  --line: #e1d4ca;
+  --control-border: #a7949b;
+  --accent: #703f62;
+  --accent-dark: #522b48;
+  --accent-soft: #efe0ea;
+  --control-ink: #fffaf6;
+  --positive: #335b45;
+  --positive-soft: #e5eee4;
+  --gold: #f3daba;
+  --hero: #2a1b30;
+  --hero-ink: #fff5e7;
+  --hero-muted: #f2dce2;
+  --focus: #713c76;
+  --book-ink: #38272a;
+  --book-muted: #684650;
+  --book-paper: #f3e6df;
+  --book-cover: #492d1e;
+  --book-trim: #9c6a43;
+  --shadow-surface: 0 8px 28px #4e29300c;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-control: .75rem;
+  --radius-surface: 1.125rem;
+  --radius-pill: 99rem;
   --control-height: 44px;
-  --control-ink: #291a24;
-  --overlay: #1b162292;
-  --shadow-dialog: 0 14px 38px #251d1c59;
-  --time-quick: 160ms;
-  --time-shared: 290ms;
-  --ease-shared: cubic-bezier(.22, .72, .18, 1);
+  --z-header: 2;
+  --z-overlay: 4;
+  --time-quick: 150ms;
+  --time-shared: 260ms;
+  --ease-shared: cubic-bezier(.22,.72,.18,1);
+  --gutter: clamp(var(--space-4), 5vw, var(--space-12));
+  --content-width: 68rem;
+  --study-width: 48rem;
 }
-
+/* 820px separates the portrait book from the two-page spread.
+   760px stacks the supporting editorial layouts. */

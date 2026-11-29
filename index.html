@@ -3,43 +3,34 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <meta name="theme-color" content="#faf5e9">
+    <meta name="theme-color" content="#faf6ef">
     <title>Don’t Give Up, Varesa!</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./assets/sigil.svg">
     <link rel="apple-touch-icon" href="./assets/icon-192.png">
     <link rel="preload" href="./assets/fonts/dm-serif-display.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="./assets/css/tokens.css?v=4.2.0">
-    <link rel="stylesheet" href="./assets/css/components.css?v=4.2.0">
-    <link rel="stylesheet" href="./style.css?v=4.4.1">
-    <link rel="stylesheet" href="./assets/css/event.css?v=4.4.1">
-    <link rel="stylesheet" href="./assets/css/book.css?v=4.4.6">
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=5.0.0">
+    <link rel="stylesheet" href="./assets/css/components.css?v=5.0.0">
+    <link rel="stylesheet" href="./style.css?v=5.0.0">
+    <link rel="stylesheet" href="./assets/css/event.css?v=5.0.0">
+    <link rel="stylesheet" href="./assets/css/book.css?v=5.0.0">
   </head>
   <body>
     <a class="skip" id="skip-to-main" href="#main">Pular para o conteúdo</a>
     <header class="masthead">
-      <a class="brand" href="#missoes" aria-label="Don’t Give Up, Varesa! — Início">
-        <img src="./assets/sigil.svg" width="38" height="38" alt="">
+      <a class="brand" href="#jornada" aria-label="Don’t Give Up, Varesa! — Jornada">
+        <img src="./assets/sigil.svg" width="34" height="34" alt="">
         <span>Don’t Give Up, Varesa!</span>
       </a>
       <nav class="world-nav" aria-label="Navegação principal">
-        <a class="world-nav-link" href="#missoes" data-section="missoes">
-          <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#house"></use></svg>
-          <span>Missões</span>
-        </a>
-        <a class="world-nav-link" href="#cozinha" data-section="cozinha">
-          <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#book-open"></use></svg>
-          <span>Cozinha</span>
-        </a>
-        <a class="world-nav-link" href="#recuperacoes" data-section="recuperacoes">
-          <svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#list-check"></use></svg>
-          <span>Recuperação</span>
-        </a>
+        <a class="world-nav-link" href="#jornada" data-section="jornada">Jornada</a>
+        <a class="world-nav-link" href="#missoes" data-section="missoes">Missões</a>
+        <a class="world-nav-link" href="#cronograma" data-section="cronograma">Cronograma</a>
+        <a class="world-nav-link" href="#progresso" data-section="progresso">Progresso</a>
       </nav>
-      <div id="rank" class="rank-chip" aria-label="Nível de Varesa"></div>
     </header>
     <main id="main" tabindex="-1"><div id="view"></div></main>
     <output id="notice" role="status"></output>
-    <script type="module" src="./js/app.mjs?v=4.4.6"></script>
+    <script type="module" src="./js/app.mjs?v=5.0.0"></script>
   </body>
 </html>

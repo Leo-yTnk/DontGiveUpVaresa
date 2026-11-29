@@ -40,7 +40,14 @@ export function questions(mission, final, round = 0) {
 }
 
 export function applyMove(run, mission, action, value = "") {
-  if (action === "accept" && run.phase === 0 && !run.accepted) {
+  if (action === "study" && run.phase === 0) {
+    run.accepted = true;
+    run.startedPhase = 1;
+    run.phase = 1;
+  } else if (action === "begin" && run.phase === 0 && !run.accepted) {
+    run.accepted = true;
+    run.startedPhase = 0;
+  } else if (action === "accept" && run.phase === 0 && !run.accepted) {
     run.accepted = true;
     run.startedPhase = -1;
   } else if (action === "start" && run.phase < 4 && !run.pendingFeedback) {
@@ -53,7 +60,7 @@ export function applyMove(run, mission, action, value = "") {
     run.phase = 3;
     run.final = [];
   } else if (action === "feed" && run.phase === 4 && !run.fed) run.fed = true;
-  else if (action === "answer" && (run.phase === 1 || run.phase === 3)) {
+  else if (action === "answer" && !run.pendingFeedback && (run.phase === 1 || run.phase === 3)) {
     const final = run.phase === 3;
     const sheet = final ? run.final : run.practice;
     const items = questions(mission, final, final ? run.tries : 0);
@@ -108,6 +115,10 @@ export function validateCampaign(saved, subjects) {
       (r.phase >= 2 && ![2, 4].includes(r.practice.length)) || (r.phase === 1 && r.practice.length >= 4) ||
       (r.phase === 3 && r.final.length >= 6) ||
       (r.phase === 4 && (![3, 6].includes(r.lastFinal.length) || score(r.lastFinal) < passMark(r.lastFinal.length))) ||
+      (r.results !== undefined && (!Array.isArray(r.results) || r.results.length > r.tries ||
+        r.results.some(item => !item || !Number.isInteger(item.correct) || !Number.isInteger(item.total) ||
+          item.total < 1 || item.total > questions(mission, true).length || item.correct < 0 || item.correct > item.total ||
+          (item.date !== undefined && (typeof item.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)))))) ||
       (r.fed && r.phase !== 4)) throw Error("Há um ato incompatível neste backup.");
   }
 }

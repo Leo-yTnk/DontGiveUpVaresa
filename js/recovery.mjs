@@ -1,6 +1,6 @@
 import { breaks, schoolDays } from "../data/recuperacao-2026.mjs";
 import { safeText as e } from "./core.mjs";
-import { marks, marksFor, preparation } from "./learning.mjs?v=4.2.0";
+import { examTime, marks, marksFor, preparation, studyDay, upcoming } from "./learning.mjs?v=4.2.0";
 import { heading, row } from "./ui.mjs?v=4.2.0";
 
 export const shortDate = (date) => date.slice(5).split("-").reverse().join("/");
@@ -10,35 +10,60 @@ export const timeLabel = ({ start, end }) => start + "–" + end;
 export const formatMark = (number) => number == null ? "—" :
   new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(number);
 
-export function recoverySchedule(mode, subjects, profile) {
+export function examPriority(subject, profile, now = new Date()) {
+  if (!subject.exam || !marks.has(subject.id) || examTime(subject.exam) < now) return "";
+  const days = (Date.parse(subject.exam.date) - Date.parse(studyDay(now))) / 864e5;
+  return days <= 2 || (marksFor(subject, profile).min ?? 0) >= 7 ? "Prioridade alta" : "Recuperação";
+}
+
+export function recoverySchedule(mode, subjects, profile, journal, { legacy = false, now = new Date() } = {}) {
   const onlyExams = mode === "provas";
+  const today = studyDay(now);
+  const next = upcoming(now)[0];
+  const bySubject = new Map(subjects.map(subject => [subject.id, subject]));
   const days = schoolDays.map(({ date, entries }) => {
-    const items = onlyExams ? entries.filter((item) => item.type === "Prova") :
-      [...entries, ...breaks.filter(({ start }) => entries.some((entry) => entry.start > start))]
+    const items = onlyExams ? entries.filter(item => item.type === "Prova") :
+      [...entries, ...breaks.filter(({ start }) => entries.some(entry => entry.start > start))]
         .sort((a, b) => a.start.localeCompare(b.start));
     if (!items.length) return "";
-    const rows = items.map((item) => {
-      if (!item.type) return row(item.title, timeLabel(item));
+    const rows = items.map(item => {
+      if (!item.type) return `<li class="schedule-event"><div class="schedule-subject"><strong>${e(item.title)}</strong><small>${e(timeLabel(item))}</small></div></li>`;
       const exam = item.type === "Prova";
-      const label = `${item.type} · ${timeLabel(item)} · ${item.period}ª aula${item.room ? " · " + item.room : ""}`;
-      return `<div class="recovery-event"${exam ? " data-exam" : ""}>${
-        row(item.title, label, exam ? `<a href="#estudar/${item.subject}" class="text-link">Conteúdo</a>` : "")
-      }</div>`;
+      const subject = bySubject.get(item.subject);
+      const label = [!onlyExams && item.type, timeLabel(item), !onlyExams && item.period + "ª aula", item.room].filter(Boolean).join(" · ");
+      const target = exam && subject && marks.has(subject.id) ? marksFor(subject, profile).min : null;
+      const preparationLabel = exam && subject?.topics.length ? preparation(journal, subject, profile) : "";
+      const priority = exam && subject ? examPriority(subject, profile, now) : "";
+      return `<li class="schedule-event"${exam ? " data-exam" : ""}>
+        <div class="schedule-subject"><strong>${e(item.title)}</strong><small>${e(label)}</small>
+          ${priority || preparationLabel ? `<small>${[priority, preparationLabel].filter(Boolean).map(e).join(" · ")}</small>` : ""}</div>
+        ${target == null ? "" : `<div class="schedule-target"><small>Meta na prova</small><strong>${formatMark(target)}</strong></div>`}
+        ${exam && subject?.topics.length ? `<a href="#estudar/${e(item.subject)}" class="text-link">Estudar</a>` : ""}
+      </li>`;
     }).join("");
-    return `<details class="fold" open><summary>${e(fullDate(date))}</summary>${rows}</details>`;
+    return `<details class="schedule-day"${date >= today || !schoolDays.some(day => day.date >= today) ? " open" : ""}>
+      <summary><time datetime="${date}">${e(fullDate(date))}</time></summary>
+      <ul>${rows}</ul></details>`;
   }).join("");
-  return `<p class="muted">8º ano · 27/11 a 04/12/2026 · Horário de São Paulo</p>
+  const tests = legacy ? "#recuperacoes/provas" : "#cronograma";
+  const full = legacy ? "#recuperacoes/cronograma" : "#cronograma/grade";
+  return `${next ? `<section class="schedule-next">
+      <p class="eyebrow">Próxima prova de recuperação</p><h2>${e(next.title)}</h2>
+      <p>${e(fullDate(next.date))} · ${e(timeLabel(next))}</p>
+      ${bySubject.get(next.subject)?.topics.length ? `<a class="button" href="#estudar/${e(next.subject)}">Preparar para a prova</a>` : ""}
+    </section>` : ""}
     <nav class="inline-tabs" aria-label="Filtrar cronograma">
-      <a href="#recuperacoes/cronograma"${!onlyExams ? ' aria-current="page"' : ""}>Grade completa</a>
-      <a href="#recuperacoes/provas"${onlyExams ? ' aria-current="page"' : ""}>Só provas</a>
-    </nav><div class="recovery-grid">${days}</div>
+      <a href="${tests}"${onlyExams ? ' aria-current="page"' : ""}>Provas</a>
+      <a href="${full}"${!onlyExams ? ' aria-current="page"' : ""}>Grade completa</a>
+    </nav><p class="muted">8º ano · 27/11 a 04/12/2026 · Horário de São Paulo</p>
+    <div class="schedule-list">${days}</div>
     <details class="fold"><summary>Conteúdos cobrados</summary>
-      ${subjects.filter((subject) => subject.exam).map((subject) =>
-        row(subject.name, subject.topics.map((topic) => topic.title).join(" · ") || "Conteúdo ainda sem material",
-          `<a class="text-link" href="#estudar/${e(subject.id)}">Abrir matéria</a>`)).join("")}
+      ${subjects.filter(subject => subject.exam).map(subject => row(subject.name,
+        subject.topics.map(topic => topic.title).join(" · ") || "Conteúdo ainda sem material",
+        `<a class="text-link" href="#estudar/${e(subject.id)}">Abrir matéria</a>`)).join("")}
     </details>
     ${!profile?.isDemo && profile?.events?.length ? `<details class="fold"><summary>Registros do calendário anterior</summary>
-      ${[...profile.events].sort((a, b) => a.date.localeCompare(b.date)).map((event) => row(event.title, shortDate(event.date))).join("")}
+      ${[...profile.events].sort((a, b) => a.date.localeCompare(b.date)).map(event => row(event.title, shortDate(event.date))).join("")}
     </details>` : ""}
     <p class="muted">Fonte da grade: coordenação. O edital de Jurídico indica dezembro de forma geral. A grade informa aula e prova em 30/11.</p>`;
 }
@@ -77,7 +102,7 @@ export function recoveryResults(subjects, profile, journal) {
   return `<p class="muted">Resultados de prática do diário. As notas oficiais estão no boletim.</p>
     ${runs.map((run) => row(subjects.find((subject) => subject.id === run.sid)?.name ?? "Simulado",
       shortDate(run.date) + " · " + run.correct + " de " + run.total + " acertos")).join("") ||
-      '<p>Nenhum simulado concluído no novo fluxo.</p>'}
+      '<p>Nenhum simulado concluído.</p>'}
     ${oldExams.length ? `<details class="fold"><summary>Tentativas de simulados anteriores</summary>
       ${oldExams.map((attempt) => row(attempt.prompt, shortDate(attempt.date) + " · " + (attempt.ok ? "Acerto" : "Revisar"))).join("")}
     </details>` : ""}`;
@@ -90,5 +115,5 @@ export function recoveryPage(mode, subjects, profile, journal) {
     ${[["notas", "Boletim"], ["cronograma", "Cronograma"], ["resultados", "Simulados"]].map(([id, label]) =>
       `<a href="#recuperacoes/${id}"${tab === id ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
     </nav>${tab === "notas" ? recoveryReport(subjects, profile, journal) : tab === "cronograma" ?
-      recoverySchedule(mode, subjects, profile) : recoveryResults(subjects, profile, journal)}`;
+      recoverySchedule(mode, subjects, profile, journal, { legacy: true }) : recoveryResults(subjects, profile, journal)}`;
 }

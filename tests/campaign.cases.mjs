@@ -116,3 +116,37 @@ test("livro usa geometria original sem reconstruir a decoração em cada render"
  assert.ok(originalBookHTML.includes("var(--grao)"));
  assert.ok(originalBookHTML.includes("var(--fibra)"));
 });
+
+import { missionStatus, nextMission } from "../js/journal-view.mjs";
+import { studyReference } from "../js/book.mjs";
+
+test("retoma a última missão em andamento e ignora uma missão já concluída", () => {
+  const journal = emptyJournal();
+  const [first, latest] = all;
+  journal.campaign = { [first.key]: blankRun(), [latest.key]: blankRun() };
+  journal.campaignActive = latest.key;
+  assert.equal(nextMission(all, journal, subjects).key, latest.key);
+  journal.campaign[latest.key].phase = 4;
+  assert.equal(nextMission(all, journal, subjects).key, first.key);
+});
+
+test("começa a missão sem confirmação intermediária e bloqueia respostas duplicadas", () => {
+  const mission = all[0], run = blankRun();
+  assert.equal(applyMove(run, mission, "begin"), true);
+  assert.equal(run.startedPhase, 0);
+  assert.equal(applyMove(run, mission, "begin"), false);
+  assert.equal(applyMove(run, mission, "read"), true);
+  answer(run, mission, questions(mission, false)[0]);
+  assert.equal(applyMove(run, mission, "answer", questions(mission, false)[1].answer), false);
+  assert.match(missionStatus({ phase: 2, pendingFeedback: true }), /Ato II · Prática/);
+  assert.equal(applyMove(blankRun(), mission, "study"), true);
+});
+
+test("mantém duas páginas semânticas e oferece consulta sem o gabarito da prática", () => {
+  const { subject, topic } = all.find(mission => mission.key === "estatistica-1");
+  const book = bookView(subject, topic);
+  assert.equal((book.match(/class="book-page"/g) ?? []).length, 2);
+  assert.match(book, /<caption>Exemplo de frequência<\/caption>/);
+  assert.match(book, /Aplicação orientada/);
+  assert.doesNotMatch(studyReference(subject, topic), /Aplicação orientada/);
+});

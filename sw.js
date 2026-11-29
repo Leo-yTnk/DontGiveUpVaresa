@@ -1,25 +1,27 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "4.4.6";
+  cacheName = prefix + "5.0.0";
 const files = [
   "./",
   "./index.html",
-  "./assets/css/tokens.css?v=4.2.0",
-  "./assets/css/components.css?v=4.2.0",
-  "./style.css?v=4.4.1",
-  "./assets/css/event.css?v=4.4.1",
+  "./assets/css/tokens.css?v=5.0.0",
+  "./assets/css/components.css?v=5.0.0",
+  "./style.css?v=5.0.0",
+  "./assets/css/event.css?v=5.0.0",
   "./manifest.webmanifest",
-  "./js/app.mjs?v=4.4.6",
-  "./js/recovery.mjs?v=4.2.0",
+  "./js/app.mjs?v=5.0.0",
+  "./js/journal-view.mjs?v=5.0.0",
+  "./js/recovery.mjs?v=5.0.0",
   "./js/learning.mjs?v=4.2.0",
   "./data/pratica-2026.mjs?v=3.0.0",
   "./data/materiais-2026.mjs",
   "./data/recuperacao-2026.mjs",
   "./data/resumos-2026.mjs",
+  "./data/recursos-editoriais.mjs?v=5.0.0",
   "./js/ui.mjs?v=4.2.0",
-  "./js/book.mjs?v=4.4.6",
+  "./js/book.mjs?v=5.0.0",
   "./js/book-geometry.mjs?v=4.4.6",
-  "./js/campaign.mjs?v=4.3.0",
-  "./js/campaign-view.mjs?v=4.4.6",
+  "./js/campaign.mjs?v=5.0.0",
+  "./js/campaign-view.mjs?v=5.0.0",
   "./js/materials.mjs?v=4.4.0",
   "./assets/genshin/manifest.json",
   "./assets/genshin/escoffier.png",
@@ -35,10 +37,8 @@ const files = [
   "./assets/genshin/mora.png",
   "./data/atos.mjs",
   "./data/desafios.mjs",
-  "./assets/css/book.css?v=4.4.6",
+  "./assets/css/book.css?v=5.0.0",
   "./js/book-art.mjs?v=4.4.2",
-  "./assets/book-textures/grain.webp",
-  "./assets/book-textures/fiber.webp",
   "./js/core.mjs",
   "./js/store.mjs",
   "./js/validate.mjs",
@@ -89,6 +89,13 @@ self.addEventListener("fetch", (event) => {
       try { return await fetch(event.request); }
       catch { return (await cache.match("./index.html")) || Response.error(); }
     }
-    return (await cache.match(event.request)) || fetch(event.request);
+    const cached = await cache.match(event.request);
+    if (cached) return cached;
+    const response = await fetch(event.request);
+    // The book remains readable offline before textures have been loaded.
+    if (response.ok && new URL(event.request.url).pathname.includes("/assets/book-textures/")) {
+      await cache.put(event.request, response.clone()).catch(() => {});
+    }
+    return response;
   }));
 });

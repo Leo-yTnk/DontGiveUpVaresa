@@ -1,10 +1,11 @@
-import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=4.3.0";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.4.6";
-import { bookHref, bookView, renderBookContent, turnBookPage } from "./book.mjs?v=4.4.6";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.0.0";
+import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=5.0.0";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.0.0";
+import { bookHref, bookView, renderBookContent, turnBookPage } from "./book.mjs?v=5.0.0";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
-import { recoveryPage, shortDate, timeLabel } from "./recovery.mjs?v=4.2.0";
+import { recoveryPage, recoverySchedule, shortDate, timeLabel } from "./recovery.mjs?v=5.0.0";
 import { btn, heading, progressMeter, explanation } from "./ui.mjs?v=4.2.0";
 import {
   catalog, correct, dailyPlan, emptyJournal, isObjective, marks,
@@ -18,11 +19,12 @@ const notice = document.querySelector("#notice");
 const navLinks = [...document.querySelectorAll(".world-nav-link")];
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const keys = { journal: "learning-v1", profile: "profile" };
-const rank = document.querySelector("#rank");
+const pageScroll = new Map();
+const pageArea = { estudar: "missoes", cozinha: "progresso" };
 const durations = { lesson: 8, recall: 6, review: 6, exam: 30 };
 const legacyRoutes = {
-  0: "hoje", 1: "hoje", 2: "hoje", 3: "estudar", 4: "estudar", 5: "estudar",
-  6: "recuperacoes/cronograma", 7: "recuperacoes/notas", 8: "hoje",
+  0: "jornada", 1: "jornada", 2: "hoje", 3: "estudar", 4: "estudar", 5: "estudar",
+  6: "recuperacoes/cronograma", 7: "recuperacoes/notas", 8: "jornada",
   9: "recuperacoes/dados", 10: "recuperacoes/cronograma", 11: "estudar", 12: "recuperacoes/notas",
 };
 
@@ -30,6 +32,7 @@ let profile, journal, subjects, campaign;
 let moving = false;
 let saveQueue = Promise.resolve();
 let transition;
+let displayedHash;
 let route;
 let scrollTimer;
 let noticeTimer;
@@ -73,7 +76,8 @@ function parseRoute(hash) {
     target = [section, area === "10" && id === "provas" ? id :
       area === "11" ? id : area === "3" ? legacySubject?.id : detail];
   }
-  if (!["estudar", "recuperacoes", "missoes", "cozinha"].includes(target[0])) target = ["missoes"];
+  if (target[0] === "hoje") target = ["jornada"];
+  if (!["jornada", "missoes", "cronograma", "progresso", "estudar", "recuperacoes", "cozinha"].includes(target[0])) target = ["jornada"];
   return { area: target[0], id: target[1], key: target[2], restart: ["novo", "relembrar", "praticar"].includes(target[3]),
     recall: target[3] === "relembrar", book: target[3] === "livro", practice: target[3] === "praticar" };
 }
@@ -130,7 +134,7 @@ function libraryView() {
   return heading("Domínios de estudo") + `<div class="study-index">${order.map((subject) => {
     const practiced = new Set(journal.completed.filter((entry) => entry.sid === subject.id && entry.total > 0)
       .flatMap((entry) => entry.topics));
-    return `<a class="study-entry stitched" href="#estudar/${e(subject.id)}"${share(subject.id)}>
+    return `<a class="study-entry" href="#estudar/${e(subject.id)}"${share(subject.id)}>
       <span class="domain-emblem" aria-hidden="true">${subject.topics.length ? sigil() : icon("book-open")}</span>
       <span><strong>${e(subject.name)}</strong><small>${subject.topics.length ?
         practiced.size + " de " + subject.topics.length + " tópicos praticados" : "Material pendente"}</small></span>
@@ -170,7 +174,7 @@ function subjectView(subject) {
   const first = planned?.topic ?? subject.topics.find((topic) => !done.has(topic.key)) ?? subject.topics[0];
   const reviewCount = reviewItems(journal, subject, profile).length;
   const canSimulate = subject.topics.some((topic) => topic.questions.some(isObjective));
-  return back("#estudar", "Domínios") + `<div class="study-column lesson-panel stitched">
+  return back("#estudar", "Domínios") + `<div class="study-column lesson-panel">
     <header class="chapter-heading"${share(subject.id)}><h1>${e(subject.name)}</h1>
       ${subject.exam ? `<p class="muted">Prova em ${shortDate(subject.exam.date)} · ${timeLabel(subject.exam)}</p>` : ""}
     </header>
@@ -250,7 +254,7 @@ function nextAction() {
   const { plan } = dailyPlan(journal, subjects, profile);
   const next = plan[0];
   return next ? `<p class="muted">Próximo estudo · ${e(next.topic.title)} · ${e(next.subject.name)}</p>
-    ${action(planUrl(next), "Iniciar próxima missão")}` : action("#hoje", "Voltar à expedição");
+    ${action(planUrl(next), "Iniciar próxima missão")}` : action("#jornada", "Voltar à jornada");
 }
 
 function finishView(session, topic) {
@@ -285,7 +289,7 @@ function sessionView(session) {
   else if (session.phase === "review") body = sessionReview(session, questions);
   else if (session.phase === "done") body = finishView(session, topic);
   else body = '<p>Essa questão pertence a um material que não está disponível neste aparelho.</p>';
-  return back("#estudar/" + e(subject.id), "Voltar ao domínio") + `<article class="study-column lesson-panel stitched">
+  return back("#estudar/" + e(subject.id), "Voltar ao domínio") + `<article class="study-column lesson-panel">
     <header class="chapter-heading"${share(session.key)}><p class="eyebrow">${e(subject.name)}</p><h1>${e(title)}</h1></header>
     <p class="phase-label" tabindex="-1">${phaseNames[session.phase]}${question && ["practice", "correct"].includes(session.phase) ?
       " · Questão " + (session.index + 1) + " de " + session.ids.length : ""}</p>
@@ -311,8 +315,12 @@ function readingView(subject, topic) {
   const href = studyMission ? "#missoes/" + topic.key : hasPractice ? sessionUrl({ sid: subject.id, key: topic.key }) + "/praticar" : topicUrl(subject.id, topic.key);
   const label = existing?.phase === "done" ? hasPractice ? "Praticar de novo" : "Ler de novo" : existing && existing.phase !== "learn" ?
     "Retomar missão" : hasPractice ? "Praticar agora" : "Ir para a missão";
+  const run = studyMission && runFor(journal, studyMission.key);
+  const controls = run?.phase === 0 ?
+    `<button type="button" class="button" data-move="study" data-mission="${e(studyMission.key)}">Praticar</button>` :
+    action(href, studyMission ? "Retomar missão" : label);
   return back("#estudar/" + e(subject.id), "Voltar ao domínio") +
-    bookView(subject, topic, { standalone: true, controls: action(href, studyMission ? "Abrir missão" : label) });
+    bookView(subject, topic, { standalone: true, controls });
 }
 
 function render(next, { focus = false, animate = false, scroll } = {}) {
@@ -323,35 +331,71 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
   const previousScroll = main.scrollTop;
   const template = document.createElement("template");
   const mission = next.area === "missoes" && campaign.find(item => item.key === next.id);
-  template.innerHTML = next.area === "missoes" ? (mission ? missionPage(mission, campaign, journal) :
-    missionBoard(campaign, journal, dailyPlan(journal, subjects, profile).plan[0]?.topic.key)) :
-    next.area === "cozinha" ? kitchen(campaign, journal) : next.area === "recuperacoes" ?
-    next.id === "dados" ? deviceData() : recoveryPage(next.id, subjects, profile, journal) +
-      '<footer class="journal-footer"><a href="#recuperacoes/dados" class="text-link">Dados neste dispositivo</a></footer>' :
-    topic ? readingView(subject, topic) : session ? sessionView(session) : subject ? subjectView(subject) : libraryView();
-  const shouldAnimate = animate && !motion.matches && view.hasChildNodes();
+  switch (next.area) {
+    case "jornada": template.innerHTML = journey(campaign, journal, subjects, profile); break;
+    case "missoes": template.innerHTML = mission ? missionPage(mission, campaign, journal) :
+      missionBoard(campaign, journal, nextMission(campaign, journal, subjects, profile), subjects, profile); break;
+    case "cronograma": template.innerHTML = heading("Cronograma") +
+      recoverySchedule(next.id === "grade" ? "cronograma" : "provas", subjects, profile, journal); break;
+    case "progresso": template.innerHTML = progressPage(campaign, journal, subjects, profile); break;
+    case "cozinha": template.innerHTML = kitchen(campaign, journal); break;
+    case "recuperacoes": template.innerHTML = next.id === "dados" ? deviceData() :
+      recoveryPage(next.id, subjects, profile, journal) +
+      '<footer class="journal-footer"><a href="#recuperacoes/dados" class="text-link">Dados neste dispositivo</a></footer>'; break;
+    default: template.innerHTML = topic ? readingView(subject, topic) :
+      session ? sessionView(session) : subject ? subjectView(subject) : libraryView();
+  }
+  const hash = location.hash;
+  const navArea = next.area === "recuperacoes" ? ["cronograma", "provas"].includes(next.id) ?
+    "cronograma" : "progresso" : pageArea[next.area] ?? next.area;
+  const title = template.content.querySelector("h1");
+  title?.setAttribute("tabindex", "-1");
   const update = () => {
     route = { ...next, restart: false, practice: false };
+    displayedHash = hash;
     main.dataset.area = next.area;
-    renderBookContent(view,template.content);
-    const { level } = inventory(campaign, journal);
-    rank.innerHTML = sigil() + '<span>Nível ' + level + '</span>';
-    for (const link of navLinks) {
-      if (link.dataset.section === next.area) link.setAttribute("aria-current", "page");
+    renderBookContent(view, template.content);
+    navLinks.forEach(link => {
+      if (link.dataset.section === navArea) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
-    }
-    document.title = (topic?.title ?? ({ missoes: "Missões", cozinha: "Cozinha", estudar: "Domínios", recuperacoes: "Recuperação" })[next.area]) + " · Don’t give up Varesa!";
-    main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? 0;
-    if (focus) (view.querySelector(".phase-label") ?? view.querySelector("h1"))?.focus({ preventScroll: true });
+    });
+    document.title = (title?.textContent ?? "Jornada") + " · Don’t Give Up, Varesa!";
+    main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? pageScroll.get(hash) ?? 0;
+    if (focus) (view.querySelector("[data-phase-focus], .phase-label") ?? view.querySelector("h1"))?.focus({ preventScroll: true });
   };
-  template.content.querySelector("h1")?.setAttribute("tabindex", "-1");
-  update();
-  if (!motion.matches && (shouldAnimate || !animate)) {
-    const inBook = view.querySelector(".field-book");
-    const nodes = view.querySelectorAll(inBook ? ".book-chapter,.book-scroll,.book-actions" : ".event-cover,.event-directory,.mission-toolbar,.mission-progress,.act-paper,.event-kitchen > section");
-    [...nodes].slice(0,9).forEach((node,i)=>node.animate?.(
-      inBook ? [{opacity:.65},{opacity:1}] : [{opacity:0,transform:"translateY(5px) scale(.985)"},{opacity:1,transform:"none"}],
-      {duration:180,delay:i*22,easing:"cubic-bezier(.2,.75,.25,1)",fill:"backwards"}));
+  const inBook = !!template.content.querySelector(".field-book");
+  const wasInBook = !!view.querySelector(".field-book");
+  const reduced = motion.matches;
+  // Match one visible heading across views. Keep the learning canvas outside
+  // full-page transition captures and use a short reveal when entering it.
+  const sharedHeading = [...template.content.querySelectorAll("[data-shared]")].find(node =>
+    node.dataset.shared.startsWith("mission-") && [...view.querySelectorAll("[data-shared]")].some(old =>
+      old.dataset.shared === node.dataset.shared && old.getClientRects().length));
+  if (animate && !reduced && !inBook && !wasInBook && sharedHeading && document.startViewTransition && !transition) {
+    const old = [...view.querySelectorAll("[data-shared]")].find(node => node.dataset.shared === sharedHeading.dataset.shared && node.getClientRects().length);
+    old.classList.add("shared-entry");
+    view.classList.add("view-changing");
+    const active = document.startViewTransition(() => {
+      sharedHeading.classList.add("shared-entry");
+      update();
+    });
+    transition = active;
+    active.ready.catch(() => {});
+    active.finished.catch(() => {}).finally(() => {
+      old.classList.remove("shared-entry");
+      sharedHeading.classList.remove("shared-entry");
+      view.classList.remove("view-changing");
+      if (transition === active) transition = undefined;
+    });
+  } else {
+    update();
+    if (!reduced && (animate || !wasInBook)) {
+      const selector = inBook ? ".book-chapter,.book-scroll" :
+        ".journey-copy,.journey-overview,.page-heading,.event-directory,.act-cover,.act-paper,.schedule-next,.progress-overview,.kitchen-heading";
+      [...view.querySelectorAll(selector)].slice(0, 4).forEach((node, i) => node.animate?.(
+        [{ opacity: .7, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }],
+        { duration: 180, delay: i * 24, easing: "cubic-bezier(.22,.72,.18,1)" }));
+    }
   }
 }
 
@@ -513,17 +557,25 @@ async function campaignMove(key, action, value = "") {
     const snapshot = structuredClone(journal);
     snapshot.campaign ??= {};
     snapshot.campaign[key] = run;
+    if (action !== "feed") snapshot.campaignActive = key;
     if (action === "answer") {
       const final = oldRun.phase === 3;
       const sheet = final ? run.final : run.practice;
       const answered = actQuestions(mission, final, final ? oldRun.tries : 0)[sheet.length - 1];
       recordAttempt(snapshot, { ...answered, key: answered.key ?? key + (final ? "-test-" : "-practice-") + answered.prompt },
         { id: "mission-" + key, sid: mission.subject.id, retries: {} }, sheet.at(-1).ok);
+      if (run.tries > oldRun.tries) {
+        const previous = oldRun.results ?? (oldRun.lastFinal.length ? [{
+          correct: score(oldRun.lastFinal), total: oldRun.lastFinal.length,
+        }] : []);
+        run.results = [...previous, { correct: score(run.lastFinal), total: run.lastFinal.length, date: currentDay() }];
+      }
       if (run.phase === 4) snapshot.completed.push({ id: "mission-" + key, date: currentDay(), mode: "exam",
         sid: mission.subject.id, topics: [key], correct: score(run.final), total: run.final.length, minutes: 12, self: false });
     }
     if (storageAvailable) storedRevision = await writeStudy(snapshot, storedRevision);
     journal.campaign = snapshot.campaign;
+    journal.campaignActive = snapshot.campaignActive;
     if (action === "answer") {
       journal.attempts.push(snapshot.attempts.at(-1));
       if (run.phase === 4) journal.completed.push(snapshot.completed.at(-1));
@@ -533,14 +585,17 @@ async function campaignMove(key, action, value = "") {
     saveQueue = saveQueue.catch(() => {}).then(update);
     await saveQueue;
     if (action === "feed" && route === currentRoute) await serveDish(key);
-    if (route === currentRoute) {
+    if (route === currentRoute && action === "study") {
+      location.hash = "#missoes/" + key;
+    } else if (route === currentRoute) {
       render(route, { animate: true, focus: true, scroll: 0 });
       if (transition) await transition.finished.catch(() => {});
+    } else if (["jornada", "missoes", "progresso", "cozinha"].includes(route.area)) {
+      render(route, { scroll: "keep" });
     }
     if (action === "feed") {
       notify("Prato servido. Varesa chegou ao nível " + inventory(campaign, journal).level + "!");
-      if (!motion.matches) rank.animate?.([{ transform: "scale(1)" }, { transform: "scale(1.09)" },
-        { transform: "scale(1)" }], { duration: 260 });
+
     }
   } catch (error) { notify(error.message, true); }
   finally { moving = false; }
@@ -621,6 +676,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) stash
 window.addEventListener("pagehide", stashScroll);
 document.querySelector("#skip-to-main").addEventListener("click", (event) => { event.preventDefault(); main.focus(); });
 window.addEventListener("hashchange", async () => {
+  if (displayedHash !== undefined) pageScroll.set(displayedHash, main.scrollTop);
   stashScroll();
   const hash = location.hash;
   if (transition) {
@@ -640,6 +696,6 @@ try {
 journal ??= emptyJournal();
 storedRevision = journal.revision ?? 0;
 subjects = catalog(profile);
-  campaign = missions(subjects);
+campaign = missions(subjects);
 render(parseRoute(location.hash));
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
