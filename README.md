@@ -1,4 +1,4 @@
-# Don’t Give Up, Varesa! · 5.1.2
+# Don’t Give Up, Varesa! · 5.1.3
 
 Diário de recuperação do 8º ano, com estudos para as provas de 2026.
 
@@ -17,8 +17,8 @@ Em **Progresso → Dados neste dispositivo**, é possível exportar e restaurar 
 
 ## Executar e publicar
 
-Execute `python3 -m http.server 8000` na raiz e acesse http://localhost:8000. Rode `node --test tests/*.test.mjs` com Node 22 ou mais recente. O GitHub Actions publica no GitHub Pages após alterações em `main`. Após a primeira visita com conexão, a interface e o conteúdo ficam disponíveis offline. Texturas do livro entram no cache na primeira leitura online. Os arquivos escolares são carregados sob demanda.
+Execute `python3 -m http.server 8000` na raiz e acesse http://localhost:8000. Rode `node --test tests/*.test.mjs` com Node 22 ou mais recente. O GitHub Actions publica no GitHub Pages após alterações em `main`. Após a primeira visita com conexão, a interface e o conteúdo ficam disponíveis offline. As texturas do livro também são armazenadas para leitura offline. Os arquivos escolares são carregados sob demanda.
 
-A encadernação original é HTML e CSS em `js/book-art.mjs`. O desenho usa uma escala uniforme. A camada de leitura tem páginas HTML com rolagem independente e usa uma página de cada vez em telas estreitas. As rotas atualizam o conteúdo no mesmo documento. Navegadores compatíveis usam a View Transition API para cabeçalhos compartilhados. A preferência do sistema por movimento reduzido é respeitada.
+A encadernação original é HTML e CSS em `js/book-art.mjs`. A moldura preserva a escala dos adornos e se alonga por uma faixa sem ornamentos para preencher a altura disponível. Cada tema ocupa uma página HTML de uma coluna, com rolagem dentro do livro. As rotas atualizam o conteúdo no mesmo documento, com animação de elementos compartilhados. A preferência do sistema por movimento reduzido é respeitada.
 
 Varesa é uma personagem de Genshin Impact, da HoYoverse. Este é um projeto de fã independente. As licenças dos [ícones](assets/icons/LICENSE-Font-Awesome.txt), da [DM Serif Display](assets/fonts/OFL-DM-Serif-Display.txt) e da [Inter](assets/fonts/OFL-Inter.txt) acompanham o repositório.

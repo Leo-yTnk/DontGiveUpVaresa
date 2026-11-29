@@ -6,7 +6,7 @@ const entrance = [
   ".journey-copy", ".journey-overview > section", ".page-heading", ".mission-group",
   ".study-entry", ".chapter-row", ".chapter-heading", ".lesson-panel > :is(#practice, .answer-feedback)",
   ".act-cover", ".act-paper", ".act-paper > :is(h2, .answer-comparison, fieldset, .lesson-consult, .button)",
-  ".book-chapter", ".book-scroll",
+  ".book-page",
   ".schedule-next", ".schedule-event", ".progress-overview", ".kitchen-heading",
 ].join(",");
 

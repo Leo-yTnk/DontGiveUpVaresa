@@ -1,6 +1,7 @@
+import { bootstrapIcon } from "./ui.mjs?v=5.1.2";
 import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.0.0";
 import { safeText as e } from "./core.mjs";
-import { bookAspectRatio, bookGeometry } from "./book-geometry.mjs?v=5.1.2";
+import { bookGeometry, bookSeam, bookStrip } from "./book-geometry.mjs?v=5.1.3";
 
 const chapters = {
   juridico: [
@@ -97,97 +98,41 @@ export function studyReference(subject, topic) {
   return studyBlocks(subject, topic, false).join("");
 }
 
-// Keep headings with their content and balance the two physical leaves using
-// editorial blocks. Each leaf scrolls independently when a section is long.
-function bookPages(subject, topic) {
-  const blocks = studyBlocks(subject, topic);
-  const total = blocks.reduce((length, block) => length + block.length, 0);
-  let left = 0;
-  let split = 1;
-  for (let i = 0; i < blocks.length - 1; i++) {
-    left += blocks[i].length;
-    if (Math.abs(total / 2 - left) <= Math.abs(total / 2 - (left - blocks[i].length))) split = i + 1;
-    else break;
-  }
-  return [blocks.slice(0, split), blocks.slice(split)].map((parts, i) =>
-    `<section class="book-page" aria-label="Página ${i + 1} de 2" tabindex="0"${i ? " hidden" : ""}>
-      ${parts.join("") || "<p>Fim deste tópico.</p>"}
-    </section>`).join("");
-}
-
-export function bookView(subject, topic, { controls, standalone = false, act = "" } = {}) {
+export function bookView(subject, topic, { controls, act = "" } = {}) {
   const page = subject.topics.indexOf(topic);
   const previous = subject.topics[page - 1];
   const next = subject.topics[page + 1];
+  const arrow = (neighbor, direction, label) => neighbor ?
+    `<a href="${bookHref(subject, neighbor)}" rel="${direction}" aria-label="${label}: ${e(neighbor.title)}" title="${label}">${bootstrapIcon(direction === "prev" ? "arrow-left" : "arrow-right")}</a>` :
+    '<span aria-hidden="true"></span>';
   return `<article class="field-book" data-topic="${e(topic.key)}" aria-label="Livro de estudos">
     <div class="book-leaf">
-      <header class="book-chapter">
-        <p class="book-kicker"><span>${e(subject.name)}${act ? " · " + e(act) : ""}</span><span aria-label="Tópico ${page + 1} de ${subject.topics.length}">${page + 1} / ${subject.topics.length}</span></p>
-        <h1 data-shared="topic-${e(topic.key)}">${e(topic.title)}</h1>
-      </header>
-      <div class="book-scroll">${bookPages(subject, topic)}</div>
+      <section class="book-page" aria-label="Página de leitura" tabindex="0">
+        <header class="book-chapter">
+          <p class="book-kicker"><span>${e(subject.name)}${act ? " · " + e(act) : ""}</span></p>
+          <h1 data-shared="topic-${e(topic.key)}">${e(topic.title)}</h1>
+        </header>
+        ${studyBlocks(subject, topic).join("")}
+      </section>
       <footer class="book-footer">
-        <nav class="spread-controls" aria-label="Páginas do livro">
-          <button type="button" data-book-turn="-1" aria-label="Página anterior" title="Página anterior" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
-          <span class="book-page-status" role="status" data-book-position>1 / 2</span>
-          <button type="button" data-book-turn="1" aria-label="Próxima página" title="Próxima página" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        <nav class="spread-controls" aria-label="Tópicos do livro">
+          ${arrow(previous, "prev", "Tema anterior")}
+          <span class="book-page-status" aria-label="Tema ${page + 1} de ${subject.topics.length}">${page + 1} / ${subject.topics.length}</span>
+          ${arrow(next, "next", "Próximo tema")}
         </nav>
         <div class="book-actions">${controls ?? ""}</div>
       </footer>
     </div>
-  </article>
-  ${standalone && (previous || next) ? `<nav class="book-pager" aria-label="Navegar pelos tópicos"><span>Outros tópicos</span>
-        ${previous ? `<a href="${bookHref(subject, previous)}"><span>Anterior</span>${e(previous.title)}</a>` : ""}
-        ${next ? `<a href="${bookHref(subject, next)}"><span>Próximo</span>${e(next.title)}</a>` : ""}
-      </nav>` : ""}`;
+  </article>`;
 }
 
 // The artwork is parsed on first use. Subsequent reading views reuse its
 // original HTML and update the paper independently of the decorative layers.
 let persistentBook;
 const positions = new Map();
-const portrait = globalThis.matchMedia?.("(max-width: 819px)") ?? { matches: false };
-
-function pagesIn(book) {
-  return [...book.querySelectorAll(".book-page")];
-}
-
-function positionOf(book) {
-  return Number(book.dataset.page ?? 0);
-}
-
 function rememberBook() {
-  if (!persistentBook?.isConnected) return;
-  positions.set(persistentBook.dataset.topic, {
-    page: positionOf(persistentBook), scroll: pagesIn(persistentBook).map((page, index) => page.hidden ? positions.get(persistentBook.dataset.topic)?.scroll[index] ?? 0 : page.scrollTop),
-  });
-}
-
-function displayPage(book, index, focus = false) {
-  const pages = pagesIn(book);
-  const current = Math.max(0, Math.min(pages.length - 1, index));
-  book.dataset.page = current;
-  pages.forEach((page, i) => { page.hidden = portrait.matches && i !== current; });
-  book.querySelector("[data-book-position]").textContent = (current + 1) + " / " + pages.length;
-  book.querySelector('[data-book-turn="-1"]').disabled = current === 0;
-  book.querySelector('[data-book-turn="1"]').disabled = current === pages.length - 1;
-  if (focus) pages[current]?.focus({ preventScroll: true });
-}
-
-export function turnBookPage(book, delta) {
-  if (!book) return;
-  const next = positionOf(book) + delta;
-  if (next < 0 || next >= pagesIn(book).length) return;
-  rememberBook();
-  displayPage(book, next, true);
-  const page = pagesIn(book)[next];
-  if (portrait.matches) page.scrollTop = positions.get(book.dataset.topic)?.scroll[next] || 0;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    page.getAnimations?.().forEach(animation => animation.cancel());
-    page.animate?.([
-      { opacity: .5, translate: (portrait.matches ? delta * 12 : 0) + "px 0" },
-      { opacity: 1, translate: "none" },
-    ], { duration: 210, easing: "cubic-bezier(.22,.72,.18,1)" });
+  if (persistentBook?.isConnected) {
+    positions.set(persistentBook.dataset.topic, persistentBook.querySelector(".book-page").scrollTop);
   }
 }
 
@@ -195,55 +140,48 @@ function fitBook(book) {
   const width = book.clientWidth;
   const height = book.clientHeight;
   if (!width || !height) return;
-  book.dataset.bookMode = portrait.matches ? "portrait" : "spread";
-  const leaf = book.querySelector(".book-leaf");
-  const geometry = bookGeometry(width, portrait.matches ? width / bookAspectRatio : height);
-  const art = book.querySelector(".book-art");
-  if (art) {
-    Object.assign(art.style, {
-      left: geometry.x + "px", top: geometry.y + "px", transform: "scale(" + geometry.scale + ")",
-    });
-  }
-  if (portrait.matches) {
-    leaf.removeAttribute("style");
-    return;
-  }
-  Object.assign(leaf.style, {
-    left: geometry.left + "px", top: geometry.top + "px",
-    width: (geometry.right - geometry.left) + "px", height: (geometry.bottom - geometry.top) + "px",
+  const { scale, x, growth, left, top, right, bottom } = bookGeometry(width, height);
+  Object.assign(book.querySelector(".book-leaf").style, {
+    left: left + "px", top: top + "px",
+    width: (right - left) + "px", height: (bottom - top) + "px",
   });
+
+  const art = book.querySelector(".book-artwork");
+  if (!art) return;
+  art.classList.toggle("book-artwork--extended", growth >= 1);
+  art.style.left = x + "px";
+  art.style.setProperty("--art-scale", scale);
+  art.style.setProperty("--art-growth", growth + "px");
+  art.style.setProperty("--art-strip-scale", scale + growth / bookStrip);
+  art.style.setProperty("--art-seam", bookSeam + "px");
+  art.style.setProperty("--art-strip-offset", bookSeam * (scale - 1) + "px");
 }
 
 function createBook(book) {
   new ResizeObserver(() => fitBook(book)).observe(book);
-  portrait.addEventListener("change", () => {
-    rememberBook();
-    displayPage(book, positionOf(book));
-    fitBook(book);
-    restoreBook(book);
-  });
-  book.addEventListener("focusin", event => {
-    const page = event.target.closest(".book-page");
-    if (page) displayPage(book, pagesIn(book).indexOf(page));
-  });
   import("./book-art.mjs?v=4.4.2").then(({ originalBookHTML }) => {
     const template = document.createElement("template");
     template.innerHTML = originalBookHTML;
     const art = template.content.firstElementChild;
-    art.classList.add("book-art");
-    art.setAttribute("aria-hidden", "true");
-    art.style.setProperty("--grao", `url("${new URL("../assets/book-textures/grain.webp", import.meta.url)}")`);
-    art.style.setProperty("--fibra", `url("${new URL("../assets/book-textures/fiber.webp", import.meta.url)}")`);
-    book.prepend(art);
+    const artwork = document.createElement("div");
+    artwork.className = "book-artwork";
+    artwork.setAttribute("aria-hidden", "true");
+    artwork.style.setProperty("--grao", `url("${new URL("../assets/book-textures/grain.webp", import.meta.url)}")`);
+    artwork.style.setProperty("--fibra", `url("${new URL("../assets/book-textures/fiber.webp", import.meta.url)}")`);
+    art.classList.add("book-art", "book-art--top");
+    artwork.append(art);
+    for (const band of ["strip", "bottom"]) {
+      // Each band crops the same original artwork. Only the plain center strip grows.
+      const layer = art.cloneNode(true);
+      layer.removeAttribute("id");
+      layer.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+      layer.classList.replace("book-art--top", "book-art--" + band);
+      artwork.append(layer);
+    }
+    book.prepend(artwork);
     fitBook(book);
   }).catch(() => { /* The reading layer also works with its CSS paper fallback. */ });
   return book;
-}
-
-function restoreBook(book) {
-  const saved = positions.get(book.dataset.topic);
-  if (!saved) return;
-  pagesIn(book).forEach((page, i) => { if (!page.hidden) page.scrollTop = saved.scroll[i]; });
 }
 
 export function renderBookContent(view, fragment) {
@@ -280,7 +218,6 @@ export function renderBookContent(view, fragment) {
       view.replaceChildren(fragment);
     }
   }
-  displayPage(persistentBook, positions.get(topic)?.page ?? 0);
   fitBook(persistentBook);
-  restoreBook(persistentBook);
+  persistentBook.querySelector(".book-page").scrollTop = positions.get(topic) ?? 0;
 }

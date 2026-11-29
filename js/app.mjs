@@ -1,8 +1,8 @@
-import { captureMotion, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.1.0";
+import { captureMotion, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.1.3";
 import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.1.2";
 import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=5.0.0";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.1.2";
-import { bookHref, bookView, renderBookContent, turnBookPage } from "./book.mjs?v=5.1.2";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.1.3";
+import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.1.3";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
@@ -319,7 +319,7 @@ function readingView(subject, topic) {
     `<button type="button" class="button" data-move="study" data-mission="${e(studyMission.key)}">Praticar</button>` :
     action(href, studyMission ? "Retomar missão" : label);
   return back("#estudar/" + e(subject.id), "Voltar ao domínio") +
-    bookView(subject, topic, { standalone: true, controls });
+    bookView(subject, topic, { controls });
 }
 
 function render(next, { focus = false, animate = false, scroll } = {}) {
@@ -571,11 +571,6 @@ async function campaignMove(key, action, value = "") {
 }
 
 view.addEventListener("click", (event) => {
-  const turn = event.target.closest("[data-book-turn]");
-  if (turn) {
-    turnBookPage(turn.closest(".field-book"),Number(turn.dataset.bookTurn));
-    return;
-  }
   const move = event.target.closest("[data-move]");
   if (move) { campaignMove(move.dataset.mission, move.dataset.move); return; }
   const button = event.target.closest("[data-a]");

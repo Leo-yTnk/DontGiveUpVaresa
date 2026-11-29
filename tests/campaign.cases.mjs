@@ -106,9 +106,9 @@ test("materiais seguem as seis ascensões e preservam o nível existente",()=>{
 import {bookView} from "../js/book.mjs";
 import {originalBookHTML} from "../js/book-art.mjs";
 test("livro usa geometria original sem reconstruir a decoração em cada render",()=>{
- const {subject,topic}=all[0],html=bookView(subject,topic,{standalone:true,controls:"<button>Continuar</button>"});
+ const {subject,topic}=all[0],html=bookView(subject,topic,{controls:"<button>Continuar</button>"});
  assert.ok(html.includes('class="book-leaf"'));
- assert.ok(html.includes('data-book-turn="1"'));
+ assert.ok(html.includes('rel="next"'));
  assert.ok(!html.includes('id="capa"'));
  assert.ok(originalBookHTML.length>230000);
  for(const id of ["capa","fechos-laterais","cartao","medalhao","bloco-de-folhas","pagina-superior","ornamentos-pagina","marcador"])
@@ -142,10 +142,10 @@ test("começa a missão sem confirmação intermediária e bloqueia respostas du
   assert.equal(applyMove(blankRun(), mission, "study"), true);
 });
 
-test("mantém duas páginas semânticas e oferece consulta sem o gabarito da prática", () => {
+test("mantém uma página por tema e oferece consulta sem o gabarito da prática", () => {
   const { subject, topic } = all.find(mission => mission.key === "estatistica-1");
   const book = bookView(subject, topic);
-  assert.equal((book.match(/class="book-page"/g) ?? []).length, 2);
+  assert.equal((book.match(/class="book-page"/g) ?? []).length, 1);
   assert.match(book, /<caption>Exemplo de frequência<\/caption>/);
   assert.match(book, /Aplicação orientada/);
   assert.doesNotMatch(studyReference(subject, topic), /Aplicação orientada/);
