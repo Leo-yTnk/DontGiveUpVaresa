@@ -109,7 +109,7 @@ main[data-area="missoes"] > #view, main[data-area="cozinha"] > #view { max-width
 .study-entry { color: var(--ink); }
 .stitched::after { border-color: #96785839; }
 
-.event-textlink, .text-link, .book-pager a, .journal-footer a { text-decoration: none; }
+.event-textlink, .text-link, .book-pager a, .journal-footer a, .inline-tabs a, .recovery-marks a { text-decoration: none; }
 .event-textlink:hover, .text-link:hover, .book-pager a:hover, .journal-footer a:hover { color: var(--accent-dark); }
 .event-textlink, .text-link, .book-pager a, .mission-line, .world-nav-link {
   transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
