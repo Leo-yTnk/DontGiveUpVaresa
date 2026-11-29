@@ -112,30 +112,36 @@ main:has(.field-book) > #view > .back-link { display: flex; padding-inline: var(
 .book-pager a:hover { text-decoration: underline; }
 @media (max-width: 819px) {
   .field-book {
-    height: clamp(26rem, calc(100vh - 7.25rem), 50rem);
-    height: clamp(26rem, calc(100svh - 7.25rem), 50rem);
+    display: flex;
+    flex-direction: column;
+    height: auto;
     width: min(100%, 36rem);
   }
-  .book-leaf { padding: clamp(.5rem, 2.15cqi, 1rem); }
-
-  /* Extend the cover, paper and frame. Move the ornaments with their attachment
-     points so every object keeps the same uniform scale and original transform. */
-  .book-art :is(#capa, #bloco-de-folhas, #pagina-superior),
-  .book-art #ornamentos-pagina > :first-child {
-    transform-origin: 0 84px;
-    scale: 1 var(--book-stretch, 1);
+  .field-book::before {
+    content: "";
+    flex: none;
+    width: 100%;
+    aspect-ratio: 1672 / 941;
   }
-  .book-art #fecho-superior { translate: 0 calc(var(--book-growth, 0px) * .26); }
-  .book-art #fecho-inferior { translate: 0 calc(var(--book-growth, 0px) * .7); }
-  .book-art :is(#encaixe-superior, #cartao, #medalhao) { translate: 0 calc(var(--book-growth, 0px) * .035); }
-  .book-art :is(#encaixe-inferior, #marcador) { translate: 0 calc(var(--book-growth, 0px) * .96); }
-  .book-art #ornamentos-pagina > :last-child > :nth-child(-n+2) {
-    translate: 0 calc(var(--book-growth, 0px) * .07);
+  .field-book .book-leaf {
+    position: static;
+    width: 100%;
+    height: clamp(16rem, calc(100svh - 8rem - 56.28cqi - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 34rem);
+    padding: clamp(.75rem, 2.8cqi, 1.25rem);
+    background: var(--book-paper);
+    border-radius: var(--radius-control);
   }
-  .book-art #ornamentos-pagina > :last-child > :nth-child(n+3) {
-    translate: 0 calc(var(--book-growth, 0px) * .91);
+  .field-book .book-chapter {
+    position: absolute;
+    z-index: 1;
+    inset: 10cqi 13% auto;
+    display: grid;
+    align-content: center;
+    min-height: 36cqi;
+    text-align: center;
   }
-  .book-leaf h1 { font-size: clamp(1.35rem, 4.5cqi, 1.65rem); }
+  .field-book .book-kicker { justify-content: center; flex-wrap: wrap; }
+  .book-leaf h1 { font-size: clamp(1.15rem, 4.5cqi, 1.65rem); }
   .book-scroll { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   .book-page { font-size: 1rem; scrollbar-gutter: stable; }
   .book-actions .button { padding-inline: clamp(.5rem, 2.5cqi, 1rem); }

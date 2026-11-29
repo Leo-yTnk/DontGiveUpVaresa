@@ -1,6 +1,6 @@
 import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.0.0";
 import { safeText as e } from "./core.mjs";
-import { bookGeometry } from "./book-geometry.mjs?v=5.1.1";
+import { bookAspectRatio, bookGeometry } from "./book-geometry.mjs?v=5.1.2";
 
 const chapters = {
   juridico: [
@@ -197,14 +197,16 @@ function fitBook(book) {
   if (!width || !height) return;
   book.dataset.bookMode = portrait.matches ? "portrait" : "spread";
   const leaf = book.querySelector(".book-leaf");
-  const geometry = bookGeometry(width, height, portrait.matches);
+  const geometry = bookGeometry(width, portrait.matches ? width / bookAspectRatio : height);
   const art = book.querySelector(".book-art");
   if (art) {
     Object.assign(art.style, {
       left: geometry.x + "px", top: geometry.y + "px", transform: "scale(" + geometry.scale + ")",
     });
-    art.style.setProperty("--book-stretch", geometry.stretch);
-    art.style.setProperty("--book-growth", geometry.growth + "px");
+  }
+  if (portrait.matches) {
+    leaf.removeAttribute("style");
+    return;
   }
   Object.assign(leaf.style, {
     left: geometry.left + "px", top: geometry.top + "px",

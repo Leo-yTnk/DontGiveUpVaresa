@@ -2,7 +2,7 @@ import { safeText as e } from "./core.mjs";
 import { actNames, inventory, numerals, runFor, score } from "./campaign.mjs?v=5.0.0";
 import { marksFor, preparation, recommend, studyDay, upcoming } from "./learning.mjs?v=4.2.0";
 import { formatMark, shortDate, timeLabel, recoveryReport, recoveryResults } from "./recovery.mjs?v=5.0.0";
-import { heading, progressMeter, row } from "./ui.mjs?v=4.2.0";
+import { bootstrapIcon, heading, progressMeter, row } from "./ui.mjs?v=5.1.2";
 
 export const missionLink = mission => "#missoes/" + mission.key;
 
@@ -40,7 +40,7 @@ export function journey(all, journal, subjects, profile, now = new Date()) {
         <p class="eyebrow">${next ? "Próxima atividade · " + e(next.subject.name) : "Missões concluídas"}</p>
         <h2 ${next ? 'data-shared="topic-' + next.key + '"' : ""}>${title}</h2>
         ${saved ? `<p class="journey-act">${e(missionStatus(saved))}</p>` : ""}
-        <a href="${targetLink}" class="button button--gold">${action}</a>
+        <a href="${targetLink}" class="button button--gold">${action}${bootstrapIcon("arrow-right")}</a>
       </div>
       <img class="journey-art" src="./assets/collective-of-plenty.webp" width="1774" height="998" alt="" fetchpriority="high" decoding="async">
     </section>
@@ -51,17 +51,17 @@ export function journey(all, journal, subjects, profile, now = new Date()) {
         <p><time datetime="${nextExam.date}">${shortDate(nextExam.date)}</time> · ${e(timeLabel(nextExam))}${nextExam.date === studyDay(now) ? " · Hoje" : ""}</p>
         ${target == null ? "" : `<p class="exam-target">Meta na prova <strong>${formatMark(target)}</strong></p>`}` :
         '<h2>Provas encerradas</h2><p class="muted">Consulte a grade e as metas da recuperação.</p>'}
-        <a href="#cronograma" class="text-link">Abrir cronograma</a>
+        <a href="#cronograma" class="text-link">${bootstrapIcon("calendar3")} Abrir cronograma</a>
       </section>
       <section class="journey-status">
         <p class="eyebrow">Seu avanço</p>
         <h2>${won.length} de ${all.length} missões concluídas</h2>
         ${progressMeter("Missões concluídas", won.length, all.length)}
         <p class="muted">Varesa · nível ${level}</p>
-        <a href="#progresso" class="text-link">Ver desempenho e recompensas</a>
+        <a href="#progresso" class="text-link">${bootstrapIcon("graph-up")} Ver desempenho e recompensas</a>
       </section>
     </div>
-    <footer class="journal-footer"><a class="text-link" href="#estudar">Livros e materiais</a></footer>
+    <footer class="journal-footer"><a class="text-link" href="#estudar">${bootstrapIcon("book")} Livros e materiais</a></footer>
   </div>`;
 }
 
@@ -86,7 +86,7 @@ export function progressPage(all, journal, subjects, profile) {
       <section><p class="eyebrow">Prática</p><h2>${practice.length ? score(practice) + " de " + practice.length + " acertos" : "Sem respostas ainda"}</h2>
         <p class="muted">Respostas registradas no Ato II.</p></section>
       <section><p class="eyebrow">Recompensas</p><h2>Varesa · nível ${level}</h2><p class="muted">${stocked.length ? stocked.length + (stocked.length === 1 ? " prato para servir" : " pratos para servir") : "Pratos e materiais são ganhos nos testes."}</p>
-        <a href="#cozinha" class="button${stocked.length ? "" : " button--secondary"}">Abrir cozinha</a></section>
+        <a href="#cozinha" class="button${stocked.length ? "" : " button--secondary"}">${bootstrapIcon("basket2")} Abrir cozinha</a></section>
     </div>
     <section class="progress-learning"><h2>Domínio por matéria</h2>
       <p class="muted">Estimativa que considera respostas objetivas em dias diferentes.</p>

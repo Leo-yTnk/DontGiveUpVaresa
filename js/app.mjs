@@ -1,13 +1,13 @@
 import { captureMotion, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.1.0";
-import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.1.0";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.1.2";
 import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=5.0.0";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.1.1";
-import { bookHref, bookView, renderBookContent, turnBookPage } from "./book.mjs?v=5.1.1";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.1.2";
+import { bookHref, bookView, renderBookContent, turnBookPage } from "./book.mjs?v=5.1.2";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
 import { recoveryPage, recoverySchedule, shortDate, timeLabel } from "./recovery.mjs?v=5.0.0";
-import { btn, heading, progressMeter, explanation } from "./ui.mjs?v=4.2.0";
+import { bootstrapIcon, btn, heading, progressMeter, explanation } from "./ui.mjs?v=5.1.2";
 import {
   catalog, correct, dailyPlan, emptyJournal, isObjective, marks,
   nextReviewDate, preparation, questProgress, questionsForRecall, recordAttempt, reviewItems, studyDay, track,
@@ -45,7 +45,7 @@ const topicUrl = (sid, key, recall = false) => sessionUrl({ sid, key }) +
 const planUrl = ({ subject, topic, recall }) => topicUrl(subject.id, topic.key, recall);
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="./assets/icons/font-awesome.svg#${name}"></use></svg>`;
 const sigil = () => '<img src="./assets/sigil.svg" alt="" width="28" height="28">';
-const back = (href, label) => `<a href="${href}" class="text-link back-link"><span aria-hidden="true">←</span>&nbsp;${e(label)}</a>`;
+const back = (href, label) => `<a href="${href}" class="text-link back-link">${bootstrapIcon("arrow-left")} ${e(label)}</a>`;
 const action = (href, label) => `<a href="${href}" class="button">${e(label)}</a>`;
 const share = (id) => ` data-shared="${e(id)}"`;
 const currentDay = () => studyDay();

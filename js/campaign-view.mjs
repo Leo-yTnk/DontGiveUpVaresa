@@ -1,8 +1,8 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=4.4.0";
-import { explanation, progressMeter } from "./ui.mjs?v=4.2.0";
+import { bootstrapIcon, explanation, progressMeter } from "./ui.mjs?v=5.1.2";
 import { safeText as e } from "./core.mjs";
-import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.1.1";
-import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.1.0";
+import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.1.2";
+import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.1.2";
 import { examPriority, shortDate } from "./recovery.mjs?v=5.0.0";
 import { actNames, numerals, questions, runFor, reward, inventory, passMark, score } from "./campaign.mjs?v=5.0.0";
 
@@ -51,7 +51,7 @@ export function missionBoard(all, journal, featured, subjects, profile) {
           <span class="mission-state" data-state="locked">${subject.topics.length ? "Materiais disponíveis" : "Bloqueada · sem material"}</span></a></li>`).join("")}</ul>
       </details>` : ""}
     </div>
-    <footer class="journal-footer"><a class="text-link" href="#estudar">Livros e materiais</a></footer>
+    <footer class="journal-footer"><a class="text-link" href="#estudar">${bootstrapIcon("book")} Livros e materiais</a></footer>
   </div>`;
 }
 
@@ -78,7 +78,7 @@ function exercise(m, run) {
       `<label class="answer-option"><input type="radio" name="answer" required value="${e(opt)}"><span>${e(opt)}</span></label>`).join("") :
       '<label class="numeric-label">Sua resposta<input type="text" inputmode="decimal" autocomplete="off" maxlength="100" name="answer" required placeholder="Digite o número"></label>'}</fieldset>
     ${final ? "" : consultation(m)}
-    <button class="button">${final ? (sheet.length + 1 < items.length ? "Registrar e continuar" : "Ver resultado") : "Verificar resposta"}</button>
+    <button class="button">${bootstrapIcon(final ? "journal-check" : "check2-circle")}${final ? (sheet.length + 1 < items.length ? "Registrar e continuar" : "Ver resultado") : "Verificar resposta"}</button>
   </form>`;
 }
 function feedback(items, answers, onlyErrors, onlyCorrect = false) {
@@ -163,7 +163,7 @@ export function missionPage(m, all, journal) {
     run.pendingFeedback ? immediateFeedback(m, run) :
     reading ? bookView(m.subject, m.topic, { controls: button(m.key,"read","Praticar"), act: "Ato I · Conhecimento" }) :
     phase === 2 ? review(m, run) : phase === 4 ? prize(m, run, all, journal) : exercise(m, run);
-  return `<div class="event-mission"><div class="mission-toolbar"><a class="text-link back-link" href="#missoes">‹ Missões</a>
+  return `<div class="event-mission"><div class="mission-toolbar"><a class="text-link back-link" href="#missoes">${bootstrapIcon("arrow-left")} Missões</a>
     ${accepted ? `<span class="mission-state" data-state="${phase === 4 ? "complete" : "active"}">${phase === 4 ? "Concluída" : phase + " de 4 atos concluídos"}</span>` : ""}</div>
     ${accepted && !reading ? `<div class="mission-progress">${steps(m, phase)}</div>
       ${phase < 4 ? actCover(m, phase) : `<header class="act-cover"><div><p class="event-label">Missão concluída</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1></div></header>`}` : ""}${body}</div>`;
@@ -171,7 +171,7 @@ export function missionPage(m, all, journal) {
 export function kitchen(all, journal) {
   const bag = inventory(all,journal);
   const {stock,next}=materialInventory(all,journal,bag);
-  return `<div class="event-kitchen"><a class="text-link back-link" href="#progresso">‹ Progresso</a><header class="kitchen-heading"><div><p class="event-label">Escoffier</p><h1>Cozinha</h1>
+  return `<div class="event-kitchen"><a class="text-link back-link" href="#progresso">${bootstrapIcon("arrow-left")} Progresso</a><header class="kitchen-heading"><div><p class="event-label">Escoffier</p><h1>Cozinha</h1>
     <p>Cada prato servido ajuda Varesa a chegar ao nível 90.</p></div>
     <img class="chef-portrait" src="./assets/genshin/escoffier.png" width="220" height="200" alt="Escoffier" decoding="async"></header>
     <section class="level-strip" data-shared="kitchen-level"><h2>Varesa · nível ${bag.level}</h2>

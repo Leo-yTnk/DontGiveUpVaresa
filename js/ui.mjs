@@ -1,6 +1,9 @@
 import { safeText as text } from "./core.mjs";
 
 // Content and actions are HTML from view helpers. Labels and values are escaped here.
+export const bootstrapIcon = (name) =>
+  `<svg class="icon" aria-hidden="true"><use href="./assets/icons/bootstrap.svg#${name}"></use></svg>`;
+
 const actionGroup = (actions) => actions ? `<div class="actions">${actions}</div>` : "";
 
 export const btn = (action, label, id = "", secondary = true) =>
