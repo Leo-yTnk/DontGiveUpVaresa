@@ -3,6 +3,7 @@ import test from "node:test";
 import { bookView, chapterSlides, studyReference } from "../js/book.mjs";
 import { missions } from "../js/campaign.mjs";
 import { journey } from "../js/journal-view.mjs";
+import { topicVisuals } from "../data/visuais-caderno.mjs";
 import { catalog, emptyJournal } from "../js/learning.mjs";
 
 const subjects = catalog();
@@ -37,4 +38,27 @@ test("a Jornada oferece a prova mais próxima, o cronograma e acesso à Cozinha"
   assert.match(html, /id="journey-schedule-title"/);
   assert.match(html, /href="#jornada\/grade"/);
   assert.match(html, /href="#cozinha"/);
+});
+
+test("cada missão abre o caderno com uma figura relacionada e seus blocos teóricos são preservados", () => {
+  const kindOf = component => component.children ? component.children.flatMap(kindOf) : [component];
+  for (const { subject, topic } of all) {
+    const slides = chapterSlides(subject, topic);
+    const components = slides.flat(1).flatMap(kindOf);
+    assert.ok(slides.length < components.length, topic.key);
+    assert.match(bookView(subject, topic), /<figure class="book-visual(?: |")/, topic.key);
+    for (const note of topic.notes) assert.ok(components.some(component => component.text === note), topic.key);
+    assert.ok(topicVisuals[topic.key].length);
+  }
+});
+
+test("as fontes ilustradas ficam nos slides certos e têm alternativa gráfica independente da rede", () => {
+  for (const key of ["ciencias-1", "ciencias-2", "ciencias-3", "ciencias-8", "ingles-5", "matematica-4"]) {
+    const { subject, topic } = all.find(mission => mission.key === key);
+    const page = bookView(subject, topic);
+    assert.match(page, /class="book-visual book-photo" hidden/);
+    assert.match(page, /src="https:\/\/thumb\.wikimedia\.org\//);
+    assert.match(page, /<figcaption><a href="https:\/\/commons\.wikimedia\.org\//);
+    assert.match(page, /<figure class="book-visual">/);
+  }
 });

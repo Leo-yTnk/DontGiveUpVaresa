@@ -1,4 +1,5 @@
 import { bootstrapIcon, subjectIcon } from "./ui.mjs?v=5.2.2";
+import { topicVisuals } from "../data/visuais-caderno.mjs?v=5.3.1";
 import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.2.4";
 import { safeText as e } from "./core.mjs";
 import { bookGeometry, bookSeam, bookStrip } from "./book-geometry.mjs?v=5.2.4";
@@ -38,6 +39,7 @@ const sectionIcons = {
   concept: "lightbulb", reference: "journal-text", example: "pen",
   definition: "book-half", timeline: "diagram-3", diagram: "diagram-3",
   "common-error": "info-circle", observation: "info-circle", synthesis: "list-check",
+  formula: "calculator", graph: "bar-chart", image: "image", comparison: "list-check",
 };
 
 function studySection(kind, title, content) {
@@ -117,26 +119,97 @@ function chapterBlocks(subject, topic) {
 
 const layouts = new Set(["row", "column", "grid", "split", "full"]);
 
+const visualIcons = {
+  "visual-flow": "diagram-3", "visual-compare": "list-check", "visual-chart": "bar-chart",
+  "visual-box": "bar-chart", "visual-scatter": "graph-up", "visual-triangle": "diagram-3", "visual-photo": "image",
+};
+
+function renderVisual(visual) {
+  const { kind, title, entries, caption, labels, points, alt, src, credit, source } = visual;
+  const heading = `<h2>${bootstrapIcon(visualIcons[kind])}${e(title)}</h2>`;
+  if (kind === "visual-photo") return `<figure class="book-visual book-photo" hidden>
+    ${heading}<img src="${e(src)}" alt="${e(alt)}" decoding="async" referrerpolicy="no-referrer">
+    <figcaption><a href="${e(source)}" target="_blank" rel="noopener noreferrer">${e(credit)}</a></figcaption>
+  </figure>`;
+  let content;
+  if (kind === "visual-flow") {
+    content = `<ol class="book-flow">${entries.map(([label, detail]) =>
+      `<li><strong>${e(label)}</strong><span>${e(detail)}</span></li>`).join("")}</ol>`;
+  } else if (kind === "visual-compare") {
+    content = `<dl class="book-compare">${entries.map(([label, detail]) =>
+      `<div><dt>${e(label)}</dt><dd>${e(detail)}</dd></div>`).join("")}</dl>`;
+  } else if (kind === "visual-chart") {
+    const max = Math.max(1, ...entries.map(([, value]) => value));
+    content = `<ul class="book-data-bars">${entries.map(([label, value]) =>
+      `<li><span>${e(label)}</span><strong>${e(value.toLocaleString("pt-BR"))}</strong>
+        <span class="book-data-track" aria-hidden="true"><i style="width:${value / max * 100}%"></i></span></li>`).join("")}</ul>`;
+  } else if (kind === "visual-triangle") {
+    content = `<div class="book-visual-triangle" aria-hidden="true"><div class="book-triangle">
+      ${labels.map(label => `<span>${e(label)}</span>`).join("")}
+    </div>${labels[0] === "Oposto" ? '<span class="book-angle-label">θ</span>' : ""}</div>`;
+  } else if (kind === "visual-box") {
+    content = `<div class="book-box-plot" aria-hidden="true">
+      <i class="book-whiskers"></i><i class="book-quartile-box"></i><i class="book-median"></i>
+      <div class="book-plot-scale"><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div>
+    </div>`;
+  } else {
+    content = `<div class="book-scatter" aria-hidden="true">${points.map(([a, b]) =>
+      `<i style="left:${a / 6 * 100}%;bottom:${b / 7 * 100}%"></i>`).join("")}<span>x</span><span>y</span></div>`;
+  }
+  return `<figure class="book-visual">${heading}${content}${caption ? `<figcaption>${e(caption)}</figcaption>` : ""}</figure>`;
+}
+
 function renderComponent(component) {
+  if (Object.hasOwn(visualIcons, component.kind)) return renderVisual(component);
   if (!layouts.has(component.kind)) return editorialBlock(component);
   return `<div class="book-composition book-composition--${component.kind}">${component.children.map(renderComponent).join("")}</div>`;
 }
 
+function blockWeight(block) {
+  if (block.columns) return 170 + block.rows.length * 83;
+  if (block.entries) return 130 + block.entries.length * 70;
+  if (block.items) return 110 + block.items.length * 55;
+  return 90 + (block.text ?? block.caption ?? "").length;
+}
+
 export function chapterSlides(subject, topic) {
   if (topic.slides?.length) return topic.slides;
-  const slides = [];
+  const groups = [];
+  let group = [];
+  let total = 0;
   for (const block of chapterBlocks(subject, topic)) {
-    const previous = slides.at(-1);
-    const companion = previous?.[0];
-    const compact = item => item.text && item.text.length < 340 && !item.items;
-    if (previous?.length === 1 && companion.kind === "concept" && ["example", "observation"].includes(block.kind) &&
-        compact(companion) && compact(block)) {
-      previous[0] = { kind: "split", children: [companion, block] };
-    } else {
-      slides.push([block]);
+    const weight = blockWeight(block);
+    if (group.length && (group.length >= 3 || total + weight > 920)) {
+      groups.push(group);
+      group = [];
+      total = 0;
+    }
+    group.push(block);
+    total += weight;
+  }
+  const previous = groups.at(-1);
+  if (group.length === 1 && previous && blockWeight(group[0]) <= 340) {
+    if (previous.length < 3 && previous.reduce((n, block) => n + blockWeight(block), 0) + blockWeight(group[0]) <= 1160) {
+      previous.push(group[0]);
+      group = [];
+    } else if (previous.length > 1 && blockWeight(previous.at(-1)) <= 460) {
+      group.unshift(previous.pop());
     }
   }
-  return slides.length ? slides : [[]];
+  if (group.length || !groups.length) groups.push(group);
+
+  const visuals = topicVisuals[topic.key] ?? [];
+  const diagram = visuals.find(item => item.kind !== "visual-photo");
+  const photograph = visuals.find(item => item.kind === "visual-photo");
+  const extras = visuals.filter(item => item !== diagram && item !== photograph);
+  return groups.map((children, index) => {
+    const visual = index === 0 ? diagram : extras[index - 1];
+    const side = [...(visual ? [visual] : []), ...(index === 0 && photograph ? [photograph] : [])];
+    if (!side.length) return [{ kind: "column", children }];
+    return [{ kind: "split", children: [
+      { kind: "column", children }, { kind: "column", children: side },
+    ] }];
+  });
 }
 
 export function chapterConcepts(subject, topic) {
@@ -145,7 +218,7 @@ export function chapterConcepts(subject, topic) {
 }
 
 export function studyReference(subject, topic) {
-  return chapterSlides(subject, topic).flat().map(renderComponent).join("");
+  return (topic.slides?.length ? topic.slides.flat() : chapterBlocks(subject, topic)).map(renderComponent).join("");
 }
 
 const readers = new Map();
@@ -191,6 +264,14 @@ export function bookView(subject, topic, { controls, act = "" } = {}) {
   </div>`;
 }
 
+function showLoadedPhotos(container) {
+  for (const img of container.querySelectorAll(".book-photo img")) {
+    const reveal = () => { img.closest(".book-photo").hidden = false; };
+    if (img.complete && img.naturalWidth) reveal();
+    else img.addEventListener("load", reveal, { once: true });
+  }
+}
+
 function stepSlide(reader, delta) {
   const topic = reader.dataset.topic;
   const slides = readers.get(topic);
@@ -202,6 +283,7 @@ function stepSlide(reader, delta) {
   const page = reader.querySelector(".book-page");
   const content = page.querySelector(".book-slide");
   content.innerHTML = slideBody(slides, next);
+  showLoadedPhotos(content);
   page.scrollTop = 0;
   positions.delete(topic);
   reader.querySelector(".book-page-status").textContent = (next + 1) + " / " + slides.length;
@@ -344,6 +426,7 @@ export function renderBookContent(view, fragment) {
     }
   }
   fitBook(persistentBook);
+  showLoadedPhotos(persistentBook);
   persistentBook.querySelector(".book-page").scrollTop = positions.get(topic) ?? 0;
 }
 

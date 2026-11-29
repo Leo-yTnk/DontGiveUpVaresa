@@ -1,5 +1,5 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "5.3.0";
+  cacheName = prefix + "5.3.1";
 const files = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const files = [
   "./style.css?v=5.3.0",
   "./assets/css/event.css?v=5.2.0-learning",
   "./manifest.webmanifest",
-  "./js/app.mjs?v=5.3.0",
+  "./js/app.mjs?v=5.3.1",
   "./js/motion.mjs?v=5.2.2",
   "./js/journal-view.mjs?v=5.3.0",
   "./js/recovery.mjs?v=5.3.0",
@@ -26,12 +26,13 @@ const files = [
   "./data/resumos-2026.mjs",
   "./data/recursos-editoriais.mjs?v=5.2.4",
   "./js/ui.mjs?v=5.2.2",
-  "./js/book.mjs?v=5.3.0",
+  "./js/book.mjs?v=5.3.1",
+  "./data/visuais-caderno.mjs?v=5.3.1",
   "./js/book-geometry.mjs?v=5.2.4",
   "./js/campaign.mjs?v=5.3.0",
   "./js/mission-practice.mjs?v=5.3.0",
   "./data/banco-5-3.mjs?v=5.3.0",
-  "./js/campaign-view.mjs?v=5.3.0",
+  "./js/campaign-view.mjs?v=5.3.1",
   "./js/materials.mjs?v=5.2.3",
   "./assets/genshin/manifest.json",
   "./assets/genshin/escoffier.png",
@@ -48,7 +49,7 @@ const files = [
   "./assets/genshin/mora.png",
   "./data/atos.mjs",
   "./data/desafios.mjs",
-  "./assets/css/book.css?v=5.3.0",
+  "./assets/css/book.css?v=5.3.1",
   "./js/book-art.mjs?v=4.4.2",
   "./assets/book-textures/grain.webp",
   "./assets/book-textures/fiber.webp",
@@ -90,7 +91,27 @@ self.addEventListener("activate", (event) =>
       .then(() => self.clients.claim()),
   ),
 );
+const editorialPhotoPaths = new Set([
+  "/wikipedia/commons/thumb/0/00/2309_The_Respiratory_Zone.jpg/330px-2309_The_Respiratory_Zone.jpg",
+  "/wikipedia/commons/thumb/a/a4/Eye_model.png/330px-Eye_model.png",
+  "/wikipedia/commons/thumb/7/75/A_ramp_for_disabled_people_in_a_wheelchair.jpg/330px-A_ramp_for_disabled_people_in_a_wheelchair.jpg",
+  "/wikipedia/commons/thumb/8/82/SEM_blood_cells.jpg/250px-SEM_blood_cells.jpg",
+  "/wikipedia/commons/thumb/d/d2/Diagram_of_the_Human_Heart.jpg/330px-Diagram_of_the_Human_Heart.jpg",
+  "/wikipedia/commons/thumb/3/3f/Cumulus_clouds_as_seen_from_an_airplane.JPG/330px-Cumulus_clouds_as_seen_from_an_airplane.JPG",
+]);
 self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method === "GET" && event.request.destination === "image" &&
+      url.origin === "https://thumb.wikimedia.org" && editorialPhotoPaths.has(url.pathname)) {
+    event.respondWith(caches.open(cacheName).then(async cache => {
+      const saved = await cache.match(event.request);
+      if (saved) return saved;
+      const response = await fetch(event.request);
+      if (response.ok || response.type === "opaque") await cache.put(event.request, response.clone()).catch(() => {});
+      return response;
+    }));
+    return;
+  }
   if (
     event.request.method !== "GET" ||
     !event.request.url.startsWith(self.registration.scope)

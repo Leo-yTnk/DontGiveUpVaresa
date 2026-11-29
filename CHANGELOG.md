@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.3.1 · Caderno ilustrado
+
+- Agrupa conceitos e exemplos por slide, com comparações, diagramas, gráficos e fotografias com crédito.
+- Usa duas colunas internas quando há largura suficiente e empilha a composição nas telas menores.
+
 ## 5.3.0 · Aprendizagem e domínio
 
 - Leitura teórica em slides com composição de blocos, navegação externa e posição salva por tema.

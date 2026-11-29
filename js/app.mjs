@@ -1,9 +1,9 @@
 import { captureMotion, playActOpening, playDisclosure, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.2.2";
 import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.3.0";
 import { missions, inventory, applyMove, modernRunFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.3.0";
-import { missionBoard, missionPage, kitchen, readMissionAnswer } from "./campaign-view.mjs?v=5.3.0";
+import { missionBoard, missionPage, kitchen, readMissionAnswer } from "./campaign-view.mjs?v=5.3.1";
 import { gradeExercise } from "./mission-practice.mjs?v=5.3.0";
-import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.3.0";
+import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.3.1";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
