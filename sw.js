@@ -1,5 +1,5 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "5.2.3";
+  cacheName = prefix + "5.2.4";
 const files = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const files = [
   "./style.css?v=5.2.2",
   "./assets/css/event.css?v=5.2.0-learning",
   "./manifest.webmanifest",
-  "./js/app.mjs?v=5.2.3",
+  "./js/app.mjs?v=5.2.4",
   "./js/motion.mjs?v=5.2.2",
   "./js/journal-view.mjs?v=5.2.3",
   "./js/recovery.mjs?v=5.2.3",
@@ -24,10 +24,10 @@ const files = [
   "./data/materiais-2026.mjs",
   "./data/recuperacao-2026.mjs?v=5.2.2",
   "./data/resumos-2026.mjs",
-  "./data/recursos-editoriais.mjs?v=5.2.3",
+  "./data/recursos-editoriais.mjs?v=5.2.4",
   "./js/ui.mjs?v=5.2.2",
-  "./js/book.mjs?v=5.2.3",
-  "./js/book-geometry.mjs?v=5.1.3",
+  "./js/book.mjs?v=5.2.4",
+  "./js/book-geometry.mjs?v=5.2.4",
   "./js/campaign.mjs?v=5.2.3",
   "./js/campaign-view.mjs?v=5.2.3",
   "./js/materials.mjs?v=5.2.3",
@@ -46,7 +46,7 @@ const files = [
   "./assets/genshin/mora.png",
   "./data/atos.mjs",
   "./data/desafios.mjs",
-  "./assets/css/book.css?v=5.2.2",
+  "./assets/css/book.css?v=5.2.4",
   "./js/book-art.mjs?v=4.4.2",
   "./assets/book-textures/grain.webp",
   "./assets/book-textures/fiber.webp",

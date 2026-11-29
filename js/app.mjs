@@ -2,7 +2,7 @@ import { captureMotion, playActOpening, playDisclosure, playMotion, reducedMotio
 import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.2.3";
 import { missions, inventory, applyMove, runFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.2.3";
 import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.2.3";
-import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.2.3";
+import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.2.4";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";

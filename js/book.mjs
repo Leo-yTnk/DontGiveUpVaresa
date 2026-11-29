@@ -1,7 +1,7 @@
 import { bootstrapIcon, subjectIcon } from "./ui.mjs?v=5.2.2";
-import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.2.3";
+import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.2.4";
 import { safeText as e } from "./core.mjs";
-import { bookGeometry, bookSeam, bookStrip } from "./book-geometry.mjs?v=5.1.3";
+import { bookGeometry, bookSeam, bookStrip } from "./book-geometry.mjs?v=5.2.4";
 import { learningBank } from "./mastery.mjs?v=5.2.3";
 
 const chapters = {
@@ -162,7 +162,7 @@ function fitBook(book) {
   const width = book.clientWidth;
   const height = book.clientHeight;
   if (!width || !height) return;
-  const { scale, x, growth, left, top, right, bottom } = bookGeometry(width, height);
+  const { scale, x, y, growth, left, top, right, bottom } = bookGeometry(width, height);
   Object.assign(book.querySelector(".book-leaf").style, {
     left: left + "px", top: top + "px",
     width: (right - left) + "px", height: (bottom - top) + "px",
@@ -172,6 +172,7 @@ function fitBook(book) {
   if (!art) return;
   art.classList.toggle("book-artwork--extended", growth >= 1);
   art.style.left = x + "px";
+  art.style.top = y + "px";
   art.style.setProperty("--art-scale", scale);
   art.style.setProperty("--art-growth", growth + "px");
   art.style.setProperty("--art-strip-scale", scale + growth / bookStrip);
