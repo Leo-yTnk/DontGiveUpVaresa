@@ -1,6 +1,6 @@
 import { learningContent } from "../data/aprendizagem-2026.mjs";
 import { assessment, conceptExtensions } from "../data/trilha-2026.mjs";
-import { notebookLesson } from "./notebook.mjs?v=5.2.2";
+import { notebookLesson } from "./notebook.mjs?v=5.2.3";
 
 const intervals = [1, 3, 7, 14];
 const dayMs = 864e5;

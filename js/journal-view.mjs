@@ -1,8 +1,8 @@
 import { safeText as e } from "./core.mjs";
-import { actNames, inventory, numerals, runFor, score } from "./campaign.mjs?v=5.2.2";
-import { dailyPlan, dueReviews, marksFor, preparation, recommend, studyDay, track, upcoming } from "./learning.mjs?v=5.2.2";
-import { skillEvidence } from "./mastery.mjs?v=5.2.2";
-import { formatMark, shortDate, timeLabel, recoveryReport, recoveryResults } from "./recovery.mjs?v=5.2.2";
+import { actNames, inventory, numerals, runFor, score } from "./campaign.mjs?v=5.2.3";
+import { dailyPlan, dueReviews, marksFor, preparation, recommend, studyDay, track, upcoming } from "./learning.mjs?v=5.2.3";
+import { skillEvidence } from "./mastery.mjs?v=5.2.3";
+import { formatMark, shortDate, timeLabel, recoveryReport, recoveryResults } from "./recovery.mjs?v=5.2.3";
 import { bootstrapIcon, heading, progressMeter, row } from "./ui.mjs?v=5.2.2";
 
 export const missionLink = mission => "#missoes/" + mission.key;

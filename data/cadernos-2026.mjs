@@ -1,3 +1,5 @@
+import { english } from "./ingles-2026.mjs?v=5.2.3";
+
 const comparison = (title, columns, rows) => ({ title, columns, rows });
 const sequence = (title, entries) => ({ kind: "timeline", title, entries });
 
@@ -5,7 +7,7 @@ const portugues = [
   {
     title: "Concordância verbal",
     concepts: [
-      ["Encontre o núcleo do sujeito", "O verbo concorda em pessoa e número com o núcleo do sujeito. Em “As caixas de papel chegaram”, o núcleo é “caixas”. A expressão “de papel” caracteriza as caixas."],
+      ["Encontre o núcleo do sujeito", "Na regra geral, o verbo concorda em pessoa e número com o núcleo do sujeito. Em “As caixas de papel chegaram”, o núcleo é “caixas”. Confira na tabela os contextos em que a concordância depende da construção ou admite mais de uma forma."],
       ["Verbos impessoais", "Haver no sentido de existir ou acontecer e fazer indicando tempo decorrido ficam no singular. Em “Devem existir vagas”, existir tem sujeito. Em “Deve haver vagas”, a locução fica no singular."],
     ],
     visual: comparison("Compare as construções", ["Frase", "Regra"], [
@@ -22,6 +24,7 @@ const portugues = [
     concepts: [
       ["Verbo e complemento", "Regência verbal trata da ligação entre o verbo e seu complemento. Leia o verbo com o sentido que ele tem na frase e verifique se o complemento pede preposição."],
       ["Mudanças de sentido", "Na norma-padrão, assistir no sentido de ver pede a, aspirar no sentido de desejar pede a e preferir relaciona uma coisa a outra. Em “aspirar o pó”, o sentido é sugar e o complemento vem direto."],
+      ["Preposição e pronome", "Compare “lembrei o nome” e “lembrei-me do nome”. O material também distingue a construção formal de variantes informais, como “obedeça o pai”. Quando a questão pedir a norma-padrão, use “obedeça ao pai”."],
     ],
     visual: comparison("Regência na norma-padrão", ["Verbo e sentido", "Exemplo"], [
       ["Assistir · ver", "Assistimos ao documentário."], ["Obedecer · cumprir", "Obedecemos às regras."], ["Preferir · escolher", "Prefiro suco a refrigerante."],
@@ -37,6 +40,7 @@ const portugues = [
     concepts: [
       ["Dois elementos se encontram", "O acento grave marca a fusão da preposição a com o artigo feminino a/as ou com o a inicial de aquele, aquela e aquilo. Procure primeiro a preposição exigida pela expressão anterior."],
       ["Teste da substituição", "Quando couber, substitua a palavra feminina por uma masculina equivalente. “Vou ao ginásio” ajuda a explicar “vou à biblioteca”. Antes de verbo, escreva “começou a estudar”, pois infinitivos nesse uso dispensam artigo."],
+      ["A palavra feminina sozinha não decide", "Compare “voltei à escola” com “visitei a escola”. Em nomes de lugar, teste de onde você volta: “voltei da França”, então “fui à França”; “voltei de São Paulo”, então “fui a São Paulo”."],
     ],
     visual: comparison("Casos frequentes", ["Construção", "Exemplo"], [
       ["Preposição + artigo", "Voltei à escola."], ["Locução feminina", "Cheguei à tarde."], ["Horas determinadas", "A aula começa às oito."], ["Demonstrativo", "Refiro-me àquela regra."],
@@ -52,6 +56,7 @@ const portugues = [
     concepts: [
       ["Identifique a relação", "Conectivos ligam ideias. Pergunte se a segunda ideia acrescenta, explica, contrasta, exemplifica ou conclui o que veio antes."],
       ["Teste a troca", "Se a palavra nova mudar a relação entre as ideias, muda também o sentido. Em “Estudou, mas ainda tinha dúvidas”, o contraste ficaria perdido com “por isso”."],
+      ["Uma forma pode ter mais de uma função", "O material lista algumas palavras em mais de um grupo. Analise a frase inteira: “por isso” pode ligar um fato à sua consequência, enquanto “porque” pode apresentar a causa ou justificar uma afirmação. Em “não só… mas também”, a expressão inteira indica adição."],
     ],
     visual: comparison("Relações e conectivos", ["Relação", "Conectivos frequentes"], [
       ["Adição", "além disso · também"], ["Oposição", "mas · porém"], ["Causa", "porque · visto que"], ["Conclusão", "portanto · por isso"], ["Exemplo", "por exemplo"],
@@ -67,6 +72,7 @@ const portugues = [
     concepts: [
       ["Tema, tese e argumento", "O tema é o assunto sobre o qual se escreve. A tese é a posição defendida. O argumento oferece uma razão para o leitor concordar. Dados, exemplos e referências sustentam essa razão quando têm ligação clara com a tese."],
       ["Contra-argumento e revisão", "Uma objeção relevante ajuda a testar a própria tese. Apresente-a com justiça e responda com uma razão. Revise se cada parágrafo desenvolve uma ideia e se os conectivos expressam a relação desejada."],
+      ["Conectivos nos parágrafos argumentativos", "O material de Conectivos traz opções para o primeiro argumento, para o segundo e para a conclusão. Use “em primeiro lugar” para iniciar uma sequência, “além disso” para acrescentar, “porém” para contrastar e “portanto” para concluir. A ligação entre as ideias determina a escolha."],
     ],
     visual: sequence("Roteiro de escrita", [
       ["Introdução", "Contextualize o tema e formule a tese."], ["Desenvolvimento", "Defenda a tese com razões e evidências. Responda a uma objeção relevante."], ["Conclusão", "Retome a posição à luz do que foi demonstrado."],
@@ -217,9 +223,10 @@ const processos = [
     title: "Segurança de alimentos",
     concepts: [
       ["Tipos de perigo", "Perigos biológicos incluem microrganismos. Os químicos incluem resíduos de saneantes. Os físicos são materiais como vidro. A transferência de contaminantes do alimento cru para um alimento pronto caracteriza contaminação cruzada."],
-      ["Controles no processo", "Boas práticas incluem higiene de mãos e superfícies, separação entre crus e prontos, controle de tempo e temperatura e armazenamento adequado. Procedimentos padronizados descrevem como executar e registrar os controles."],
+      ["Controles no processo", "Boas práticas incluem higiene de mãos e superfícies, separação entre crus e prontos e controle de tempo, temperatura e armazenamento. Para alergênicos, a aula destaca prevenir contato cruzado e garantir rotulagem adequada, com advertência fundamentada no controle de alergênicos."],
+      ["Acesso, inocuidade, fraude e defesa", "Segurança alimentar envolve acesso contínuo a alimentos suficientes, seguros e nutritivos. Seus pilares são disponibilidade, acesso, utilização e estabilidade. Segurança dos alimentos trata de perigos que podem causar dano ao consumidor. A fraude busca vantagem econômica e também pode causar danos. A defesa protege contra interferências intencionais."],
     ],
-    visual: comparison("Perigo, exemplo e controle", ["Perigo", "Exemplo", "Controle"], [["Biológico", "Transferência por utensílio", "Separe e higienize utensílios."], ["Químico", "Resíduo de saneante", "Siga concentração e enxágue prescritos."], ["Físico", "Fragmento de vidro", "Previna quebra e isole o lote suspeito."]]),
+    visual: comparison("Perigo, exemplo e controle", ["Perigo", "Exemplo", "Controle"], [["Biológico", "Transferência por utensílio", "Separe e higienize utensílios."], ["Químico", "Resíduo de saneante", "Siga o procedimento de higienização."], ["Químico na classificação da aula", "Alergênico não declarado", "Previna contato cruzado e verifique a rotulagem."], ["Físico", "Fragmento de vidro", "Previna quebra e isole o lote suspeito."]]),
     example: "Uma tábua usada em carne crua precisa passar pelo procedimento adequado de higienização antes de tocar alimento pronto. Usar tábuas separadas reduz o risco de transferência.",
     check: ["Um fragmento de vidro no alimento é que tipo de perigo?", ["Físico", "Biológico", "Químico"], "Vidro é um corpo estranho físico."],
     apply: ["Qual ação reduz a contaminação cruzada entre alimento cru e pronto?", ["Separar utensílios e higienizar superfícies.", "Usar a mesma faca sem lavar.", "Colocar os dois alimentos no mesmo recipiente."], "A separação e a higienização interrompem a transferência de contaminantes."],
@@ -229,11 +236,12 @@ const processos = [
   {
     title: "Rendimento industrial",
     concepts: [
-      ["Defina a base", "Para uma etapa medida em massa, rendimento (%) = massa de produto conforme ÷ massa de entrada × 100. Use a mesma unidade física e delimite o início e o fim da etapa. Em processos com água ou ingredientes adicionados, conte todas as entradas relevantes antes de interpretar diferenças de massa."],
-      ["Identifique as perdas", "A diferença entre entradas e saídas úteis pode envolver aparas, evaporação, material retido ou rejeição. Rendimento compara quantidades. Produtividade relaciona saída ao recurso empregado, como quilogramas por hora."],
+      ["Defina a base do indicador", "Rendimento (%) = massa aproveitada ÷ massa de referência × 100. Para o corte de frango no primeiro exemplo da aula, a base é o peso vivo. No rendimento de linha da desossa bovina, compare a saída aproveitada com a entrada dos quartos. As proporções dos quartos usam como referência a meia carcaça resfriada."],
+      ["Absorção e quebra de frio", "No chiller de aves, a absorção aumenta a massa da carcaça. O material usa 8% como limite no caso estudado. Nos bovinos, a quebra de frio reduz a massa por exsudação e perda de água da superfície. Os exemplos de 0,2% com aspersão e cerca de 1,5% sem aspersão são referências da aula, dependentes do processo."],
+      ["Identifique as perdas e verifique a melhoria", "Procure onde se perde aproveitamento: condenações, depenagem, cortes fora do padrão, queda de produtos, refile irregular ou recortes descartados. Proponha uma ação para cada causa e defina o que medir antes e depois sob condições comparáveis."],
     ],
-    visual: comparison("Exemplo de balanço do lote", ["Fluxo", "Massa", "Parcela da entrada"], [["Entrada total", "120 kg", "100%"], ["Produto conforme", "90 kg", "75%"], ["Aparas", "24 kg", "20%"], ["Evaporação", "6 kg", "5%"]]),
-    example: "Para obter 72 kg conformes com rendimento de 80%, calcule 72 ÷ 0,80 = 90 kg de entrada. Divida pela fração de rendimento quando procura a entrada.",
+    visual: comparison("Compare os indicadores da aula", ["Indicador", "Referência da comparação", "O que observar"], [["Corte de ave", "Peso vivo, no exemplo da aula", "Massa do corte e pontos de perda."], ["Absorção no chiller", "Carcaça antes do resfriamento", "Ganho de massa. Acompanhe água, temperatura e borbulho."], ["Quebra de frio bovina", "Carcaça quente", "Perda de massa. Acompanhe temperatura, ventilação e armazenamento."], ["Linha de desossa bovina", "Massa dos quartos na entrada", "Aproveitamento de cortes e recortes."]]),
+    example: "Um lote teve mais recortes descartados após mudança de equipe. Revise o padrão de refile, treine a equipe e registre as massas de entrada, cortes e recortes. Compare lotes semelhantes para verificar se o aproveitamento melhorou.",
     check: ["Entraram 50 kg e saíram 42 kg conformes. Qual foi o rendimento percentual?", 84, "42 ÷ 50 × 100 = 84%."],
     apply: ["Com rendimento de 75%, quantos kg de entrada são necessários para obter 60 kg conformes?", 80, "60 ÷ 0,75 = 80 kg."],
     recall: ["Num lote de 100 kg com 92 kg conformes, qual é o percentual de rendimento? Digite só o número.", 92],
@@ -242,8 +250,9 @@ const processos = [
 ];
 
 export const notebooks = {
+  ingles: english,
   portugues: {
-    source: "Conteúdos indicados para a recuperação · Língua Portuguesa.",
+    source: "Slides de aula: Concordância Verbal, Regência Verbal, Crase e Conectivos. Artigo de opinião: revisão complementar.",
     preparation: "Resolva as questões de norma-padrão e escreva um parágrafo argumentativo com uma tese, uma justificativa e um conectivo adequado.",
     references: [
       ["Inep · Cartilha de redação do Encceja", "https://download.inep.gov.br/publicacoes/institucionais/avaliacoes_e_exames_da_educacao_basica/cartilha_encceja_2025_redacao_medio.pdf"],
@@ -258,8 +267,8 @@ export const notebooks = {
     sections: ciencias,
   },
   processos: {
-    source: "Conteúdos indicados para a recuperação · Gestão de Processo e Excelência (GPE).",
-    preparation: "Classifique perigos, escolha controles e pratique os dois sentidos do cálculo de rendimento.",
+    source: "Materiais de GPE: Segurança de Alimentos (partes 1 e 2), Rendimento Industrial (bovinos e aves) e Atividade N1.",
+    preparation: "Conecte processo, causa, perda, ação e verificação. Na atividade N1, os grupos 2, 3 e 4 explicam e acompanham os indicadores sem fazer cálculos.",
     references: [
       ["Anvisa · Boas práticas para serviços de alimentação", "https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/alimentos/manuais-guias-e-orientacoes/cartilha-boas-praticas-para-servicos-de-alimentacao.pdf"],
       ["Anvisa · Procedimentos e boas práticas na fabricação", "https://www.gov.br/servidor/pt-br/siass/centrais_conteudo/manuais/resolucao-rdc-anvisa-n-275-de-21-de-outubro-de-2002.pdf/view"],

@@ -1,8 +1,8 @@
 import { bootstrapIcon, subjectIcon } from "./ui.mjs?v=5.2.2";
-import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.2.2";
+import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.2.3";
 import { safeText as e } from "./core.mjs";
 import { bookGeometry, bookSeam, bookStrip } from "./book-geometry.mjs?v=5.1.3";
-import { learningBank } from "./mastery.mjs?v=5.2.2";
+import { learningBank } from "./mastery.mjs?v=5.2.3";
 
 const chapters = {
   juridico: [
@@ -48,7 +48,7 @@ function studySection(kind, title, content) {
 }
 
 function editorialBlock(resource) {
-  const { kind, title, columns, rows, entries, caption, text } = resource;
+  const { kind, title, columns, rows, entries, caption, text, answer } = resource;
   if (columns) {
     return `<div class="book-section book-table-scroll" role="region" aria-label="${e(title)}" tabindex="0">
       <table class="book-table"><caption><span>${bootstrapIcon("list-check")}${e(title)}</span></caption>
@@ -72,6 +72,9 @@ function editorialBlock(resource) {
       <figcaption>${e(caption)}</figcaption>
     </figure>`);
   }
+  if (kind === "practice") {
+    return studySection("example", title, `<p>${e(text)}</p><details><summary>Conferir resposta-modelo</summary><p>${e(answer)}</p></details>`);
+  }
   return studySection(kind, title, `<p>${e(text)}</p>`);
 }
 
@@ -86,7 +89,7 @@ function studyBlocks(subject, topic, includeChecks = true) {
   const bank = learningBank(topic.key);
   const blocks = [...sections];
   if (topic.visual) blocks.push(editorialBlock(topic.visual));
-  blocks.push(...(editorialResources[topic.key] ?? []).map(editorialBlock));
+  blocks.push(...(editorialResources[topic.key] ?? []).filter(resource => includeChecks || resource.kind !== "practice").map(editorialBlock));
   if (reference.length) blocks.push(studySection("reference", "Fórmulas e regras",
     `<ul>${reference.map(line => `<li>${e(line)}</li>`).join("")}</ul>`));
   if (topic.example) blocks.push(studySection("example", "Exemplo resolvido", `<p>${e(topic.example)}</p>`));

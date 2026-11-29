@@ -12,7 +12,7 @@ const answer = (run, m, q, ok = true) => {
 test("as missões exigem os quatro atos e permitem chegar ao nível 90", () => {
   const journal = emptyJournal();
   journal.campaign = {};
-  assert.equal(all.length, 34);
+  assert.equal(all.length, 39);
   for (const m of all) {
     const r = journal.campaign[m.key] = blankRun();
     assert.equal(applyMove(r,m,"feed"),false);

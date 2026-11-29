@@ -1,7 +1,7 @@
 import { acts } from "../data/atos.mjs";
-import { correct } from "./learning.mjs?v=5.2.2";
-import { learningBank } from "./mastery.mjs?v=5.2.2";
-import { notebookLesson } from "./notebook.mjs?v=5.2.2";
+import { correct } from "./learning.mjs?v=5.2.3";
+import { learningBank } from "./mastery.mjs?v=5.2.3";
+import { notebookLesson } from "./notebook.mjs?v=5.2.3";
 
 export const actNames = ["Leitura", "Prática", "Revisão", "Teste final"];
 export const numerals = ["I", "II", "III", "IV"];
@@ -18,8 +18,9 @@ export function missions(subjects) {
     .sort((a,b) => (a.subject.exam?.date ?? "").localeCompare(b.subject.exam?.date ?? "") ||
       a.subject.name.localeCompare(b.subject.name, "pt-BR") || a.topic.key.localeCompare(b.topic.key, "pt-BR", { numeric: true }));
   const legacy = ordered.filter(({ topic }) => Object.hasOwn(acts, topic.key));
-  const added = ordered.filter(({ topic }) => notebookLesson(topic.key));
-  const rewardOrder = new Map([...legacy, ...added].map(({ topic }, index) => [topic.key, index]));
+  const notebooks = ordered.filter(({ topic, subject }) => subject.id !== "ingles" && notebookLesson(topic.key));
+  const english = ordered.filter(({ subject }) => subject.id === "ingles");
+  const rewardOrder = new Map([...legacy, ...notebooks, ...english].map(({ topic }, index) => [topic.key, index]));
   return ordered.map((mission, index) => ({ ...mission, index, key: mission.topic.key, rewardIndex: rewardOrder.get(mission.topic.key) }));
 }
 

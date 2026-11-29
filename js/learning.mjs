@@ -3,8 +3,8 @@ import { annual, grade } from "./core.mjs";
 import { disciplines, isRemovedSubject, recoveryMarks, schoolEvents, schoolSubject } from "../data/recuperacao-2026.mjs?v=5.2.2";
 import { studyGuides } from "../data/resumos-2026.mjs";
 import { examples, practice, transfer } from "../data/pratica-2026.mjs?v=3.0.0";
-import { learningBank, reviewSchedule, skillEvidence } from "./mastery.mjs?v=5.2.2";
-import { notebookGuides } from "./notebook.mjs?v=5.2.2";
+import { learningBank, reviewSchedule, skillEvidence } from "./mastery.mjs?v=5.2.3";
+import { notebookGuides } from "./notebook.mjs?v=5.2.3";
 
 export const timeZone = "America/Sao_Paulo";
 const dateFormat = new Intl.DateTimeFormat("sv-SE", { timeZone });

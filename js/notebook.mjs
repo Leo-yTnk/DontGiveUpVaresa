@@ -1,5 +1,5 @@
-import { notebooks } from "../data/cadernos-2026.mjs?v=5.2.2";
-import { notebookAssessment, notebookExercises } from "../data/exercicios-cadernos-2026.mjs?v=5.2.2";
+import { notebooks } from "../data/cadernos-2026.mjs?v=5.2.3";
+import { notebookAssessment, notebookExercises } from "../data/exercicios-cadernos-2026.mjs?v=5.2.3";
 
 const lessons = new Map();
 

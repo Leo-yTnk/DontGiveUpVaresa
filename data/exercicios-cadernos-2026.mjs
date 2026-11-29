@@ -1,6 +1,9 @@
+import { englishAssessment, englishExercises } from "./ingles-2026.mjs?v=5.2.3";
+
 // Each chapter has a diagnostic, a second practice item, two test items and two review items.
 // Short answers are keywords. Numeric answers use the same unit named in the prompt.
 export const notebookExercises = {
+  ingles: englishExercises,
   portugues: [
     [
       ["Complete com caiu ou caíram: Os livros ___ da mesa.", "caíram"],
@@ -146,6 +149,7 @@ export const notebookExercises = {
 };
 
 export const notebookAssessment = {
+  ingles: englishAssessment,
   portugues: [
     ["Qual revisão preserva o sentido de “Tinham acontecido três falhas” ao trocar acontecer por haver?", ["Tinha havido três falhas.", "Tinham havido três falhas.", "Tinha havida três falhas."], "Com haver impessoal, o auxiliar fica no singular."],
     ["Qual frase distingue os dois sentidos de aspirar na norma-padrão?", ["Aspirou o pó e aspirou ao cargo.", "Aspirou ao pó e aspirou o cargo.", "Aspirou do pó e aspirou o cargo."], "Sugar rege complemento direto. Desejar rege a."],
