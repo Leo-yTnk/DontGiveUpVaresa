@@ -1,5 +1,6 @@
 import { originalBookHTML } from "./book-art.mjs?v=4.4.2";
 import { safeText as e } from "./core.mjs";
+import { bookGeometry } from "./book-geometry.mjs?v=4.4.5";
 
 const chapters = {
   juridico: [
@@ -99,7 +100,7 @@ function paginateBook(book, delta = 0, target = null) {
   const columnWidth=(width-gap)/2;
   // Multicolumn fragmentation flows the same semantic document into physical
   // pages. Measure actual overflow rather than counting notes or cards.
-  const columns=Math.max(2,Math.round((notes.scrollWidth+gap)/(columnWidth+gap)));
+  const columns=Math.max(2,Math.ceil((notes.scrollWidth+gap-1)/(columnWidth+gap)));
   const total=Math.ceil(columns/2);
   let index=Number(book.dataset.spread||0)+delta;
   if(target){
@@ -123,22 +124,13 @@ export function turnBookPage(book,delta){
 }
 // One immutable 1672 × 941 canvas. No axis-specific scale or inverse
 // transform is applied anywhere in the artwork or reading layer.
-function geometry(w,h,mobile) {
-  const scale=mobile?Math.max(w/1672,h/941):Math.min(w/1672,h/941);
-  const x=(w-1672*scale)/2,y=(h-941*scale)/2;
-  const inset=mobile?Math.max(10,w*.045):0;
-  return {scale,x,y,
-    left:mobile?Math.max(inset,x+194*scale):x+194*scale,
-    top:y+145*scale,
-    right:mobile?Math.min(w-inset,x+1468*scale):x+1468*scale,
-    bottom:y+790*scale};
-}
 function fitBook(book) {
   const w=book.clientWidth,h=book.clientHeight;
   if(!w||!h)return;
   const mobile=mobileBook.matches;
   book.dataset.bookMode=mobile?"portrait":"spread";
-  const g=geometry(w,h,mobile);
+  const g=bookGeometry(w,h,mobile);
+  book.style.setProperty('--book-scale',String(g.scale));
   const art=book.querySelector(".book-art");
   const leaf=book.querySelector(".book-leaf");
   art.style.left=g.x+"px";

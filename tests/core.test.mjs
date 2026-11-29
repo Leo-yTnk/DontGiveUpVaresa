@@ -1,3 +1,4 @@
+import "./book-geometry.test.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { adventure, awardExpedition, DAILY_REWARD, expedition } from "../js/expedition.mjs";
