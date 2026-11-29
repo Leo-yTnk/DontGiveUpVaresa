@@ -274,3 +274,17 @@ strong[data-shared] { display: inline-block; }
 .journey-schedule { min-width: 0; }
 .journey-shortcuts { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .journey-shortcuts a { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+.exercise-card fieldset { display: grid; gap: var(--space-2); min-width: 0; }
+.exercise-card legend { font-family: var(--font-title); font-size: var(--text-entry); line-height: 1.25; padding: 0; }
+.exercise-pairs { display: grid; gap: var(--space-2); }
+.exercise-pairs label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-2); align-items: center; }
+.exercise-pairs select { width: 100%; }
+.exercise-feedback { border-radius: var(--radius-control); padding: var(--space-3); margin-block-start: var(--space-3); }
+.exercise-feedback h2 { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-entry); }
+.exercise-feedback.is-correct { background: #e7f3e9; color: #184c31; }
+.exercise-feedback.is-incorrect { background: #fdf0e7; color: #66290e; }
+.exercise-feedback .button { margin-block-start: var(--space-2); }
+@media (max-width: 480px) {
+  .exercise-pairs label { grid-template-columns: minmax(0, 1fr); }
+}

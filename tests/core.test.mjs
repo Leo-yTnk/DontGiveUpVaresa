@@ -76,3 +76,6 @@ import "./learning.cases.mjs";
 import "./campaign.cases.mjs";
 
 import './mastery.cases.mjs';
+
+import "./mission-practice.cases.mjs";
+import "./reader-journey.test.mjs";

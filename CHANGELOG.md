@@ -1,10 +1,12 @@
 # Changelog
 
-## 5.3.0 · Rascunho do caderno e da Jornada
+## 5.3.0 · Aprendizagem e domínio
 
 - Leitura teórica em slides com composição de blocos, navegação externa e posição salva por tema.
 - Sessão de hoje com cartões, prioridade pelas datas das provas e indicação de atividades concluídas.
 - Cronograma na Jornada e atalho para a Cozinha.
+- Três atos com correção integrada, persistência dos erros e avaliação independente.
+- Oito formatos de exercício e 40 questões adicionais por tema em Matemática, Português e Inglês.
 - Cache versionado para os módulos modificados.
 
 ## 5.2.0 · Learning & Immersion

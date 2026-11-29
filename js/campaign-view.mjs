@@ -1,11 +1,12 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=5.2.3";
 import { bootstrapIcon, explanation, progressMeter, subjectIcon } from "./ui.mjs?v=5.2.2";
 import { safeText as e } from "./core.mjs";
-import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.3.0-draft.1";
-import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.3.0-draft.1";
-import { examPriority, shortDate } from "./recovery.mjs?v=5.3.0-draft.1";
-import { actNames, numerals, questions, runFor, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion } from "./campaign.mjs?v=5.2.3";
-import { hintLevels, learningBank, skillEvidence } from "./mastery.mjs?v=5.2.3";
+import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.3.0";
+import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.3.0";
+import { examPriority, shortDate } from "./recovery.mjs?v=5.3.0";
+import { actNames, numerals, runFor, modernRunFor, visibleAct, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion, questionsForMission } from "./campaign.mjs?v=5.3.0";
+import { displayAnswer, practiceTarget } from "./mission-practice.mjs?v=5.3.0";
+import { learningBank, skillEvidence } from "./mastery.mjs?v=5.2.3";
 import { studyDay, track } from "./learning.mjs?v=5.2.3";
 
 const link = (target, label, secondary = false) => `<a class="button${secondary ? " button--secondary" : ""}" href="${target}">${e(label)}</a>`;
@@ -50,7 +51,7 @@ export function missionBoard(all, journal, featured, subjects, profile) {
         <ul>${group.map(m => {
           const run = journal.campaign?.[m.key];
           return `<li><a class="mission-line" href="${href(m)}">
-          <span><strong ${shared(m.key)}>${e(m.topic.title)}</strong><small>${run ? run.phase + " de 4 atos concluídos" : "Começa pelo diagnóstico"}</small></span>
+          <span><strong ${shared(m.key)}>${e(m.topic.title)}</strong><small>${run ? visibleAct(modernRunFor(journal, m.key)) + " de 3 atos concluídos" : "Começa pelo caderno"}</small></span>
           <span class="mission-state" data-state="${run?.phase === 4 ? "complete" : run ? "active" : "available"}">${e(missionStatus(run))}</span>
         </a></li>`;
         }).join("")}</ul></details>`;
@@ -74,57 +75,116 @@ function consultation(mission, open = false) {
   return `<details class="lesson-consult"${open ? " open" : ""}><summary>${open ? "Conceitos para revisar" : "Consultar material"}</summary>
     <div class="consult-content" tabindex="0" role="region" aria-label="Resumo de ${e(mission.topic.title)}">${studyReference(mission.subject, mission.topic)}</div></details>`;
 }
-function exercise(m, run) {
-  const final = run.phase === 3;
-  const diagnostic = run.phase === 0;
-  const consolidate = run.phase === 2;
-  const sheet = final ? run.final : consolidate ? run.consolidation : run.practice;
-  const q = campaignQuestion(m, run);
-  const items = final || run.phase === 1 ? campaignItems(m, run, final) : [];
-  const total = items.length + (final && run.flow ? 1 : 0);
-  const label = diagnostic ? "Prólogo · Diagnóstico" : consolidate ? "Questão de consolidação" : `Questão ${sheet.length + 1} de ${total}`;
-  return `<form class="act-paper" id="act-answer" data-mission="${m.key}">
-    <p class="event-label" data-phase-focus tabindex="-1">${label}</p>
-    ${total ? progressMeter("Respostas registradas", sheet.length, total) : ""}
-    ${diagnostic ? "<p>Responda de memória. Essa questão orienta a leitura e vale apenas como diagnóstico.</p>" : ""}
-    ${final ? `<p class="test-rule">Acerte ao menos ${passMark(items.length)} de ${items.length} questões objetivas para passar. ${run.flow ? "A questão escrita tem uma rubrica para autoavaliação." : ""} A correção aparece após a entrega.</p>` : ""}
-    ${consolidate && sheet.length ? feedback([learningBank(m.key).review], sheet, false) : ""}
-    <fieldset><legend data-shared="prompt-${e(m.key)}-${run.phase}-${sheet.length}">${e(q.prompt)}</legend>${q.options ? q.options.map(opt =>
-      `<label class="answer-option"><input type="radio" name="answer" required value="${e(opt)}"><span>${e(opt)}</span></label>`).join("") :
-      q.rubric ? '<label class="act-response">Sua resolução<textarea name="answer" required rows="5" maxlength="1600"></textarea></label>' :
-      `<label class="act-response">${q.numeric ? "Sua resposta em números" : "Sua resposta em poucas palavras"}<input type="text" ${q.numeric ? 'inputmode="decimal"' : ""} autocomplete="off" maxlength="100" name="answer" required></label>`}</fieldset>
-    ${run.phase === 1 ? consultation(m) + (run.flow ? hintLevels(q, m.topic).map((hint, i) =>
-      `<details class="lesson-hint"><summary>Dica ${i + 1}</summary><p>${e(hint)}</p></details>`).join("") : "") : ""}
-    <button class="button">${bootstrapIcon(final ? "journal-check" : "check2-circle")}${final ? (sheet.length + 1 < total ? "Registrar e continuar" : "Entregar e ver resultado") : "Verificar resposta"}</button>
-  </form>`;
+const complexTypes = new Set(["multiple", "matching", "ordering"]);
+const instructions = {
+  single: "Selecione uma alternativa.",
+  multiple: "Selecione todas as alternativas corretas.",
+  matching: "Escolha a correspondência de cada item.",
+  ordering: "Selecione o primeiro item, depois o segundo e assim por diante.",
+  cloze: "Escreva apenas o trecho que completa a lacuna.",
+  correction: "Escreva a frase corrigida.",
+  boolean: "Marque verdadeiro ou falso.",
+  short: "Escreva sua resposta.",
+};
+
+function orderedOptions(q) {
+  const choices = [...q.options];
+  const seed = [...q.id].reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 17);
+  for (let i = choices.length - 1, state = seed; i > 0; i--) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const j = state % (i + 1);
+    [choices[i], choices[j]] = [choices[j], choices[i]];
+  }
+  if (Array.isArray(q.answer) && choices.length > 1 && choices.every((item, i) => item === q.answer[i])) choices.push(choices.shift());
+  return choices;
 }
-function feedback(items, answers, onlyErrors, onlyCorrect = false) {
-  return answers.map((a,i) => {
-    if ((onlyErrors && a.ok) || (onlyCorrect && !a.ok)) return "";
+
+function exerciseFields(q) {
+  if (q.type === "matching" || q.type === "ordering") {
+    const options = orderedOptions(q).map(option => `<option value="${e(option)}">${e(option)}</option>`).join("");
+    const labels = q.type === "matching" ? q.items : q.answer.map((_, i) => "Posição " + (i + 1));
+    return `<div class="exercise-pairs">${labels.map(label => `<label><span>${e(label)}</span><select name="answers" required>
+      <option value="">Selecione</option>${options}</select></label>`).join("")}</div>`;
+  }
+  if (q.options) {
+    const multiple = q.type === "multiple";
+    return orderedOptions(q).map(option => `<label class="answer-option">
+      <input type="${multiple ? "checkbox" : "radio"}" name="${multiple ? "answers" : "answer"}" ${multiple ? "" : "required"} value="${e(option)}">
+      <span>${e(option)}</span></label>`).join("");
+  }
+  return `<label class="act-response">${q.numeric ? "Resposta em números" : "Sua resposta"}
+    ${q.type === "correction" ? '<textarea name="answer" rows="3" maxlength="600" required></textarea>' :
+    `<input name="answer" ${q.numeric ? 'inputmode="decimal"' : ""} autocomplete="off" maxlength="200" required>`}</label>`;
+}
+
+export function readMissionAnswer(form) {
+  const data = new FormData(form);
+  if (!complexTypes.has(form.dataset.exerciseType)) return String(data.get("answer") ?? "").trim();
+  const values = data.getAll("answers").map(String);
+  if (!values.length || values.some(value => !value)) return "";
+  if (form.dataset.exerciseType === "ordering" && new Set(values).size !== values.length) return "";
+  return JSON.stringify(values);
+}
+
+function expectedAnswer(q) {
+  return displayAnswer(q, Array.isArray(q.answer) ? JSON.stringify(q.answer) : q.answer);
+}
+
+function feedbackPanel(q, answer, m) {
+  return `<section class="exercise-feedback ${answer.ok ? "is-correct" : "is-incorrect"}" aria-labelledby="exercise-feedback-title">
+    <h2 id="exercise-feedback-title" data-phase-focus tabindex="-1">${bootstrapIcon(answer.ok ? "check2-circle" : "info-circle")}${answer.ok ? "Resposta correta" : "Resposta incorreta"}</h2>
+    ${answer.ok ? "" : `<p><strong>Resposta esperada</strong> ${e(expectedAnswer(q))}</p>`}
+    ${explanation(q.solution)}
+    ${answer.ok ? "" : "<p>Você vai retomar esta questão na correção da prática.</p>"}
+    ${button(m.key, "feedback", "Continuar")}
+  </section>`;
+}
+
+function exercise(m, run, pool, history) {
+  const final = run.phase === 3;
+  const pending = run.pendingFeedback;
+  const q = pending ? pool.find(item => item.id === pending.id) : campaignQuestion(m, run, history);
+  if (!q) return `<section class="act-paper"><h2 data-phase-focus tabindex="-1">Vamos corrigir os exercícios que você errou!</h2>
+    <p>${run.queue.length} ${run.queue.length === 1 ? "questão pendente" : "questões pendentes"}</p>${button(m.key, "review-errors", "Começar a correção")}</section>`;
+  const total = final ? campaignItems(m, run, true).length : practiceTarget(pool, m);
+  const complete = final ? run.final.length : run.practice.length;
+  const label = run.errorReview ? "Correção da prática" : !final && complete >= total && (!pending || complete > total) ? "Questão de reforço" :
+    `Questão ${Math.min(total, complete + (pending ? 0 : 1))} de ${total}`;
+  const body = `<p class="event-label">${e(label)}</p>
+    ${progressMeter("Questões respondidas pela primeira vez", Math.min(total, complete), total)}
+    <p class="eyebrow">${e(q.objective)}</p>`;
+  const content = pending ? `<section class="exercise-card act-paper">${body}<h2>${e(q.prompt)}</h2>
+      <p><strong>Sua resposta</strong> ${e(displayAnswer(q, pending.value))}</p>${feedbackPanel(q, pending, m)}</section>` :
+    `<form class="exercise-card act-paper" id="act-answer" data-mission="${m.key}" data-exercise-type="${e(q.type)}">
+      ${body}<fieldset><legend data-phase-focus tabindex="-1">${e(q.prompt)}</legend>
+        <p>${instructions[q.type]}</p>${exerciseFields(q)}</fieldset>
+      ${final ? "" : consultation(m)}
+      <button class="button">${bootstrapIcon("check2-circle")}${final ? (complete + 1 === total ? "Entregar avaliação" : "Registrar e continuar") : "Verificar resposta"}</button>
+    </form>`;
+  return content;
+}
+
+function feedback(items, answers, onlyErrors) {
+  return answers.map((answer,i) => {
+    if (onlyErrors && answer.ok) return "";
     const q = items[i];
-    return `<section class="correction"><p class="event-label">${a.ok ? "Correta" : "Para revisar"} · Questão ${i + 1}</p>
-    <h3>${e(q.prompt)}</h3><dl class="answer-comparison"><div><dt>Sua resposta</dt><dd>${e(a.value)}</dd></div>
-    <div><dt>Resposta esperada</dt><dd>${e(q.answer)}</dd></div></dl>
-    <h4>Resolução</h4>${explanation(q.solution)}</section>`;
+    if (!q) return "";
+    const format = value => q.type ? displayAnswer(q, value) : value;
+    return `<section class="correction"><p class="event-label">${answer.ok ? "Correta" : "Para revisar"} · Questão ${i + 1}</p>
+      <h3>${e(q.prompt)}</h3><dl class="answer-comparison"><div><dt>Sua resposta</dt><dd>${e(format(answer.value))}</dd></div>
+      <div><dt>Resposta esperada</dt><dd>${e(q.type ? expectedAnswer(q) : q.answer)}</dd></div></dl>
+      <h4>Resolução</h4>${explanation(q.solution)}</section>`;
   }).join("");
 }
-function review(m, run) {
-  const retry = run.tries > 0;
-  const sheet = retry ? run.lastFinal : run.practice;
-  const items = campaignItems(m,run,retry,retry ? run.tries-1 : 0);
-  const hits = score(sheet);
-  const bank = learningBank(m.key);
-  const reviewDone = run.consolidation?.some(item => item.ok);
-  return `<section class="act-paper"><p class="event-label">${retry ? "Resultado do teste" : "Revisão da prática"}</p>
-    <h2 data-phase-focus tabindex="-1">${hits} de ${sheet.length} acertos</h2>
-    <p>${retry ? "Você pode rever as explicações e tentar o teste de novo." : hits === sheet.length ?
-      "Você acertou tudo. Quando estiver pronto, siga para o teste." : "Confira a resolução das questões que você errou antes de seguir."}</p>
-    ${feedback(items,sheet,true)}
-    ${hits ? `<details class="solution-details"><summary>Conferir os acertos</summary>${feedback(items,sheet,false,true)}</details>` : ""}
-    ${run.flow ? writtenFeedback(m, run) + feedback([bank.review, bank.retention], run.consolidation, false) : ""}
-    ${run.resultPending ? button(m.key, "review-failure", "Consolidar antes de tentar novamente") : run.flow && !reviewDone
-      ? button(m.key,"retry-consolidation","Refazer a verificação de consolidação")
-      : button(m.key,"test",retry ? "Tentar o teste novamente" : "Começar o teste final")}</section>`;
+
+function assessmentCover(m, run) {
+  const prev = run.lastFinal;
+  const items = campaignItems(m, run, true);
+  return `<section class="act-paper"><p class="event-label">Avaliação independente</p>
+    <h2 data-phase-focus tabindex="-1">${prev.length ? "Resultado · " + score(prev) + " de " + prev.length + " acertos" : "Hora de verificar o que você aprendeu"}</h2>
+    <p>Responda sem consultar o caderno. Para concluir a missão, acerte pelo menos ${passMark(items.length)} de ${items.length} questões.</p>
+    ${prev.length ? `<details class="solution-details"><summary>Rever os erros da avaliação</summary>${feedback(campaignItems(m, run, true, run.tries - 1), prev, true)}</details>` : ""}
+    ${button(m.key,"test",prev.length ? "Tentar novamente" : "Começar avaliação")}</section>`;
 }
 function writtenFeedback(m, run) {
   if (!run.writing) return "";
@@ -146,7 +206,7 @@ function prize(m, run, all, journal) {
     <div class="serving-scene">${run.fed ? "" : dishIcon(loot.dish[0],m.key)}
     <img class="dining-portrait" src="./assets/varesa.webp" alt="Varesa" width="68" height="88"></div><h2>${e(loot.dish[1])}</h2><p>Escoffier preparou este prato para a Varesa.</p>
     <p class="loot-line">${e(loot.item)}</p><div class="material-grid">${materialCards(bundle)}</div>
-    ${run.diagnostic ? `<p>Diagnóstico ${run.diagnostic.ok ? "correto" : "com ponto a reforçar"} · Ato II: ${score(run.practice.filter(item => !item.assisted))} acertos sem ajuda.</p>` : ""}
+    <p>Ato II · ${score(run.practice.filter(item => !item.assisted))} acertos sem consulta.</p>
     <p>${e(evidence.label)}${evidence.due ? " · Próxima revisão em " + shortDate(evidence.due) : ""}</p>
     <p>Varesa diz: “Você praticou e mostrou o que aprendeu. Vamos comemorar!”</p>
     ${run.fed ? `<p class="fed-note">Varesa já comeu. Nível atual: ${inventory(all,journal).level}.</p>` : link("#cozinha","Preparar na cozinha")}
@@ -155,11 +215,10 @@ function prize(m, run, all, journal) {
     <details><summary>Conferir o teste</summary>${feedback(campaignItems(m,run,true,run.tries-1),run.lastFinal,false)}</details>${writtenFeedback(m,run)}
     </section>`;
 }
-const actHeadings = ["Compreender", "Aplicar", "Consolidar", "Demonstrar"];
+const actHeadings = actNames;
 const actDescriptions = [
   "Leia as ideias principais e os exemplos resolvidos.",
   "Resolva uma questão de cada vez. O material fica disponível para consulta.",
-  "Reveja suas respostas antes de avançar para o teste.",
   "Resolva o teste sem consultar o material. A correção aparece no final.",
 ];
 function acceptPage(m, all, journal) {
@@ -169,7 +228,7 @@ function acceptPage(m, all, journal) {
   return `<section class="act-paper mission-accept"><p class="event-label">${e(m.subject.name)} · Missão disponível</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1>
     ${concepts.length ? `<p>${concepts.map(e).join(" · ")}</p>` : ""}
     ${steps(m, -1)}
-    ${button(m.key,"diagnose","Aceitar e iniciar diagnóstico")}
+    ${button(m.key,"accept","Aceitar missão")}
     <details class="fold reward-details" open><summary>Recompensas da missão</summary><div class="reward-preview">
       <div>${dishIcon(loot.dish[0],m.key)}<strong>${e(loot.dish[1])}</strong></div>
       <div><span aria-hidden="true">✦</span><strong>${e(loot.item)}</strong></div>
@@ -182,33 +241,21 @@ function actCover(m, phase) {
     <h1 ${shared(m.key)}>${e(m.topic.title)}</h1><p>${actDescriptions[phase]}</p></div></header>`;
 }
 
-function immediateFeedback(m,run) {
-  const i=run.practice.length-1, a=run.practice[i], q=questions(m,false)[i];
-  return `<section class="act-paper immediate-feedback"><p class="event-label">${a.ok ? "Resposta correta" : "Vamos revisar"} · Questão ${i+1}</p>
-  <h2 data-phase-focus tabindex="-1">${a.ok ? "Muito bem!" : "Entenda a resposta"}</h2><h3 data-shared="prompt-${e(m.key)}-1-${i}">${e(q.prompt)}</h3>
-  <dl class="answer-comparison"><div><dt>Sua resposta</dt><dd>${e(a.value)}</dd></div><div><dt>Resposta esperada</dt><dd>${e(q.answer)}</dd></div></dl>
-  <h3>Resolução</h3>${explanation(q.solution)}${a.ok ? "" : consultation(m, true)}${button(m.key,"feedback",run.phase===2?"Avançar para revisão":"Próxima questão")}</section>`;
-}
 export function missionPage(m, all, journal) {
-  const run = runFor(journal,m.key);
-  const accepted = Boolean(journal.campaign?.[m.key]);
-  const diagnostic = run.flow && run.phase === 0 && !run.diagnostic;
-  const reading = accepted && run.phase === 0 && !diagnostic;
-  const phase = run.pendingFeedback ? 1 : run.phase;
-  const body = !accepted ? acceptPage(m, all, journal) :
-    run.pendingFeedback ? immediateFeedback(m, run) :
-    reading ? bookView(m.subject, m.topic, {
-      controls: button(m.key,"read","Praticar"), act: "Ato I · Compreender",
-      lead: run.diagnostic ? `<details class="diagnostic-feedback"${run.diagnostic.ok ? "" : " open"}><summary>${run.diagnostic.ok ? "Pré-requisito demonstrado" : "Ponto de partida para a leitura"}</summary>${feedback([learningBank(m.key).diagnostic], [run.diagnostic], false)}</details>` : "",
-    }) :
-    phase === 2 && (!run.flow || run.resultPending || run.consolidation.some(item => item.ok) || run.consolidation.length === 2) ? review(m, run) :
-    phase === 4 ? prize(m, run, all, journal) : exercise(m, run);
-  const scene = accepted ? m.key + "-" + (diagnostic ? "diagnostic" : phase) : "";
+  const run = modernRunFor(journal, m.key);
+  const phase = visibleAct(run);
+  const reading = run.accepted && run.phase === 0;
+  const body = run.phase === 4 ? prize(m, run, all, journal) :
+    !run.accepted ? acceptPage(m, all, journal) :
+    reading ? bookView(m.subject, m.topic, { controls: button(m.key, "read", "Praticar"), act: "Ato I · Compreender" }) :
+    run.phase === 2 ? assessmentCover(m, run) : exercise(m, run, questionsForMission(m), journal.attempts?.filter(item => item.skill === m.key));
+  const scene = run.accepted || run.phase === 4 ? m.key + "-" + phase : "";
   return `<div class="event-mission"${scene ? ` data-act-scene="${e(scene)}"` : ""}><div class="mission-toolbar"><a class="text-link back-link" href="#missoes">${bootstrapIcon("arrow-left")} Missões</a>
-    ${accepted ? `<span class="mission-state" data-state="${phase === 4 ? "complete" : "active"}">${phase === 4 ? "Concluída" : phase + " de 4 atos concluídos"}</span>` : ""}</div>
-    ${accepted && !reading ? `<div class="mission-progress">${steps(m, phase)}</div>
-      ${diagnostic ? `<header class="act-cover"><h1 ${shared(m.key)}>${e(m.topic.title)}</h1></header>` : phase < 4 ? actCover(m, phase) : `<header class="act-cover"><div><p class="event-label">Missão concluída</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1></div></header>`}` : ""}${body}</div>`;
+    ${scene ? `<span class="mission-state" data-state="${phase === 3 ? "complete" : "active"}">${phase === 3 ? "Concluída" : phase + " de 3 atos concluídos"}</span>` : ""}</div>
+    ${scene && !reading ? `<div class="mission-progress">${steps(m, phase)}</div>
+      ${phase < 3 ? actCover(m, phase) : `<header class="act-cover"><div><p class="event-label">Missão concluída</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1></div></header>`}` : ""}${body}</div>`;
 }
+
 export function kitchen(all, journal, meal) {
   const bag = inventory(all, journal);
   const { stock, next } = materialInventory(all, journal, bag);

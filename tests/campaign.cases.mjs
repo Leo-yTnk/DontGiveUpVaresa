@@ -142,7 +142,7 @@ test("começa a missão sem confirmação intermediária e bloqueia respostas du
   assert.equal(applyMove(run, mission, "read"), true);
   answer(run, mission, questions(mission, false)[0]);
   assert.equal(applyMove(run, mission, "answer", questions(mission, false)[1].answer), false);
-  assert.match(missionStatus({ phase: 2, pendingFeedback: true }), /Ato II · Prática/);
+  assert.match(missionStatus({ phase: 2, pendingFeedback: true }), /Ato II · Praticar/);
   assert.equal(applyMove(blankRun(), mission, "study"), true);
 });
 

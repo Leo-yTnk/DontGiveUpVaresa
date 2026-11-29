@@ -1,17 +1,16 @@
 import { safeText as e } from "./core.mjs";
-import { actNames, inventory, numerals, runFor, score } from "./campaign.mjs?v=5.2.3";
+import { actNames, inventory, numerals, runFor, visibleAct, score, questionsForMission } from "./campaign.mjs?v=5.3.0";
 import { dailyPlan, dueReviews, marksFor, preparation, recommend, studyDay, track, upcoming } from "./learning.mjs?v=5.2.3";
 import { skillEvidence } from "./mastery.mjs?v=5.2.3";
-import { formatMark, shortDate, timeLabel, recoveryReport, recoveryResults, recoverySchedule } from "./recovery.mjs?v=5.3.0-draft.1";
+import { formatMark, shortDate, timeLabel, recoveryReport, recoveryResults, recoverySchedule } from "./recovery.mjs?v=5.3.0";
 import { bootstrapIcon, heading, progressMeter, row, subjectIcon } from "./ui.mjs?v=5.2.2";
 
 export const missionLink = mission => "#missoes/" + mission.key;
 
 export function missionStatus(run) {
   if (!run) return "Disponível";
-  if (run.flow && !run.diagnostic) return "Prólogo · Diagnóstico";
   if (run.phase === 4) return "Concluída";
-  const phase = run.pendingFeedback ? 1 : run.phase;
+  const phase = run.pendingFeedback ? 1 : visibleAct(run);
   return "Ato " + numerals[phase] + " · " + actNames[phase];
 }
 
@@ -136,14 +135,15 @@ export function journey(all, journal, subjects, profile, now = new Date(), sched
 
 export function progressPage(all, journal, subjects, profile) {
   const { won, level, stocked } = inventory(all, journal);
-  const practice = all.flatMap(mission => runFor(journal, mission.key).practice);
+  const practice = all.flatMap(mission => [...(runFor(journal, mission.key).previous?.practice ?? []), ...runFor(journal, mission.key).practice]);
   const tests = all.flatMap(mission => {
     const run = runFor(journal, mission.key);
+    const lastFinal = run.lastFinal.length ? run.lastFinal : run.previous?.lastFinal ?? [];
     const results = run.results ?? [];
     const previous = run.tries - results.length;
     return [
-      ...(previous > 0 && !results.length && run.lastFinal.length ? [row(mission.topic.title,
-        "Tentativa " + run.tries + " · " + score(run.lastFinal) + " de " + run.lastFinal.length + " acertos")] : []),
+      ...(previous > 0 && !results.length && lastFinal.length ? [row(mission.topic.title,
+        "Tentativa " + run.tries + " · " + score(lastFinal) + " de " + lastFinal.length + " acertos")] : []),
       ...results.map(({ correct, total, date }, i) => row(mission.topic.title,
         (date ? shortDate(date) + " · " : "") + "Tentativa " + (previous + i + 1) + " · " + correct + " de " + total + " acertos")),
     ];
@@ -172,7 +172,8 @@ export function progressPage(all, journal, subjects, profile) {
         return `<details class="fold"><summary>${e(subject.name)} · ${e(topic.title)} — ${e(evidence.label)}</summary>
           <p>${evidence.correct} de ${evidence.independent} acertos independentes${evidence.due ? " · Revisão em " + shortDate(evidence.due) : ""}</p>
           ${errors.size ? `<ul>${[...errors].map(([qid, count]) => {
-            const q = topic.questions.find(item => item.key === qid);
+            const mission = all.find(item => item.key === topic.key);
+            const q = topic.questions.find(item => item.key === qid) ?? (mission && questionsForMission(mission).find(item => item.id === qid));
             const label = q?.prompt ?? qid.slice(qid.indexOf("-", topic.key.length + 1) + 1);
             return `<li>${e(label)} · ${count} ${count === 1 ? "erro" : "erros"}${q?.solution ? `<p>${e(q.solution)}</p>` : ""}</li>`;
           }).join("")}</ul>` : "<p>Sem erros registrados.</p>"}

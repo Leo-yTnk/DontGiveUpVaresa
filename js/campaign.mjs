@@ -1,10 +1,11 @@
 import { acts } from "../data/atos.mjs";
 import { correct } from "./learning.mjs?v=5.2.3";
 import { learningBank } from "./mastery.mjs?v=5.2.3";
+import { exercisePool, activeExercise, assessmentItems, moveMission, validateModernRun, newMissionRun } from "./mission-practice.mjs?v=5.3.0";
 import { notebookLesson } from "./notebook.mjs?v=5.2.3";
 
-export const actNames = ["Leitura", "Prática", "Revisão", "Teste final"];
-export const numerals = ["I", "II", "III", "IV"];
+export const actNames = ["Compreender", "Praticar", "Dominar"];
+export const numerals = ["I", "II", "III"];
 const dishes = [
   ["🥧", "Torta de legumes"], ["🍲", "Caldo de abóbora"], ["🥞", "Panquecas de frutas"],
   ["🍛", "Arroz de especiarias"], ["🥗", "Salada da colheita"], ["🍮", "Flã de baunilha"],
@@ -26,6 +27,17 @@ export function missions(subjects) {
 
 export const blankRun = () => ({ phase: 0, practice: [], final: [], lastFinal: [], tries: 0, fed: false });
 export const runFor = (journal, key) => journal.campaign?.[key] ?? blankRun();
+export const modernRunFor = (journal, key) => newMissionRun(journal.campaign?.[key]);
+export const visibleAct = run => run.phase === 4 ? 3 : run.phase === 0 ? 0 : run.phase === 1 ? 1 : 2;
+const pools = new WeakMap();
+export function questionsForMission(mission) {
+  if (!pools.has(mission)) {
+    const bank = learningBank(mission.key);
+    pools.set(mission, exercisePool(mission, questions(mission, false),
+      [...questions(mission, true), bank.assessment], [bank.diagnostic, bank.review, bank.retention]));
+  }
+  return pools.get(mission);
+}
 export const passMark = total => Math.ceil(total * 2 / 3);
 export const score = (answers) => answers.filter(answer => answer.ok).length;
 
@@ -45,7 +57,8 @@ export function questions(mission, final, round = 0) {
   });
 }
 
-export function campaignQuestion(mission, run) {
+export function campaignQuestion(mission, run, history) {
+  if (run.flow === 3) return activeExercise(questionsForMission(mission), mission, run, history);
   const bank = learningBank(mission.key);
   if (run.flow && run.phase === 0 && !run.diagnostic) return bank.diagnostic;
   if (run.phase === 1) return questions(mission, false)[run.practice.length];
@@ -56,6 +69,10 @@ export function campaignQuestion(mission, run) {
 }
 
 export function campaignItems(mission, run, final, round = final ? run.tries : 0) {
+  if (run.flow === 3) {
+    const pool = questionsForMission(mission);
+    return final ? assessmentItems(pool, round) : pool.filter(q => q.use === "practice");
+  }
   const items = questions(mission, final, round);
   return final && run.flow ? [...items, learningBank(mission.key).assessment] : items;
 }
@@ -71,10 +88,12 @@ function finishTest(run) {
 }
 
 export function questionStage(run) {
+  if (run.flow === 3) return run.phase === 3 ? "final" : run.errorReview ? "review" : "practice";
   return ["diagnostic", "practice", "consolidation", "final"][run.phase];
 }
 
-export function applyMove(run, mission, action, value = "", assisted = false) {
+export function applyMove(run, mission, action, value = "", assisted = false, history) {
+  if (run.flow === 3) return moveMission(questionsForMission(mission), mission, run, action, value, assisted, passMark, history);
   if (action === "diagnose" && run.phase === 0 && !run.accepted) {
     run.flow = 2;
     run.accepted = true;
@@ -184,6 +203,12 @@ export function validateCampaign(saved, subjects) {
   const byKey = new Map(missions(subjects).map(m => [m.key, m]));
   for (const [key, r] of Object.entries(saved)) {
     const mission = byKey.get(key);
+    if (r?.flow === 3 && mission) {
+      validateModernRun(questionsForMission(mission), r, passMark);
+      if (r.previous?.flow === 3) throw Error("Histórico de missão incompatível.");
+      if (r.previous) validateCampaign({ [key]: r.previous }, subjects);
+      continue;
+    }
     const validSheet = (sheet, final, round) => {
       const items = campaignItems(mission, r, final, round);
       return Array.isArray(sheet) && sheet.length <= items.length &&

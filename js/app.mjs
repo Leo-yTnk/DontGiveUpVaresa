@@ -1,12 +1,13 @@
 import { captureMotion, playActOpening, playDisclosure, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.2.2";
-import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.3.0-draft.1";
-import { missions, inventory, applyMove, runFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.2.3";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.3.0-draft.1";
-import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.3.0-draft.1";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.3.0";
+import { missions, inventory, applyMove, modernRunFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.3.0";
+import { missionBoard, missionPage, kitchen, readMissionAnswer } from "./campaign-view.mjs?v=5.3.0";
+import { gradeExercise } from "./mission-practice.mjs?v=5.3.0";
+import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.3.0";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
-import { recoveryPage, shortDate, timeLabel } from "./recovery.mjs?v=5.3.0-draft.1";
+import { recoveryPage, shortDate, timeLabel } from "./recovery.mjs?v=5.3.0";
 import { bootstrapIcon, btn, heading, progressMeter, explanation, subjectIcon } from "./ui.mjs?v=5.2.2";
 import {
   catalog, correct, dailyPlan, emptyJournal, isObjective, marks,
@@ -312,7 +313,7 @@ function readingView(subject, topic) {
   const href = studyMission ? "#missoes/" + topic.key : hasPractice ? sessionUrl({ sid: subject.id, key: topic.key }) + "/praticar" : topicUrl(subject.id, topic.key);
   const label = existing?.phase === "done" ? hasPractice ? "Praticar de novo" : "Ler de novo" : existing && existing.phase !== "learn" ?
     "Retomar missão" : hasPractice ? "Praticar agora" : "Ir para a missão";
-  const run = studyMission && runFor(journal, studyMission.key);
+  const run = studyMission && modernRunFor(journal, studyMission.key);
   const controls = run?.phase === 0 ?
     `<button type="button" class="button" data-move="study" data-mission="${e(studyMission.key)}">Praticar</button>` :
     action(href, studyMission ? "Retomar missão" : label);
@@ -530,9 +531,10 @@ async function campaignMove(key, action, value = "", assisted = false) {
   const mission = campaign.find(item => item.key === key);
   if (!mission || moving) return;
   const currentRoute = route;
-  const oldRun = runFor(journal, key);
+  const oldRun = modernRunFor(journal, key);
   const run = structuredClone(oldRun);
-  if (!applyMove(run, mission, action, value, assisted)) return;
+  const history = journal.attempts.filter(item => item.skill === key);
+  if (!applyMove(run, mission, action, value, assisted, history)) return;
   moving = true;
   const beforeMeal = action === "feed" ? inventory(campaign, journal) : null;
   const update = async () => {
@@ -541,19 +543,20 @@ async function campaignMove(key, action, value = "", assisted = false) {
     snapshot.campaign[key] = run;
     if (action !== "feed") snapshot.campaignActive = key;
     if (action === "answer") {
-      const answered = campaignQuestion(mission, oldRun);
+      const answered = campaignQuestion(mission, oldRun, history);
       const stage = questionStage(oldRun);
-      if (answered && isObjective(answered)) {
-        const result = correct(answered, value);
-        const qid = answered.key ?? key + "-" + stage + "-" + answered.prompt;
+      if (answered && (oldRun.flow === 3 || isObjective(answered))) {
+        const result = oldRun.flow === 3 ? gradeExercise(answered, value) : correct(answered, value);
+        const qid = answered.id ?? answered.key ?? key + "-" + stage + "-" + answered.prompt;
         const retry = snapshot.attempts.some(item => item.qid === qid);
         recordAttempt(snapshot, { ...answered, key: qid },
           { id: "mission-" + key, sid: mission.subject.id, retries: { [qid]: retry } }, result, currentDay(),
-          { skill: key, stage, difficulty: answered.difficulty ?? (stage === "final" ? 4 : 2), assisted });
+          { skill: key, stage, objective: true, difficulty: answered.difficulty ?? (stage === "final" ? 4 : 2), assisted });
       }
       if (run.tries > oldRun.tries) {
-        const previous = oldRun.results ?? (oldRun.lastFinal.length ? [{
-          correct: score(oldRun.lastFinal), total: oldRun.lastFinal.length,
+        const lastLegacy = oldRun.previous?.lastFinal ?? oldRun.lastFinal;
+        const previous = oldRun.results?.length ? oldRun.results : (lastLegacy.length ? [{
+          correct: score(lastLegacy), total: lastLegacy.length,
         }] : []);
         run.results = [...previous, { correct: score(run.lastFinal), total: run.lastFinal.length, date: currentDay() }];
       }
@@ -649,7 +652,7 @@ view.addEventListener("toggle", (event) => {
     activatedDetails = undefined;
     playDisclosure(event.target);
   }
-  if (event.target.open && event.target.matches(".lesson-hint, .lesson-consult")) {
+  if (event.target.open && event.target.matches(".lesson-consult")) {
     const form = event.target.closest("#act-answer");
     if (form) form.dataset.assisted = "true";
   }
@@ -659,7 +662,9 @@ view.addEventListener("submit", (event) => {
   if (event.target.id === "act-answer") {
     event.preventDefault();
     const form = event.target;
-    campaignMove(form.dataset.mission, "answer", String(new FormData(form).get("answer") ?? "").trim(),
+    const answer = readMissionAnswer(form);
+    if (!answer) { notify("Preencha todas as respostas. Na ordenação, use cada item uma vez."); return; }
+    campaignMove(form.dataset.mission, "answer", answer,
       form.dataset.assisted === "true" || Boolean(form.querySelector("details[open]")));
     return;
   }

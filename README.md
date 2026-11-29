@@ -1,9 +1,9 @@
-# Don’t Give Up, Varesa! · Rascunho da 5.3
+# Don’t Give Up, Varesa! · 5.3.0
 
 Diário de recuperação do 8º ano, com estudos para as provas de 2026.
 
 - **Jornada** reúne o cronograma oficial, a sessão de hoje, o próximo estudo e o acesso à Cozinha. A sessão prioriza as provas próximas e oferece 15, 30, 45 ou 60 minutos.
-- **Missões** organiza os conteúdos por matéria. Missões novas começam pelo diagnóstico e passam por leitura, prática com dicas, consolidação em um caso diferente e avaliação objetiva e discursiva.
+- **Missões** organiza os conteúdos por matéria. Cada missão passa por três atos: Compreender, Praticar e Dominar. A prática reúne exercícios inéditos, feedback e retomada dos erros. A avaliação usa um conjunto reservado.
 - Na Jornada, o cronograma oferece os filtros **Provas** e **Grade completa**. As metas usam a fórmula **12 − média anual**.
 - **Progresso** mostra conclusão de missões, resultados de prática, evidência de aprendizagem, histórico de testes, boletim e acesso à cozinha.
 
@@ -38,4 +38,4 @@ slides: [[
 ]]
 ```
 
-A migração para três atos e a expansão do banco de exercícios ainda estão pendentes nesta versão de desenvolvimento.
+O banco de Matemática, Português e Inglês acrescenta 40 questões por tema. O ato Praticar começa com pelo menos dez questões diferentes nessas matérias e cobre todos os objetivos do tema. Os erros voltam ao final e a aprovação exige pelo menos dois terços na avaliação.

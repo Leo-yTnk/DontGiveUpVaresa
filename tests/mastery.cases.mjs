@@ -14,7 +14,7 @@ test("as missões retomam o diagnóstico, consolidam em outra questão e liberam
     let run = blankRun();
     assert.equal(applyMove(run, m, "diagnose"), true);
     assert.equal(applyMove(run, m, "read"), false);
-    assert.match(missionPage(m, all, { campaign: { [m.key]: run } }), /Prólogo/);
+    assert.doesNotMatch(missionPage(m, all, { campaign: { [m.key]: run } }), /Prólogo/);
     assert.equal(applyMove(run, m, "answer", campaignQuestion(m, run).answer), true);
     run = JSON.parse(JSON.stringify(run));
     assert.equal(run.final.length, 0);
@@ -36,7 +36,7 @@ test("as missões retomam o diagnóstico, consolidam em outra questão e liberam
     for (const q of final) assert.equal(applyMove(run, m, "answer", q.answer), true);
     assert.equal(run.phase, 3);
     validateCampaign({ [m.key]: run }, subjects);
-    assert.match(missionPage(m, all, { campaign: { [m.key]: run } }), /textarea/);
+    assert.match(missionPage(m, all, { campaign: { [m.key]: run } }), /Ato II · Praticar/);
     assert.equal(applyMove(run, m, "answer", "Minha resolução."), true);
     assert.equal(run.phase, 4);
     journal.campaign = { [m.key]: run };
