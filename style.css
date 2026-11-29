@@ -221,7 +221,7 @@ strong[data-shared] { display: inline-block; }
   .world-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
   .world-nav-link {
     flex-direction: column;
-    gap: .2rem;
+    gap: var(--space-1);
     padding: .35rem .125rem;
     min-height: 3.25rem;
     border-radius: var(--radius-control);
