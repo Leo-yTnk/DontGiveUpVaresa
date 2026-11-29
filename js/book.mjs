@@ -75,11 +75,13 @@ export function bookView(subject, topic, { controls, standalone = false, sharedK
   </article>`;
 }
 
-// The original 1672×941 artwork is parsed only once. The reading leaf lives
-// inside its original upper-page group; only its content is replaced.
+// Parse original artwork once; the separate reading layer remains live.
 let persistentBook;
 let bookObserver;
-const desktopBook = matchMedia("(min-width: 760px)");
+// A narrow desktop window remains a two-page book; only small touch screens
+// use the portrait reading layout.
+const mobileBook = matchMedia("(max-width: 759px) and (pointer: coarse)");
+const desktopBook = { get matches(){ return !mobileBook.matches; } };
 
 function paginateBook(book, delta = 0, target = null) {
   const notes=book.querySelector(".book-notes");
@@ -119,51 +121,44 @@ export function turnBookPage(book,delta){
     book.querySelector(".book-notes").animate?.([{opacity:.45},{opacity:1}],{duration:130,easing:"ease-out"});
   }
 }
+// One immutable 1672 × 941 canvas. No axis-specific scale or inverse
+// transform is applied anywhere in the artwork or reading layer.
+function geometry(w,h,mobile) {
+  const scale=mobile?Math.max(w/1672,h/941):Math.min(w/1672,h/941);
+  const x=(w-1672*scale)/2,y=(h-941*scale)/2;
+  const inset=mobile?Math.max(10,w*.045):0;
+  return {scale,x,y,
+    left:mobile?Math.max(inset,x+194*scale):x+194*scale,
+    top:y+145*scale,
+    right:mobile?Math.min(w-inset,x+1468*scale):x+1468*scale,
+    bottom:y+790*scale};
+}
 function fitBook(book) {
   const w=book.clientWidth,h=book.clientHeight;
   if(!w||!h)return;
-  const desktop=desktopBook.matches;
-  const scale=Math.min(w/1672,h/941);
-  const sx=desktop?scale:w/1672,sy=desktop?scale:h/900;
+  const mobile=mobileBook.matches;
+  book.dataset.bookMode=mobile?"portrait":"spread";
+  const g=geometry(w,h,mobile);
   const art=book.querySelector(".book-art");
-  art.style.setProperty("--book-sx",sx);
-  art.style.setProperty("--book-sy",sy);
-  art.style.setProperty("--book-left",(desktop?(w-1672*scale)/2:0)+"px");
-  art.style.setProperty("--book-top",(desktop?(h-941*scale)/2:0)+"px");
-  art.style.setProperty("--book-ix",1/sx);
-  art.style.setProperty("--book-iy",1/sy);
-  art.style.setProperty("--book-ornament-y",Math.min(1,sx/sy));
-  art.style.setProperty("--book-ornament-x",Math.min(1,sy/sx));
-  art.style.setProperty("--book-content-w",(1274*sx)+"px");
-  art.style.setProperty("--book-content-h",((desktop?645:610)*sy)+"px");
+  const leaf=book.querySelector(".book-leaf");
+  art.style.left=g.x+"px";
+  art.style.top=g.y+"px";
+  art.style.transform="scale("+g.scale+")";
+  Object.assign(leaf.style,{left:g.left+"px",top:g.top+"px",
+    width:Math.max(0,g.right-g.left)+"px",height:Math.max(0,g.bottom-g.top)+"px"});
   paginateBook(book);
-}
-function anchorOrnament(node,x,y) {
-  if(!node)return;
-  const wrapper=document.createElement("div");
-  wrapper.className="book-ornament-anchor";
-  wrapper.style.transformOrigin=x+"px "+y+"px";
-  node.before(wrapper);wrapper.append(node);
 }
 function createBook(book,leaf) {
   const tpl=document.createElement("template");
   tpl.innerHTML=originalBookHTML;
   const art=tpl.content.firstElementChild;
   art.classList.add("book-art");
-  art.querySelector("#pagina-superior").append(leaf);
-  // Adapt the vertical paper span without squashing the original individual
-  // ornaments on tall/narrow screens. Every original path and gradient remains.
-  for(const [id,x,y] of [["cartao",1180,113],["medalhao",1180,113],["encaixe-superior",836,100],["encaixe-inferior",836,840],["fecho-superior",1555,310],["fecho-inferior",1555,700],["marcador",1116,813]]) {
-    anchorOrnament(art.querySelector("#"+id),x,y);
-  }
-  const corners=art.querySelector("#ornamentos-pagina")?.children[1];
-  if(corners){
-    [...corners.children].forEach((node,i)=>anchorOrnament(node,i%2?1494:168,i<2?139:782));
-  }
-  book.append(art);
+  // The live reading surface is an overlay, not a child of the scaled
+  // drawing. This removes all nested compensating transformations.
+  book.append(art,leaf);
   bookObserver=new ResizeObserver(()=>fitBook(book));
   bookObserver.observe(book);
-  desktopBook.addEventListener("change",()=>fitBook(book));
+  mobileBook.addEventListener("change",()=>fitBook(book));
   book.addEventListener("toggle",()=>paginateBook(book),true);
   book.addEventListener("focusin",event=>{
     if(event.target.closest(".book-notes"))paginateBook(book,0,event.target);
