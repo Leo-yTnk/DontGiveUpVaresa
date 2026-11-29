@@ -81,7 +81,7 @@ let persistentBook;
 let bookObserver;
 // A narrow desktop window remains a two-page book; only small touch screens
 // use the portrait reading layout.
-const mobileBook = matchMedia("(max-width: 759px) and (pointer: coarse)");
+const mobileBook = globalThis.matchMedia?.("(max-width: 759px) and (pointer: coarse)") ?? { matches:false, addEventListener(){} };
 const desktopBook = { get matches(){ return !mobileBook.matches; } };
 
 function paginateBook(book, delta = 0, target = null) {
