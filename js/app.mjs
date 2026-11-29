@@ -1,6 +1,6 @@
 import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=4.3.0";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.4.2";
-import { bookHref, bookView, renderBookContent } from "./book.mjs?v=4.4.2";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.4.3";
+import { bookHref, bookView, renderBookContent, turnBookPage } from "./book.mjs?v=4.4.3";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
@@ -347,7 +347,7 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
   template.content.querySelector("h1")?.setAttribute("tabindex", "-1");
   update();
   if (!motion.matches && (shouldAnimate || !animate)) {
-    const nodes = view.querySelectorAll(".event-cover,.event-directory,.mission-toolbar,.mission-progress,.act-paper,.book-chapter,.book-spread.is-current .study-card,.book-actions,.event-kitchen > section");
+    const nodes = view.querySelectorAll(".event-cover,.event-directory,.mission-toolbar,.mission-progress,.act-paper,.book-chapter,.book-notes,.book-actions,.event-kitchen > section");
     [...nodes].slice(0,9).forEach((node,i)=>node.animate?.(
       [{opacity:0,transform:"translateY(5px) scale(.985)"},{opacity:1,transform:"none"}],
       {duration:180,delay:i*22,easing:"cubic-bezier(.2,.75,.25,1)",fill:"backwards"}));
@@ -548,17 +548,7 @@ async function campaignMove(key, action, value = "") {
 view.addEventListener("click", (event) => {
   const turn = event.target.closest("[data-book-turn]");
   if (turn) {
-    const book=turn.closest(".field-book"), spreads=[...book.querySelectorAll(".book-spread")];
-    const index=spreads.findIndex(s=>s.classList.contains("is-current"));
-    const next=index+Number(turn.dataset.bookTurn);
-    if(next<0||next>=spreads.length)return;
-    spreads[index].classList.remove("is-current");
-    spreads[next].classList.add("is-current");
-    book.querySelector(".book-scroll").scrollTop=0;
-    book.querySelector("[data-book-position]").textContent=(next+1)+" / "+spreads.length;
-    book.querySelector('[data-book-turn="-1"]').disabled=next===0;
-    book.querySelector('[data-book-turn="1"]').disabled=next===spreads.length-1;
-    if(!motion.matches)spreads[next].animate?.([{opacity:0,transform:"translateX("+Number(turn.dataset.bookTurn)*8+"px)"},{opacity:1,transform:"none"}],{duration:150,easing:"ease-out"});
+    turnBookPage(turn.closest(".field-book"),Number(turn.dataset.bookTurn));
     return;
   }
   const move = event.target.closest("[data-move]");
