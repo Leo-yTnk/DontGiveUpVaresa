@@ -168,22 +168,66 @@ export function missionPage(m, all, journal) {
     ${accepted && !reading ? `<div class="mission-progress">${steps(m, phase)}</div>
       ${phase < 4 ? actCover(m, phase) : `<header class="act-cover"><div><p class="event-label">Missão concluída</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1></div></header>`}` : ""}${body}</div>`;
 }
-export function kitchen(all, journal) {
-  const bag = inventory(all,journal);
-  const {stock,next}=materialInventory(all,journal,bag);
-  return `<div class="event-kitchen"><a class="text-link back-link" href="#progresso">${bootstrapIcon("arrow-left")} Progresso</a><header class="kitchen-heading"><div><p class="event-label">Escoffier</p><h1>Cozinha</h1>
-    <p>Cada prato servido ajuda Varesa a chegar ao nível 90.</p></div>
-    <img class="chef-portrait" src="./assets/genshin/escoffier.png" width="220" height="200" alt="Escoffier" decoding="async"></header>
-    <section class="level-strip" data-shared="kitchen-level"><h2>Varesa · nível ${bag.level}</h2>
-    <progress value="${bag.level}" max="90" aria-label="Nível de Varesa até 90"></progress>
-    <p>${bag.fed} de ${all.length} pratos servidos · ${bag.ascensions} de 6 ascensões</p><img class="dining-portrait" src="./assets/varesa.webp" width="68" height="88" alt="Varesa"></section>
-    <section class="kitchen-section"><h2>Pratos prontos</h2>
-    ${bag.stocked.length ? bag.stocked.map(m=>{const {dish}=reward(m.index);return `<div class="dish-row">${dishIcon(dish[0],m.key)}
-      <span><strong>${e(dish[1])}</strong><small>${e(m.topic.title)}</small></span>${button(m.key,"feed","Servir")}</div>`}).join("") :
-      `<p>${bag.fed === all.length ? "Todos os pratos foram servidos." : "Passe no teste final de uma missão para receber um prato de Escoffier."}</p>${link("#missoes","Ver missões",true)}`}</section>
-    <section class="kitchen-section"><h2>Equipamento e talentos</h2><div class="gear-grid">
-    ${["Artefatos","Arma","Talentos"].map((label,i)=>`<div><h3>${label}</h3>${bag.gear[i].size ?
-       [...bag.gear[i]].map(([name,n])=>`<p>${e(name)} · ${i===2 ? "nível" : "grau"} ${n}</p>`).join("") :
-       '<p>A obter nas missões.</p>'}</div>`).join("")}
-    </div></section><section class="kitchen-section"><h2>Materiais de ascensão</h2>${next?`<p>Próxima ascensão · nível ${next.level}</p><div class="material-grid">${materialCards(next.cost,stock)}</div>`:"<p>Todas as ascensões concluídas!</p>"}<h3>Inventário</h3><div class="material-grid">${materialCards(Object.fromEntries(Object.keys(materials).filter(id=>id!=="escoffier").map(id=>[id,Math.max(0,stock[id]??0)])))||"<p>Os materiais aparecem após a primeira missão aprovada.</p>"}</div><details><summary>Consultar todas as fases de ascensão</summary>${ascensions.map(t=>`<h3>Nível ${t.level}</h3><div class="material-grid">${materialCards(t.cost)}</div>`).join("")}</details></section></div>`;
+export function kitchen(all, journal, meal) {
+  const bag = inventory(all, journal);
+  const { stock, next } = materialInventory(all, journal, bag);
+  const complete = all.length > 0 && bag.fed === all.length;
+  const line = meal ? "Que delícia! Obrigada!" : complete ? "Já provei todos os pratos!" :
+    bag.stocked.length ? "O que temos de gostoso hoje?" : "Volta quando o próximo prato estiver pronto!";
+  const nextLevel = all.length ? 1 + Math.floor(89 * (bag.fed + 1) / all.length) : 1;
+
+  return `<div class="event-kitchen">
+    <a class="text-link back-link" href="#progresso">${bootstrapIcon("arrow-left")} Progresso</a>
+    <header class="kitchen-title"><h1>Cozinha da Escoffier</h1></header>
+    <div class="kitchen-layout">
+      <section class="kitchen-scene${meal ? " kitchen-scene--served" : ""}" aria-labelledby="kitchen-level">
+        <div class="kitchen-stage">
+          <span class="kitchen-lamp" aria-hidden="true"></span>
+          <img class="dining-portrait" src="./assets/genshin/varesa-balcao.webp" width="1120" height="624" alt="" decoding="async">
+          <p class="kitchen-dialogue">${line}</p>
+          <span class="kitchen-serve-target" aria-hidden="true"></span>
+        </div>
+        <div class="kitchen-counter">
+          <div class="kitchen-level" data-shared="kitchen-level">
+            <h2 id="kitchen-level">Varesa <span>Nível ${bag.level}</span></h2>
+            <small>${bag.fed} de ${all.length} pratos servidos</small>
+          </div>
+          <progress value="${bag.level}" max="90" aria-label="Nível de Varesa de 1 a 90"></progress>
+          <p class="kitchen-status">${meal
+            ? `+${meal.gain} ${meal.gain === 1 ? "nível" : "níveis"}${meal.ascended ? " · Ascensão desbloqueada!" : ""}`
+            : complete ? "Nível máximo alcançado!" : `${bag.ascensions} de 6 ascensões concluídas`}</p>
+        </div>
+      </section>
+      <section class="kitchen-menu" aria-labelledby="kitchen-menu-title">
+        <header class="kitchen-menu-heading">
+          <img src="./assets/genshin/escoffier.png" width="56" height="56" alt="" decoding="async">
+          <div><h2 id="kitchen-menu-title" tabindex="-1">Pratos prontos</h2>
+          <p>${bag.stocked.length ? `O próximo prato leva Varesa ao nível ${nextLevel}.` : complete
+            ? "Todos os pratos foram servidos." : "Passe no teste final de uma missão para ganhar um prato."}</p></div>
+        </header>
+        ${bag.stocked.length ? `<ul class="kitchen-dishes">${bag.stocked.map(m => {
+          const { dish } = reward(m.index);
+          return `<li class="kitchen-dish">${dishIcon(dish[0], m.key)}
+            <div class="kitchen-dish-name"><strong>${e(dish[1])}</strong><small>${e(m.topic.title)}</small></div>
+            <button type="button" class="button" data-move="feed" data-mission="${e(m.key)}" aria-label="Servir ${e(dish[1])}">${bootstrapIcon("basket2")} Servir</button>
+          </li>`;
+        }).join("")}</ul>` : complete ? "" : link("#missoes", "Ver missões")}
+      </section>
+    </div>
+    <div class="kitchen-collection">
+      <details class="kitchen-fold"><summary>Equipamento e talentos</summary><div class="gear-grid">
+        ${["Artefatos", "Arma", "Talentos"].map((label, i) => `<div><h3>${label}</h3>${bag.gear[i].size ?
+          [...bag.gear[i]].map(([name, n]) => `<p>${e(name)} · ${i === 2 ? "nível" : "grau"} ${n}</p>`).join("") :
+          "<p>A obter nas missões.</p>"}</div>`).join("")}
+      </div></details>
+      <details class="kitchen-fold"><summary>Materiais de ascensão${next ? ` <small>Próxima · Nível ${next.level}</small>` : ""}</summary>
+        ${next ? `<div class="material-grid">${materialCards(next.cost, stock)}</div>` : "<p>Todas as ascensões concluídas!</p>"}
+        <h3>Inventário</h3><div class="material-grid">${materialCards(Object.fromEntries(Object.keys(materials)
+          .filter(id => id !== "escoffier").map(id => [id, Math.max(0, stock[id] ?? 0)]))) || "<p>Os materiais aparecem após a primeira missão aprovada.</p>"}</div>
+        <details><summary>Todas as fases de ascensão</summary>
+          ${ascensions.map(t => `<h3>Nível ${t.level}</h3><div class="material-grid">${materialCards(t.cost)}</div>`).join("")}
+        </details>
+      </details>
+    </div>
+  </div>`;
 }

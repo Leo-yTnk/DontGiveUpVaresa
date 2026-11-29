@@ -1,7 +1,7 @@
 import { captureMotion, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.1.3";
 import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.1.4";
 import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=5.1.4";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.1.4";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.2.0";
 import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.1.3";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
@@ -322,7 +322,7 @@ function readingView(subject, topic) {
     bookView(subject, topic, { controls });
 }
 
-function render(next, { focus = false, animate = false, scroll } = {}) {
+function render(next, { focus = false, animate = false, scroll, meal } = {}) {
   const subject = next.area === "estudar" && subjectFor(next.id);
   const topic = subject && next.book && subject.topics.find((item) => item.key === next.key);
   const session = subject && next.key && !next.book ? startSession(subject, next) : null;
@@ -337,7 +337,7 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
     case "cronograma": template.innerHTML = heading("Cronograma") +
       recoverySchedule(next.id === "grade" ? "cronograma" : "provas", subjects, profile, journal); break;
     case "progresso": template.innerHTML = progressPage(campaign, journal, subjects, profile); break;
-    case "cozinha": template.innerHTML = kitchen(campaign, journal); break;
+    case "cozinha": template.innerHTML = kitchen(campaign, journal, meal); break;
     case "recuperacoes": template.innerHTML = next.id === "dados" ? deviceData() :
       recoveryPage(next.id, subjects, profile, journal) +
       '<footer class="journal-footer"><a href="#recuperacoes/dados" class="text-link">Dados neste dispositivo</a></footer>'; break;
@@ -501,13 +501,13 @@ async function importData(file) {
 async function serveDish(key) {
   if (motion.matches) return;
   const dish = view.querySelector('[data-shared="dish-' + key + '"]');
-  const portrait = view.querySelector(".dining-portrait");
-  if (!dish || !portrait || !dish.animate) return;
+  const target = view.querySelector(".kitchen-serve-target");
+  if (!dish || !target || !dish.animate) return;
   const from = dish.getBoundingClientRect();
-  const to = portrait.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
   const visible = to.bottom > main.getBoundingClientRect().top && to.top < innerHeight;
   const x = visible ? to.left + to.width / 2 - from.left - from.width / 2 : 0;
-  const y = visible ? to.top + to.height / 3 - from.top - from.height / 2 : -30;
+  const y = visible ? to.top + to.height / 2 - from.top - from.height / 2 : -30;
   const flight = dish.animate([
     { transform: "none", opacity: 1 },
     { transform: `translate(${x * .5}px,${y * .5 - 16}px) scale(.85) rotate(-7deg)`, opacity: 1, offset: .55 },
@@ -524,6 +524,7 @@ async function campaignMove(key, action, value = "") {
   const run = structuredClone(oldRun);
   if (!applyMove(run, mission, action, value)) return;
   moving = true;
+  const beforeMeal = action === "feed" ? inventory(campaign, journal) : null;
   const update = async () => {
     const snapshot = structuredClone(journal);
     snapshot.campaign ??= {};
@@ -555,17 +556,24 @@ async function campaignMove(key, action, value = "") {
   try {
     saveQueue = saveQueue.catch(() => {}).then(update);
     await saveQueue;
-    if (action === "feed" && route === currentRoute) await serveDish(key);
+    const afterMeal = beforeMeal && inventory(campaign, journal);
+    const meal = afterMeal && {
+      gain: afterMeal.level - beforeMeal.level,
+      ascended: afterMeal.ascensions > beforeMeal.ascensions,
+    };
+    if (meal && route === currentRoute) await serveDish(key);
     if (route === currentRoute && action === "study") {
       location.hash = "#missoes/" + key;
+    } else if (route === currentRoute && meal) {
+      render(route, { scroll: "keep", meal });
+      view.querySelector("#kitchen-menu-title")?.focus({ preventScroll: true });
     } else if (route === currentRoute) {
       render(route, { animate: true, focus: true, scroll: 0 });
     } else if (["jornada", "missoes", "progresso", "cozinha"].includes(route.area)) {
       render(route, { scroll: "keep" });
     }
-    if (action === "feed") {
-      notify("Prato servido. Varesa chegou ao nível " + inventory(campaign, journal).level + "!");
-
+    if (meal) {
+      notify(`Prato servido! Varesa chegou ao nível ${afterMeal.level}.${meal.ascended ? " Ascensão desbloqueada!" : ""}`);
     }
   } catch (error) { notify(error.message, true); }
   finally { moving = false; }
