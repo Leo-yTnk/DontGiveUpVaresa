@@ -51,15 +51,22 @@ export function bookView(subject, topic, { controls, standalone = false, sharedK
   if (reference.length) extras.push(studyCard("reference", "Fórmulas e regras",
     `<ul>${reference.map(line => `<li>${e(line)}</li>`).join("")}</ul>`));
   if (topic.example) extras.push(studyCard("example", "Exemplo resolvido", `<p>${e(topic.example)}</p>`));
+  const cards = [...sections,...extras];
+  if (!sections.length) cards.unshift(studyCard("concept","Material de estudo","<p>O resumo ainda está pendente.</p>"));
+  if (topic.question && topic.answer) cards.push(studyCard("example","Verificação de aprendizagem",
+    `<p><strong>${e(topic.question)}</strong></p><details><summary>Conferir explicação</summary><p>${e(topic.answer)}</p></details>`));
+  const check = topic.questions?.find(q=>q.key===topic.key+"-check");
+  if (check?.solution) cards.push(studyCard("reference","Aplicação orientada",`<p><strong>${e(check.prompt)}</strong></p><p>${e(check.solution)}</p>`));
+  const spreads = [];
+  for(let i=0;i<cards.length;i+=2) spreads.push(cards.slice(i,i+2));
   return `<article class="field-book" aria-label="Livro de estudos">
     <div class="book-leaf">
       <header class="book-chapter">
         <p class="book-kicker"><span>${e(subject.name)}</span><span aria-label="Tópico ${page + 1} de ${subject.topics.length}">${page + 1} / ${subject.topics.length}</span></p>
         <h1 data-shared="${e(sharedKey)}">${e(topic.title)}</h1>
       </header>
-      <div class="book-notes">${sections.join("") || "<p>Este tópico tem material de prática. O resumo ainda está pendente.</p>"}
-        ${extras.length ? `<div class="book-extras">${extras.join("")}</div>` : ""}
-      </div>
+      <div class="book-scroll"><div class="book-notes">${spreads.map((spread,i)=>`<div class="book-spread ${i===0?"is-current":""}" data-spread="${i}">${spread.join("")}</div>`).join("")}</div></div>
+      ${spreads.length>1?`<nav class="spread-controls" aria-label="Páginas do livro"><button type="button" data-book-turn="-1" disabled>‹ Anterior</button><span aria-live="polite" data-book-position>1 / ${spreads.length}</span><button type="button" data-book-turn="1">Próxima ›</button></nav>`:""}
       <div class="book-actions">${controls ?? ""}</div>
       ${standalone && (previous || next) ? `<nav class="book-pager" aria-label="Navegar pelos tópicos">
         ${previous ? `<a href="${bookHref(subject, previous)}"><span>Anterior</span>${e(previous.title)}</a>` : ""}

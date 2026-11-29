@@ -40,7 +40,15 @@ export function questions(mission, final, round = 0) {
 }
 
 export function applyMove(run, mission, action, value = "") {
-  if (action === "read" && run.phase === 0) run.phase = 1;
+  if (action === "accept" && run.phase === 0 && !run.accepted) {
+    run.accepted = true;
+    run.startedPhase = -1;
+  } else if (action === "start" && run.phase < 4 && !run.pendingFeedback) {
+    run.accepted = true;
+    run.startedPhase = run.phase;
+  } else if (action === "feedback" && run.pendingFeedback) {
+    run.pendingFeedback = false;
+  } else if (action === "read" && run.phase === 0) run.phase = 1;
   else if (action === "test" && run.phase === 2) {
     run.phase = 3;
     run.final = [];
@@ -52,6 +60,7 @@ export function applyMove(run, mission, action, value = "") {
     const question = items[sheet.length];
     if (!question || !value.trim() || value.length > 100 || (question.options && !question.options.includes(value))) return false;
     sheet.push({ value, ok: correct(question, value) });
+    if (!final && run.accepted) run.pendingFeedback = true;
     if (sheet.length === items.length) {
       if (!final) run.phase = 2;
       else {
