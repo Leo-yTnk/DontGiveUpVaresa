@@ -1,6 +1,6 @@
 import { originalBookHTML } from "./book-art.mjs?v=4.4.2";
 import { safeText as e } from "./core.mjs";
-import { bookGeometry } from "./book-geometry.mjs?v=4.4.5";
+import { bookGeometry } from "./book-geometry.mjs?v=4.4.6";
 
 const chapters = {
   juridico: [
@@ -66,8 +66,14 @@ export function bookView(subject, topic, { controls, standalone = false, sharedK
         <h1 data-shared="${e(sharedKey)}">${e(topic.title)}</h1>
       </header>
       <div class="book-scroll"><div class="book-notes">${blocks.join("")}</div></div>
-      <nav class="spread-controls" aria-label="Páginas do livro"><button type="button" data-book-turn="-1" disabled>‹ Anterior</button><span aria-live="polite" data-book-position>1–2</span><button type="button" data-book-turn="1" disabled>Próxima ›</button></nav>
-      <div class="book-actions">${controls ?? ""}</div>
+      <footer class="book-footer">
+        <nav class="spread-controls" aria-label="Páginas do livro">
+          <button type="button" data-book-turn="-1" aria-label="Página anterior" title="Página anterior" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+          <span class="book-page-status" aria-live="polite" data-book-position>1–2</span>
+          <button type="button" data-book-turn="1" aria-label="Próxima página" title="Próxima página" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </nav>
+        <div class="book-actions">${controls ?? ""}</div>
+      </footer>
       ${standalone && (previous || next) ? `<nav class="book-pager" aria-label="Navegar pelos tópicos">
         ${previous ? `<a href="${bookHref(subject, previous)}"><span>Anterior</span>${e(previous.title)}</a>` : ""}
         ${next ? `<a href="${bookHref(subject, next)}"><span>Próximo</span>${e(next.title)}</a>` : ""}

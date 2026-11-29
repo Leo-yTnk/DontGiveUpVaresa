@@ -1,6 +1,6 @@
 import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=4.3.0";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.4.5";
-import { bookHref, bookView, renderBookContent, turnBookPage } from "./book.mjs?v=4.4.5";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.4.6";
+import { bookHref, bookView, renderBookContent, turnBookPage } from "./book.mjs?v=4.4.6";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";

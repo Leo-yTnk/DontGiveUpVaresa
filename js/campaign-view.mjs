@@ -1,7 +1,7 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=4.4.0";
 import { explanation, progressMeter } from "./ui.mjs?v=4.2.0";
 import { safeText as e } from "./core.mjs";
-import { bookView } from "./book.mjs?v=4.4.5";
+import { bookView } from "./book.mjs?v=4.4.6";
 import { actNames, numerals, questions, runFor, reward, inventory, passMark, score } from "./campaign.mjs?v=4.3.0";
 
 const href = m => "#missoes/" + m.key;
@@ -145,7 +145,7 @@ export function missionPage(m, all, journal) {
   const body = !accepted ? acceptPage(m,all,journal) :
     run.pendingFeedback ? immediateFeedback(m,run) :
     cover ? actCover(m,run) :
-    run.phase===0 ? bookView(m.subject,m.topic,{ sharedKey: "mission-"+m.key, controls: button(m.key,"read","Concluir leitura e praticar") }) :
+    run.phase===0 ? bookView(m.subject,m.topic,{ sharedKey: "mission-"+m.key, controls: button(m.key,"read","Praticar") }) :
     run.phase===2 ? review(m,run) : run.phase===4 ? prize(m,run,all,journal) : exercise(m,run);
   return `<div class="event-mission"><div class="mission-toolbar"><a class="event-textlink" href="#missoes">‹ Missões</a>
     <span class="mission-state" data-state="${run.phase===4?"complete":accepted?"active":"available"}">${accepted ? status(run) : "Aguardando aceite"}</span></div>
