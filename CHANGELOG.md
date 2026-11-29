@@ -1,0 +1,13 @@
+# Changelog
+
+## 5.2.0 · Learning & Immersion
+
+| Antes | Nesta atualização |
+| --- | --- |
+| A missão começava pela leitura. | Missões novas começam por um diagnóstico de pré-requisito e retornam ao livro com uma orientação. |
+| A revisão mostrava os gabaritos da prática. | A consolidação exige acertar uma questão equivalente. O teste acrescenta aplicação inédita e uma questão escrita com rubrica. |
+| A evidência usava acertos recentes. | O caderno registra acertos independentes, erros recorrentes e evidência posterior de retenção. |
+| A Jornada indicava uma missão. | Revisões vencidas aparecem na Jornada, com plano de 15, 30, 45 ou 60 minutos. |
+| A cozinha servia o prato ganho. | Cada missão aprovada libera os ingredientes de uma receita, com seleção, preparo, reação e coleção. |
+
+Foram adicionadas cinco atividades por tema em 17 temas, totalizando 85 novos enunciados. Os 17 temas receberam um aprofundamento com uma justificativa ou exemplo adicional. A estrutura HTML do livro, os resultados antigos e as recompensas já recebidas foram preservados.

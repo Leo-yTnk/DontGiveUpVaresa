@@ -185,12 +185,7 @@
 .fed-note { color: var(--positive); }
 .reward-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .reward-preview > div { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); }
-.event-kitchen {
-  --kitchen-ink: #3b2a21;
-  --kitchen-green: #205747;
-  width: min(100%, 62rem);
-  color: var(--kitchen-ink);
-}
+.event-kitchen { --kitchen-ink: #3b2a21; --kitchen-green: #205747; color: var(--kitchen-ink); }
 .kitchen-title { margin-block: var(--space-2) var(--space-4); }
 .kitchen-layout {
   display: grid;
@@ -209,8 +204,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  aspect-ratio: 1.65;
-  min-height: 17.5rem;
+  min-height: clamp(15rem, 35vw, 24rem);
   background:
     radial-gradient(ellipse at 52% 0%, #fff0baef, transparent 67%),
     repeating-linear-gradient(90deg, #fff0 0 3.95rem, #88533225 4rem 4.06rem),
@@ -319,8 +313,8 @@
 
 @media (max-width: 760px) {
   .kitchen-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-  .kitchen-stage { aspect-ratio: auto; min-height: clamp(15.5rem, 58vw, 23rem); }
-  .kitchen-stage .dining-portrait { width: clamp(29rem, 108%, 41rem); }
+  .kitchen-stage { min-height: clamp(15.5rem, 58vw, 23rem); }
+  .kitchen-stage .dining-portrait { width: clamp(29rem, 108%, 45rem); }
 }
 @media (max-width: 380px) {
   .kitchen-menu { padding: var(--space-3); }
@@ -374,3 +368,24 @@
   .act-diamond { width: .875rem; }
   .reward-preview > div { flex-direction: column; align-items: start; }
 }
+.act-response, .kitchen-recipe { display: grid; gap: var(--space-2); }
+.act-response :is(input, textarea) {
+  width: 100%;
+  padding: var(--space-3);
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.lesson-hint summary, .diagnostic-feedback summary, .recipe-card summary { cursor: pointer; }
+.lesson-hint, .diagnostic-feedback { padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-control); }
+.diagnostic-feedback { margin-block-end: var(--space-2); }
+.diagnostic-feedback .correction { padding-block: var(--space-2); }
+.written-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.journey-plan { padding: var(--space-4) 0; }
+.journey-plan select { min-height: 44px; padding: 0 var(--space-2); font: inherit; }
+.journey-plan li { padding-block: .35rem; }
+.kitchen-recipe { padding: var(--space-3); }
+.kitchen-recipe fieldset { min-width: 0; }
+.kitchen-recipe .button { justify-self: start; }

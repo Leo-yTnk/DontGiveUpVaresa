@@ -1,17 +1,17 @@
 import { captureMotion, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.1.3";
-import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.1.4";
-import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=5.1.4";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.2.0";
-import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.1.3";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.2.0";
+import { missions, inventory, applyMove, runFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.2.0";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.2.0-learning";
+import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.2.0";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
-import { recoveryPage, recoverySchedule, shortDate, timeLabel } from "./recovery.mjs?v=5.1.4";
+import { recoveryPage, recoverySchedule, shortDate, timeLabel } from "./recovery.mjs?v=5.2.0";
 import { bootstrapIcon, btn, heading, progressMeter, explanation } from "./ui.mjs?v=5.1.2";
 import {
   catalog, correct, dailyPlan, emptyJournal, isObjective, marks,
   nextReviewDate, preparation, questProgress, questionsForRecall, recordAttempt, reviewItems, studyDay, track,
-} from "./learning.mjs?v=5.1.4";
+} from "./learning.mjs?v=5.2.0";
 import { materials } from "../data/materiais-2026.mjs";
 
 const main = document.querySelector("main");
@@ -108,7 +108,7 @@ function startSession(subject, { key, restart, recall, practice }) {
   const topic = subject.topics.find((item) => item.key === key);
   const mode = topic ? recall ? "recall" : "lesson" : key === "revisao-" + subject.id ? "review" : key === "simulado-" + subject.id ? "exam" : "";
   if (!mode) return null;
-  const questions = mode === "lesson" ? topic.questions.filter((question) => !question.challenge && question.key !== key + "-apply") :
+  const questions = mode === "lesson" ? topic.questions.filter((question) => !question.challenge && !question.stage && question.key !== key + "-apply") :
     mode === "recall" ? questionsForRecall(journal, topic, profile) :
     mode === "review" ? reviewItems(journal, subject, profile) : examQuestions(subject);
   if (mode !== "lesson" && !questions.length) return previous ?? null;
@@ -400,7 +400,9 @@ function respond(session, question, result) {
   session.first[question.key] ??= result;
   session.firstAnswers[question.key] ??= session.answers[question.key];
   session.results[question.key] = result;
-  recordAttempt(journal, question, session, result);
+  recordAttempt(journal, question, session, result, currentDay(), session.mode === "recall" ? {
+    skill: question.skill ?? session.key, difficulty: question.difficulty ?? 2, stage: "retention",
+  } : undefined);
 }
 
 function advance(session) {
@@ -435,6 +437,7 @@ function exportData() {
 function validateJournal(value, importedProfile) {
   if (value?.version !== 1 || !value.sessions || Array.isArray(value.sessions) ||
       !Array.isArray(value.completed) || !Array.isArray(value.attempts)) throw Error("Backup de estudo incompatível.");
+  if (value.studyMinutes !== undefined && ![15, 30, 45, 60].includes(value.studyMinutes)) throw Error("Tempo de estudo incompatível.");
   const importedSubjects = catalog(importedProfile, { includeAll: true });
   validateCampaign(value.campaign, importedSubjects);
   const byId = new Map(importedSubjects.map((subject) => [subject.id, subject]));
@@ -516,13 +519,13 @@ async function serveDish(key) {
   await flight.finished.catch(() => {});
 }
 
-async function campaignMove(key, action, value = "") {
+async function campaignMove(key, action, value = "", assisted = false) {
   const mission = campaign.find(item => item.key === key);
   if (!mission || moving) return;
   const currentRoute = route;
   const oldRun = runFor(journal, key);
   const run = structuredClone(oldRun);
-  if (!applyMove(run, mission, action, value)) return;
+  if (!applyMove(run, mission, action, value, assisted)) return;
   moving = true;
   const beforeMeal = action === "feed" ? inventory(campaign, journal) : null;
   const update = async () => {
@@ -531,11 +534,16 @@ async function campaignMove(key, action, value = "") {
     snapshot.campaign[key] = run;
     if (action !== "feed") snapshot.campaignActive = key;
     if (action === "answer") {
-      const final = oldRun.phase === 3;
-      const sheet = final ? run.final : run.practice;
-      const answered = actQuestions(mission, final, final ? oldRun.tries : 0)[sheet.length - 1];
-      recordAttempt(snapshot, { ...answered, key: answered.key ?? key + (final ? "-test-" : "-practice-") + answered.prompt },
-        { id: "mission-" + key, sid: mission.subject.id, retries: {} }, sheet.at(-1).ok);
+      const answered = campaignQuestion(mission, oldRun);
+      const stage = questionStage(oldRun);
+      if (answered && isObjective(answered)) {
+        const result = correct(answered, value);
+        const qid = answered.key ?? key + "-" + stage + "-" + answered.prompt;
+        const retry = snapshot.attempts.some(item => item.qid === qid);
+        recordAttempt(snapshot, { ...answered, key: qid },
+          { id: "mission-" + key, sid: mission.subject.id, retries: { [qid]: retry } }, result, currentDay(),
+          { skill: key, stage, difficulty: answered.difficulty ?? (stage === "final" ? 4 : 2), assisted });
+      }
       if (run.tries > oldRun.tries) {
         const previous = oldRun.results ?? (oldRun.lastFinal.length ? [{
           correct: score(oldRun.lastFinal), total: oldRun.lastFinal.length,
@@ -549,7 +557,7 @@ async function campaignMove(key, action, value = "") {
     journal.campaign = snapshot.campaign;
     journal.campaignActive = snapshot.campaignActive;
     if (action === "answer") {
-      journal.attempts.push(snapshot.attempts.at(-1));
+      if (snapshot.attempts.length > journal.attempts.length) journal.attempts.push(snapshot.attempts.at(-1));
       if (run.phase === 4) journal.completed.push(snapshot.completed.at(-1));
     }
   };
@@ -617,13 +625,33 @@ view.addEventListener("change", (event) => {
   if (event.target.id === "import-data") {
     importData(event.target.files[0]).catch((error) => notify(error.message));
   }
+  if (event.target.id === "study-duration" && [15, 30, 45, 60].includes(Number(event.target.value))) {
+    journal.studyMinutes = Number(event.target.value);
+    persist();
+    const scroll = main.scrollTop;
+    render(route, { scroll });
+    view.querySelector("#study-duration")?.focus({ preventScroll: true });
+  }
 });
+
+view.addEventListener("toggle", (event) => {
+  if (event.target.open && event.target.matches(".lesson-hint, .lesson-consult")) {
+    const form = event.target.closest("#act-answer");
+    if (form) form.dataset.assisted = "true";
+  }
+}, true);
 
 view.addEventListener("submit", (event) => {
   if (event.target.id === "act-answer") {
     event.preventDefault();
     const form = event.target;
-    campaignMove(form.dataset.mission, "answer", String(new FormData(form).get("answer") ?? "").trim());
+    campaignMove(form.dataset.mission, "answer", String(new FormData(form).get("answer") ?? "").trim(),
+      form.dataset.assisted === "true" || Boolean(form.querySelector("details[open]")));
+    return;
+  }
+  if (event.target.matches(".kitchen-recipe")) {
+    event.preventDefault();
+    campaignMove(event.target.dataset.mission, "feed");
     return;
   }
   if (event.target.id !== "practice") return;

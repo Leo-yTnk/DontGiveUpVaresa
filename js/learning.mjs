@@ -3,6 +3,7 @@ import { annual, grade } from "./core.mjs";
 import { disciplines, recoveryMarks, schoolEvents, schoolSubject } from "../data/recuperacao-2026.mjs";
 import { studyGuides } from "../data/resumos-2026.mjs";
 import { examples, practice, transfer } from "../data/pratica-2026.mjs?v=3.0.0";
+import { learningBank, reviewSchedule, skillEvidence } from "./mastery.mjs";
 
 export const timeZone = "America/Sao_Paulo";
 const dateFormat = new Intl.DateTimeFormat("sv-SE", { timeZone });
@@ -30,6 +31,7 @@ export function catalog(profile, { includeAll = false } = {}) {
       const [challenge, values, explanation] = transfer[id][index];
       const alternatives = Array.isArray(values);
       const rotation = (shift + 1) % options.length;
+      const bank = learningBank(key);
       return {
         ...section, key, example: examples[id][index], important: id === "economia" && index === 2,
         questions: [
@@ -42,6 +44,7 @@ export function catalog(profile, { includeAll = false } = {}) {
             return { ...question, key: key + "-challenge-" + (i + 1), challenge: true,
               ...(question.options ? { options: [...question.options.slice(offset), ...question.options.slice(0, offset)] } : {}) };
           }),
+          ...(bank ? [bank.review, bank.retention] : []),
         ],
       };
     });
@@ -85,10 +88,11 @@ export function marksFor(subject, profile) {
   return grade({ official, rf: subject.official?.rf }, profile?.prefs);
 }
 
-export const isObjective = (question) => Boolean(question.options || question.numeric);
+export const isObjective = (question) => Boolean(question.options || question.numeric || question.short);
 
 export function correct(question, answer) {
   if (question.options) return answer === question.answer;
+  if (question.short) return norm(answer).replace(/[.!?]+$/, "") === norm(question.answer);
   if (!question.numeric) return null;
   const decimal = (value) => /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value.trim());
   return decimal(answer) && Number(answer.replace(",", ".")) === Number(question.answer.replace(",", "."));
@@ -101,24 +105,40 @@ export function track(journal, topic, profile) {
     const question = oldKeys.get(attempt.qid);
     return question ? [{ ...attempt, qid: question.key, objective: isObjective(question) }] : [];
   });
-  return [...prior, ...journal.attempts.filter((attempt) => questions.has(attempt.qid))];
+  return [...prior, ...journal.attempts.filter((attempt) => questions.has(attempt.qid) || attempt.skill === topic.key)];
+}
+
+export function dueReviews(journal, subjects, profile, now = new Date()) {
+  const day = studyDay(now);
+  return subjects.flatMap(subject => subject.topics.flatMap(topic => {
+    if (!learningBank(topic.key)) return [];
+    const attempts = track(journal, topic, profile);
+    const due = reviewSchedule(attempts, subject.exam?.date);
+    if (!due || due > day) return [];
+    return [{ subject, topic, due }];
+  })).sort((a, b) => a.due.localeCompare(b.due) || a.topic.key.localeCompare(b.topic.key));
 }
 
 export function preparation(journal, subject, profile) {
   const assessed = subject.topics.filter((topic) => topic.questions.some(isObjective));
   if (!assessed.length || assessed.length < subject.topics.length) return "Domínio ainda sem evidência suficiente";
-  const evidence = assessed.map((topic) => track(journal, topic, profile).filter((item) => item.objective && !item.retry));
-  if (evidence.some((attempts) => new Set(attempts.map((item) => item.date)).size < 2))
-    return "Domínio ainda sem evidência suficiente";
-  if (evidence.some((attempts) => attempts.slice(-2).some((item) => !item.ok)))
-    return "Reforçar os tópicos com erros";
-  return "Bom desempenho recente nos tópicos praticados";
+  const tracked = assessed.map(topic => track(journal, topic, profile));
+  if (!tracked.some(items => items.some(item => item.stage))) {
+    const legacy = tracked.map(items => items.filter(item => item.objective && !item.retry));
+    if (legacy.some(items => new Set(items.map(item => item.date)).size < 2)) return "Domínio ainda sem evidência suficiente";
+    return legacy.some(items => items.slice(-2).some(item => !item.ok)) ? "Reforçar os tópicos com erros" :
+      "Bom desempenho recente nos tópicos praticados";
+  }
+  const evidence = tracked.map(items => skillEvidence(items, studyDay(), subject.exam?.date));
+  const mastered = evidence.filter(item => item.label === "Dominado").length;
+  if (!evidence.some(item => item.independent)) return "Domínio ainda sem evidência suficiente";
+  return mastered + " de " + assessed.length + " temas com evidência de domínio";
 }
 
 export function recommend(journal, subjects, profile, now = new Date()) {
   const day = studyDay(now);
   const live = new Set(upcoming(now, new Set(subjects.map(({ id }) => id))).map((exam) => exam.subject));
-  const completedToday = new Set(journal.completed.filter((session) => session.date === day && ["lesson", "recall"].includes(session.mode)).flatMap((session) => session.topics));
+  const completedToday = new Set(journal.completed.filter((session) => session.date === day && ["lesson", "recall", "exam"].includes(session.mode)).flatMap((session) => session.topics));
   const recent = journal.completed.filter((session) => session.date === day).at(-1);
   const candidates = subjects.flatMap((subject) => {
     const pending = subject.topics.filter((topic) => !journal.completed.some((session) => session.topics.includes(topic.key))).length;
@@ -131,7 +151,7 @@ export function recommend(journal, subjects, profile, now = new Date()) {
       const attempts = track(journal, topic, profile);
       const last = attempts.at(-1);
       const latestByQuestion = topic.questions.map((question) => attempts.findLast((item) => item.qid === question.key)).filter(Boolean);
-      const evidence = attempts.filter((item) => item.objective && !item.retry).slice(-4);
+      const evidence = attempts.filter((item) => item.objective && !item.retry && !item.assisted).slice(-4);
       const wrong = evidence.filter((item) => !item.ok).length;
       const overdue = latestByQuestion.map((item) => daysBetween(item.date, day) - (item.ok ? (item.interval ?? 2) : 1));
       const overdueDays = Math.max(-1, ...overdue);
@@ -153,14 +173,14 @@ export function recommend(journal, subjects, profile, now = new Date()) {
 
 export function dailyPlan(journal, subjects, profile, now = new Date()) {
   const day = studyDay(now);
-  const budget = Number(profile?.prefs?.["day" + weekDay(day)] ?? profile?.prefs?.minutes ?? 24);
+  const budget = Number(journal.studyMinutes ?? profile?.prefs?.["day" + weekDay(day)] ?? profile?.prefs?.minutes ?? 24);
   const done = journal.completed.filter((session) => session.date === day);
   const spent = done.reduce((total, session) => total + session.minutes, 0);
   const remaining = Math.max(0, budget - spent);
   const ranked = recommend(journal, subjects, profile, now);
   const plan = [];
   let minutes = remaining;
-  while (minutes >= 4 && ranked.length && plan.length < 3) {
+  while (minutes >= 4 && ranked.length) {
     const different = plan.length ? ranked.findIndex((item) => item.subject.id !== plan.at(-1).subject.id) : 0;
     const [item] = ranked.splice(Math.max(0, different), 1);
     const duration = Math.min(8, minutes);
@@ -170,7 +190,7 @@ export function dailyPlan(journal, subjects, profile, now = new Date()) {
   return { budget, done, spent, plan };
 }
 
-export function recordAttempt(journal, question, session, ok, date = studyDay()) {
+export function recordAttempt(journal, question, session, ok, date = studyDay(), evidence) {
   const previous = journal.attempts.filter((item) => item.qid === question.key).at(-1) ?? question.legacy;
   const sameDay = previous?.date === date;
   const interval = ok ? (sameDay && previous.interval >= 2 ? previous.interval :
@@ -178,6 +198,7 @@ export function recordAttempt(journal, question, session, ok, date = studyDay())
   journal.attempts.push({
     qid: question.key, sid: session.sid, ok, date, interval,
     objective: isObjective(question), retry: Boolean(session.retries[question.key]), session: session.id,
+    ...evidence,
   });
 }
 
@@ -226,6 +247,12 @@ export function nextReviewDate(journal, session) {
 
 export function questionsForRecall(journal, topic, profile, day = studyDay()) {
   const attempts = track(journal, topic, profile);
+  const bank = learningBank(topic.key);
+  if (bank) {
+    const candidates = [bank.retention, bank.review];
+    const last = attempts.findLast(item => candidates.some(question => item.qid === question.key));
+    return [candidates.find(question => question.key !== last?.qid)];
+  }
   const pending = topic.questions.filter((question) => {
     const last = attempts.findLast((attempt) => attempt.qid === question.key);
     return last && (!last.ok || daysBetween(last.date, day) >= (last.interval ?? 2));

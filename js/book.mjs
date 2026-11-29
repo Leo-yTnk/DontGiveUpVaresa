@@ -2,6 +2,7 @@ import { bootstrapIcon } from "./ui.mjs?v=5.1.2";
 import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.0.0";
 import { safeText as e } from "./core.mjs";
 import { bookGeometry, bookSeam, bookStrip } from "./book-geometry.mjs?v=5.1.3";
+import { learningBank } from "./mastery.mjs";
 
 const chapters = {
   juridico: [
@@ -76,16 +77,27 @@ function studyBlocks(subject, topic, includeChecks = true) {
   const { headings = [], reference = [] } = canonical ? chapters[subject.id]?.[page] ?? {} : {};
   const sections = topic.notes.map((note, index) =>
     studySection("concept", topic.noteHeadings?.[index] ?? headings[index] ?? (index ? "Complemento " + index : "Ideia principal"), `<p>${e(note)}</p>`));
+  const bank = learningBank(topic.key);
+  if (includeChecks && bank) {
+    sections.unshift(studySection("reference", "Antes de começar", `<p>${e(bank.prerequisite)}</p>
+      <p>Ao terminar, resolva um caso de ${e(topic.title.toLocaleLowerCase("pt-BR"))} e explique o motivo de cada decisão.</p>`));
+    if (topic.question && topic.answer) sections.splice(Math.ceil(sections.length / 2), 0,
+      studySection("example", "Pare e tente de memória",
+        `<p>${e(topic.question)}</p><details><summary>Conferir explicação</summary><p>${e(topic.answer)}</p></details>`));
+    sections.push(studySection("concept", "Por trás do raciocínio", `<p>${e(bank.extension)}</p>`));
+  }
   const extras = [];
   if (reference.length) extras.push(studySection("reference", "Fórmulas e regras",
     `<ul>${reference.map(line => `<li>${e(line)}</li>`).join("")}</ul>`));
   if (topic.example) extras.push(studySection("example", "Exemplo resolvido", `<p>${e(topic.example)}</p>`));
   const blocks = [...sections, ...extras, ...(editorialResources[topic.key] ?? []).map(editorialBlock)];
   if (!sections.length) blocks.unshift(studySection("concept","Material de estudo","<p>O resumo ainda está pendente.</p>"));
-  if (includeChecks && topic.question && topic.answer) blocks.push(studySection("example","Verificação de aprendizagem",
+  if (includeChecks && !bank && topic.question && topic.answer) blocks.push(studySection("example","Verificação de aprendizagem",
     `<p><strong>${e(topic.question)}</strong></p><details><summary>Conferir explicação</summary><p>${e(topic.answer)}</p></details>`));
   const check = topic.questions?.find(q=>q.key===topic.key+"-check");
   if (includeChecks && check?.solution) blocks.push(studySection("reference","Aplicação orientada",`<p><strong>${e(check.prompt)}</strong></p><p>${e(check.solution)}</p>`));
+  if (includeChecks && bank && (headings.length || reference.length)) blocks.push(studySection("reference", "Síntese",
+    `<ul>${(reference.length ? reference : headings).map(line => `<li>${e(line)}</li>`).join("")}</ul>`));
   return blocks;
 }
 
@@ -98,7 +110,7 @@ export function studyReference(subject, topic) {
   return studyBlocks(subject, topic, false).join("");
 }
 
-export function bookView(subject, topic, { controls, act = "" } = {}) {
+export function bookView(subject, topic, { controls, act = "", lead = "" } = {}) {
   const page = subject.topics.indexOf(topic);
   const previous = subject.topics[page - 1];
   const next = subject.topics[page + 1];
@@ -112,7 +124,7 @@ export function bookView(subject, topic, { controls, act = "" } = {}) {
           <p class="book-kicker"><span>${e(subject.name)}${act ? " · " + e(act) : ""}</span></p>
           <h1 data-shared="topic-${e(topic.key)}">${e(topic.title)}</h1>
         </header>
-        ${studyBlocks(subject, topic).join("")}
+        ${lead}${studyBlocks(subject, topic).join("")}
       </section>
       <footer class="book-footer">
         <nav class="spread-controls" aria-label="Tópicos do livro">

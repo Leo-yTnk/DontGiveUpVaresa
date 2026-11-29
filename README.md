@@ -1,13 +1,13 @@
-# Don’t Give Up, Varesa! · 5.1.3
+# Don’t Give Up, Varesa! · 5.2.0
 
 Diário de recuperação do 8º ano, com estudos para as provas de 2026.
 
-- **Jornada** indica o próximo estudo, a prova mais próxima e a meta de nota.
-- **Missões** organiza os conteúdos por matéria. Cada missão passa por leitura, prática com correção imediata, revisão e teste final.
+- **Jornada** indica revisões vencidas, o próximo estudo e a prova mais próxima. O plano oferece 15, 30, 45 ou 60 minutos.
+- **Missões** organiza os conteúdos por matéria. Missões novas começam pelo diagnóstico e passam por leitura, prática com dicas, consolidação em um caso diferente e avaliação objetiva e discursiva.
 - **Cronograma** reúne as provas e a grade escolar completa. As metas usam a fórmula **12 − média anual**.
 - **Progresso** mostra conclusão de missões, resultados de prática, evidência de aprendizagem, histórico de testes, boletim e acesso à cozinha.
 
-A priorização considera provas próximas, nota mínima, tópicos pendentes, erros, revisões vencidas e pesos conhecidos no edital. A estimativa de aprendizagem considera respostas objetivas em dias diferentes. Resultados de testes do diário e notas oficiais aparecem em seções distintas.
+A priorização considera provas próximas, nota mínima, tópicos pendentes, erros, revisões vencidas e pesos conhecidos no edital. [Regras pedagógicas e estrutura do banco](docs/aprendizagem.md) · [Changelog](CHANGELOG.md).
 
 ## Dados no dispositivo
 

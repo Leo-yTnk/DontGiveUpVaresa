@@ -74,3 +74,5 @@ test("expedições registram o bônus uma única vez por dia e preservam a sequ�
 
 import "./learning.cases.mjs";
 import "./campaign.cases.mjs";
+
+import './mastery.cases.mjs';

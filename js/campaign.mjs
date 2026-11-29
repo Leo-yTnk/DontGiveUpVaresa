@@ -1,5 +1,6 @@
 import { acts } from "../data/atos.mjs";
-import { correct } from "./learning.mjs?v=5.1.4";
+import { correct } from "./learning.mjs?v=5.2.0";
+import { learningBank } from "./mastery.mjs";
 
 export const actNames = ["Leitura", "Prática", "Revisão", "Teste final"];
 export const numerals = ["I", "II", "III", "IV"];
@@ -39,7 +40,78 @@ export function questions(mission, final, round = 0) {
   });
 }
 
-export function applyMove(run, mission, action, value = "") {
+export function campaignQuestion(mission, run) {
+  const bank = learningBank(mission.key);
+  if (run.flow && run.phase === 0 && !run.diagnostic) return bank.diagnostic;
+  if (run.phase === 1) return questions(mission, false)[run.practice.length];
+  if (run.flow && run.phase === 2) return run.consolidation?.length ? bank.retention : bank.review;
+  if (run.phase === 3) {
+    return campaignItems(mission, run, true)[run.final.length] ?? (run.flow ? bank.writing : undefined);
+  }
+}
+
+export function campaignItems(mission, run, final, round = final ? run.tries : 0) {
+  const items = questions(mission, final, round);
+  return final && run.flow ? [...items, learningBank(mission.key).assessment] : items;
+}
+
+function finishTest(run) {
+  run.lastFinal = run.final.slice();
+  run.tries++;
+  run.phase = score(run.final) >= passMark(run.final.length) ? 4 : 2;
+  if (run.flow && run.phase === 2) {
+    run.consolidation = [];
+    run.resultPending = true;
+  }
+}
+
+export function questionStage(run) {
+  return ["diagnostic", "practice", "consolidation", "final"][run.phase];
+}
+
+export function applyMove(run, mission, action, value = "", assisted = false) {
+  if (action === "diagnose" && run.phase === 0 && !run.accepted) {
+    run.flow = 2;
+    run.accepted = true;
+    run.consolidation = [];
+    return true;
+  }
+  if (run.flow === 2) {
+    if (run.resultPending) {
+      if (action !== "review-failure") return false;
+      run.resultPending = false;
+      return true;
+    }
+    const question = campaignQuestion(mission, run);
+    if (action === "read" && !run.diagnostic) return false;
+    if (action === "test" && !run.consolidation.some(item => item.ok)) return false;
+    if (action === "answer" && question && !run.pendingFeedback && (run.phase !== 2 || run.consolidation.length < 2)) {
+      if (!value.trim() || value.length > (question.rubric ? 1600 : 100) ||
+          (question.options && !question.options.includes(value))) return false;
+      const answer = { value, ok: correct(question, value), assisted: Boolean(assisted) && run.phase === 1 };
+      if (run.phase === 0) {
+        run.diagnostic = answer;
+      } else if (run.phase === 1) {
+        run.practice.push(answer);
+        run.pendingFeedback = true;
+        if (run.practice.length === questions(mission, false).length) run.phase = 2;
+      } else if (run.phase === 2) {
+        run.consolidation.push(answer);
+      } else if (question.rubric) {
+        run.writing = value;
+        finishTest(run);
+      } else {
+        run.final.push(answer);
+      }
+      return true;
+    }
+    if (action === "retry-consolidation" && run.phase === 2 && run.consolidation.length === 2 &&
+        !run.consolidation.some(item => item.ok)) {
+      run.consolidation = [];
+      return true;
+    }
+    if (action === "answer") return false;
+  }
   if (action === "study" && run.phase === 0) {
     run.accepted = true;
     run.startedPhase = 1;
@@ -71,9 +143,7 @@ export function applyMove(run, mission, action, value = "") {
     if (sheet.length === items.length) {
       if (!final) run.phase = 2;
       else {
-        run.lastFinal = sheet.slice();
-        run.tries++;
-        run.phase = score(sheet) >= passMark(sheet.length) ? 4 : 2;
+        finishTest(run);
       }
     }
   } else return false;
@@ -105,20 +175,37 @@ export function validateCampaign(saved, subjects) {
   const byKey = new Map(missions(subjects).map(m => [m.key, m]));
   for (const [key, r] of Object.entries(saved)) {
     const mission = byKey.get(key);
-    const validSheet = (sheet, final, round) => Array.isArray(sheet) && sheet.length <= questions(mission, final, round).length &&
-      sheet.every((a,i) => a && typeof a.value === "string" && a.value.length <= 100 &&
-        a.ok === correct(questions(mission, final, round)[i], a.value));
+    const validSheet = (sheet, final, round) => {
+      const items = campaignItems(mission, r, final, round);
+      return Array.isArray(sheet) && sheet.length <= items.length &&
+        sheet.every((a,i) => a && typeof a.value === "string" && a.value.length <= 100 &&
+          a.ok === correct(items[i], a.value) && (a.assisted === undefined || typeof a.assisted === "boolean"));
+    };
     if (!mission || !r || !Number.isInteger(r.phase) || r.phase < 0 || r.phase > 4 ||
       !Number.isSafeInteger(r.tries) || r.tries < 0 || typeof r.fed !== "boolean" ||
       !validSheet(r.practice, false, 0) || !validSheet(r.lastFinal,true, Math.max(0,r.tries-1)) ||
       !validSheet(r.final,true, r.phase === 3 ? r.tries : Math.max(0,r.tries-1)) ||
       (r.phase >= 2 && ![2, 4].includes(r.practice.length)) || (r.phase === 1 && r.practice.length >= 4) ||
-      (r.phase === 3 && r.final.length >= 6) ||
-      (r.phase === 4 && (![3, 6].includes(r.lastFinal.length) || score(r.lastFinal) < passMark(r.lastFinal.length))) ||
+      (r.phase === 3 && r.final.length >= 6 && r.flow !== 2) ||
+      (r.phase === 4 && (!(r.flow ? [campaignItems(mission, r, true).length] : [3, 6]).includes(r.lastFinal.length) ||
+        score(r.lastFinal) < passMark(r.lastFinal.length))) ||
       (r.results !== undefined && (!Array.isArray(r.results) || r.results.length > r.tries ||
         r.results.some(item => !item || !Number.isInteger(item.correct) || !Number.isInteger(item.total) ||
-          item.total < 1 || item.total > questions(mission, true).length || item.correct < 0 || item.correct > item.total ||
+          item.total < 1 || item.total > campaignItems(mission, r, true).length || item.correct < 0 || item.correct > item.total ||
           (item.date !== undefined && (typeof item.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)))))) ||
       (r.fed && r.phase !== 4)) throw Error("Há um ato incompatível neste backup.");
+    if (r.flow !== undefined) {
+      const bank = learningBank(key);
+      const valid = (item, question) => item && typeof item.value === "string" && item.value.length <= 100 &&
+        item.value.trim() && item.ok === correct(question, item.value);
+      if (r.flow !== 2 || (r.diagnostic ? !valid(r.diagnostic, bank.diagnostic) : r.phase !== 0) ||
+          !Array.isArray(r.consolidation) || r.consolidation.length > 2 ||
+          (r.consolidation.length && r.phase < 2) ||
+          !r.consolidation.every((item, i) => valid(item, i ? bank.retention : bank.review)) ||
+          (r.writing !== undefined && (typeof r.writing !== "string" || r.writing.length > 1600)) ||
+          (r.resultPending !== undefined && typeof r.resultPending !== "boolean") ||
+          (r.resultPending && (r.phase !== 2 || !r.tries || r.consolidation.length)))
+        throw Error("Há dados de aprendizagem incompatíveis neste backup.");
+    }
   }
 }

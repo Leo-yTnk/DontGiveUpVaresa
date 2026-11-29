@@ -1,6 +1,6 @@
 import { breaks, schoolDays } from "../data/recuperacao-2026.mjs";
 import { safeText as e } from "./core.mjs";
-import { examTime, marks, marksFor, preparation, studyDay, upcoming } from "./learning.mjs?v=5.1.4";
+import { examTime, marks, marksFor, preparation, studyDay, upcoming } from "./learning.mjs?v=5.2.0";
 import { heading, row } from "./ui.mjs?v=5.1.2";
 
 export const shortDate = (date) => date.slice(5).split("-").reverse().join("/");
