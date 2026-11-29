@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "assetStatus": "awaiting PNG import; do not precache until files exist",
+  "assets": {
+    "escoffier": {
+      "name": "Escoffier",
+      "filename": "escoffier.png",
+      "rarity": null
+    },
+    "vajrada-lasca": {
+      "name": "Lasca de Ametista Vajrada",
+      "filename": "vajrada-lasca.png",
+      "rarity": 2
+    },
+    "vajrada-fragmento": {
+      "name": "Fragmento de Ametista Vajrada",
+      "filename": "vajrada-fragmento.png",
+      "rarity": 3
+    },
+    "vajrada-pedaco": {
+      "name": "Pedaço de Ametista Vajrada",
+      "filename": "vajrada-pedaco.png",
+      "rarity": 4
+    },
+    "vajrada-gema": {
+      "name": "Gema de Ametista Vajrada",
+      "filename": "vajrada-gema.png",
+      "rarity": 5
+    },
+    "florgema-celeste": {
+      "name": "Florgema Celeste",
+      "filename": "florgema-celeste.png",
+      "rarity": null
+    },
+    "presa-juvenil": {
+      "name": "Presa Juvenil",
+      "filename": "presa-juvenil.png",
+      "rarity": 1
+    },
+    "presa-veterana": {
+      "name": "Presa Veterana",
+      "filename": "presa-veterana.png",
+      "rarity": 2
+    },
+    "presa-tirana": {
+      "name": "Presa Tirana",
+      "filename": "presa-tirana.png",
+      "rarity": 3
+    },
+    "nucleo-estatua-apagado": {
+      "name": "Núcleo da Estátua Apagado",
+      "filename": "nucleo-estatua-apagado.png",
+      "rarity": 4
+    },
+    "mora": {
+      "name": "Mora",
+      "filename": "mora.png",
+      "rarity": null
+    }
+  },
+  "ascensions": [
+    {
+      "level": 20,
+      "cost": {
+        "mora": 20000,
+        "vajrada-lasca": 1,
+        "presa-juvenil": 3,
+        "florgema-celeste": 3,
+        "nucleo-estatua-apagado": 0
+      }
+    },
+    {
+      "level": 40,
+      "cost": {
+        "mora": 40000,
+        "vajrada-fragmento": 3,
+        "presa-juvenil": 15,
+        "florgema-celeste": 10,
+        "nucleo-estatua-apagado": 2
+      }
+    },
+    {
+      "level": 50,
+      "cost": {
+        "mora": 60000,
+        "vajrada-fragmento": 6,
+        "presa-veterana": 12,
+        "florgema-celeste": 20,
+        "nucleo-estatua-apagado": 4
+      }
+    },
+    {
+      "level": 60,
+      "cost": {
+        "mora": 80000,
+        "vajrada-pedaco": 3,
+        "presa-veterana": 18,
+        "florgema-celeste": 30,
+        "nucleo-estatua-apagado": 8
+      }
+    },
+    {
+      "level": 70,
+      "cost": {
+        "mora": 100000,
+        "vajrada-pedaco": 6,
+        "presa-tirana": 12,
+        "florgema-celeste": 45,
+        "nucleo-estatua-apagado": 12
+      }
+    },
+    {
+      "level": 80,
+      "cost": {
+        "mora": 120000,
+        "vajrada-gema": 6,
+        "presa-tirana": 24,
+        "florgema-celeste": 60,
+        "nucleo-estatua-apagado": 20
+      }
+    }
+  ],
+  "references": [
+    "https://genshin-impact.fandom.com/pt-br/wiki/Varesa",
+    "https://genshin.ch/c/10000111/en"
+  ],
+  "notes": "Custos originais do jogo para referência; não alteram o progresso escolar salvo."
+}
