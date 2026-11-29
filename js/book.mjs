@@ -30,6 +30,13 @@ const chapters = {
   ],
 };
 
+function studyCard(kind, title, content) {
+  return `<section class="study-card study-card--${kind}">
+    <h2><span class="study-card-icon" aria-hidden="true"></span>${e(title)}</h2>
+    <div class="study-card-content">${content}</div>
+  </section>`;
+}
+
 export const bookHref = (subject, topic) => "#estudar/" + e(subject.id) + "/" + e(topic.key) + "/livro";
 
 export function bookView(subject, topic, { controls, standalone = false, sharedKey = topic.key } = {}) {
@@ -38,20 +45,21 @@ export function bookView(subject, topic, { controls, standalone = false, sharedK
   const { headings = [], reference = [] } = canonical ? chapters[subject.id]?.[page] ?? {} : {};
   const previous = subject.topics[page - 1];
   const next = subject.topics[page + 1];
-  const sections = topic.notes.map((note, index) => `<section class="book-section">
-    <h2>${e(headings[index] ?? (index ? "Complemento " + index : "Ideia principal"))}</h2>
-    <p>${e(note)}</p>
-  </section>`).join("");
+  const sections = topic.notes.map((note, index) =>
+    studyCard("concept", headings[index] ?? (index ? "Complemento " + index : "Ideia principal"), `<p>${e(note)}</p>`));
+  const extras = [];
+  if (reference.length) extras.push(studyCard("reference", "Fórmulas e regras",
+    `<ul>${reference.map(line => `<li>${e(line)}</li>`).join("")}</ul>`));
+  if (topic.example) extras.push(studyCard("example", "Exemplo resolvido", `<p>${e(topic.example)}</p>`));
   return `<article class="field-book" aria-label="Livro de estudos">
     <div class="book-leaf">
-      <header class="book-chapter" data-shared="${e(sharedKey)}">
+      <header class="book-chapter">
         <p class="book-kicker"><span>${e(subject.name)}</span><span aria-label="Tópico ${page + 1} de ${subject.topics.length}">${page + 1} / ${subject.topics.length}</span></p>
-        <h1>${e(topic.title)}</h1>
+        <h1 data-shared="${e(sharedKey)}">${e(topic.title)}</h1>
       </header>
-      <div class="book-notes">${sections || "<p>Este tópico tem material de prática. O resumo ainda está pendente.</p>"}</div>
-      ${reference.length ? `<section class="book-reference"><h2>Fórmulas e regras</h2>
-        <ul>${reference.map((line) => `<li>${e(line)}</li>`).join("")}</ul></section>` : ""}
-      ${topic.example ? `<section class="book-example"><h2>Exemplo resolvido</h2><p>${e(topic.example)}</p></section>` : ""}
+      <div class="book-notes">${sections.join("") || "<p>Este tópico tem material de prática. O resumo ainda está pendente.</p>"}
+        ${extras.length ? `<div class="book-extras">${extras.join("")}</div>` : ""}
+      </div>
       <div class="book-actions">${controls ?? ""}</div>
       ${standalone && (previous || next) ? `<nav class="book-pager" aria-label="Navegar pelos tópicos">
         ${previous ? `<a href="${bookHref(subject, previous)}"><span>Anterior</span>${e(previous.title)}</a>` : ""}

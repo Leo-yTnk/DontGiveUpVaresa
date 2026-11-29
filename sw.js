@@ -1,14 +1,14 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "4.0.1";
+  cacheName = prefix + "4.1.0";
 const files = [
   "./",
   "./index.html",
-  "./assets/css/tokens.css?v=3.0.0",
+  "./assets/css/tokens.css?v=4.1.0",
   "./assets/css/components.css?v=3.0.0",
-  "./style.css?v=4.0.0",
-  "./assets/css/event.css?v=4.0.0",
+  "./style.css?v=4.1.0",
+  "./assets/css/event.css?v=4.1.0",
   "./manifest.webmanifest",
-  "./js/app.mjs?v=4.0.1",
+  "./js/app.mjs?v=4.1.0",
   "./js/recovery.mjs?v=3.0.0",
   "./js/learning.mjs?v=3.0.0",
   "./data/pratica-2026.mjs?v=3.0.0",
@@ -16,9 +16,9 @@ const files = [
   "./data/recuperacao-2026.mjs",
   "./data/resumos-2026.mjs",
   "./js/ui.mjs",
-  "./js/book.mjs?v=4.0.0",
+  "./js/book.mjs?v=4.1.0",
   "./js/campaign.mjs",
-  "./js/campaign-view.mjs?v=4.0.1",
+  "./js/campaign-view.mjs?v=4.1.0",
   "./data/atos.mjs",
   "./assets/livro-varesa.svg?v=3.1.0",
   "./js/core.mjs",
@@ -26,8 +26,8 @@ const files = [
   "./js/validate.mjs",
   "./assets/sigil.svg",
   "./assets/icons/font-awesome.svg",
-  "./assets/fonts/alegreya-variable.ttf",
-  "./assets/fonts/inter-variable.woff2",
+  "./assets/fonts/prata-latin.woff2",
+  "./assets/fonts/plus-jakarta-sans.woff2",
   "./assets/varesa.webp",
   "./assets/collective-of-plenty.webp",
   "./assets/icon-192.png",
@@ -41,7 +41,7 @@ self.addEventListener("install", (event) =>
     caches
       .open(cacheName)
       .then((cache) =>
-        cache.addAll(files.map((file) => new Request(file, { cache: "reload" }))),
+        cache.addAll(files.map((file) => new Request(file, { cache: file === "./" || file === "./index.html" ? "reload" : "default" }))),
       )
       .then(() => self.skipWaiting()),
   ),

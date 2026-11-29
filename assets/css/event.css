@@ -41,7 +41,7 @@ main[data-area="missoes"] > #view, main[data-area="cozinha"] > #view { max-width
 .event-board h1, .event-kitchen h1 { font: 650 clamp(3.2rem,6vw,5.35rem)/.96 var(--font-title); letter-spacing: -.05em; color: #402f36; margin-bottom: 17px; }
 .cover-copy h2 { font-size: clamp(1.5rem,2.7vw,2.25rem); max-width: 22ch; margin: 0 0 18px; color: #472e3b; }
 .cover-meta { color: #625443; font-size: .9rem; margin-bottom: 3px; }
-.event-scenery { background: url("../collective-of-plenty.webp") 32% center / cover no-repeat; }
+.event-scenery { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 32% center; }
 .event-button {
   display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 9px 20px;
   color: #fffaf1; background: #714256; border: 1px solid transparent; border-radius: 999px;
@@ -108,14 +108,22 @@ main[data-area="missoes"] > #view, main[data-area="cozinha"] > #view { max-width
 .study-entry, .study-entry:hover, .lesson-panel { background: #fffaf2; border-color: var(--line); }
 .study-entry { color: var(--ink); }
 .stitched::after { border-color: #96785839; }
-::view-transition-group(journal-entry) { animation-duration: .32s; }
+
+.event-textlink, .text-link, .book-pager a, .journal-footer a { text-decoration: none; }
+.event-textlink:hover, .text-link:hover, .book-pager a:hover, .journal-footer a:hover { color: var(--accent-dark); }
+.event-textlink, .text-link, .book-pager a, .mission-line, .world-nav-link {
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+.event-board h1, .event-kitchen h1 { font-weight: 400; line-height: 1.08; }
+.book-leaf :is(h1,h2), .cover-copy h2, .event-directory h2, .act-heading h1, .act-paper legend, .act-paper h2 { font-weight: 400; }
+
 @media (prefers-reduced-motion: no-preference) {
   .act-paper, .mission-group[open] .mission-line, .event-kitchen .level-strip { animation: ink-in .22s ease-out both; }
   @keyframes ink-in { from { opacity: .65; transform: translateY(5px); } }
 }
 @media (max-width: 650px) {
   .event-cover { grid-template-columns: 1fr; }
-  .event-scenery { grid-row: 1; height: clamp(150px,39vw,225px); background-position: center 39%; }
+  .event-scenery { grid-row: 1; height: clamp(150px,39vw,225px); object-position: center 39%; }
   .cover-copy { padding: 17px 21px 20px; }
   .cover-copy h1 { margin-bottom: 10px; font-size: 2.9rem; }
   .cover-copy h2 { margin-bottom: 12px; }
@@ -137,3 +145,13 @@ main[data-area="missoes"] > #view, main[data-area="cozinha"] > #view { max-width
 .serving-scene img { object-fit: contain; }
 .serving-scene .dish-icon { margin: 0; }
 .dish-icon { position: relative; z-index: 1; }
+
+@media (max-width: 420px) {
+  .event-scenery { height: clamp(130px, 39vw, 164px); }
+  .act-track { margin-block: 11px 16px; }
+  .act-track li { min-width: 0; text-align: center; line-height: 1.25; }
+  .mission-line { gap: 8px; padding: 11px 6px 11px 12px; }
+  .act-paper { padding: 16px; }
+  .gear-grid { gap: 12px; }
+  .event-kitchen .kitchen-heading img { max-width: 32%; height: auto; }
+}

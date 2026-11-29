@@ -1,6 +1,6 @@
 import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.0.1";
-import { bookHref, bookView } from "./book.mjs?v=4.0.0";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.1.0";
+import { bookHref, bookView } from "./book.mjs?v=4.1.0";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
@@ -313,7 +313,6 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
   const session = subject && next.key && !next.book ? startSession(subject, next) : null;
   if (session && next.restart) history.replaceState(history.state, "", sessionUrl(session));
   const previousScroll = main.scrollTop;
-  const currentNames = new Set([...view.querySelectorAll("[data-shared]")].map((node) => node.dataset.shared));
   const template = document.createElement("template");
   const mission = next.area === "missoes" && campaign.find(item => item.key === next.id);
   template.innerHTML = next.area === "missoes" ? (mission ? missionPage(mission, campaign, journal) :
@@ -322,13 +321,17 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
     next.id === "dados" ? deviceData() : recoveryPage(next.id, subjects, profile, journal) +
       '<footer class="journal-footer"><a href="#recuperacoes/dados" class="text-link">Dados neste dispositivo</a></footer>' :
     topic ? readingView(subject, topic) : session ? sessionView(session) : subject ? subjectView(subject) : libraryView();
-  const sources = [...view.querySelectorAll("[data-shared]")];
-  const destination = [...template.content.querySelectorAll("[data-shared]")].find(node =>
-    currentNames.has(node.dataset.shared) && sources.some(source => {
-      const rect = source.getBoundingClientRect();
-      return source.dataset.shared === node.dataset.shared && rect.height && rect.bottom > 0 && rect.top < innerHeight;
-    }));
-  const source = destination && sources.find(node => node.dataset.shared === destination.dataset.shared);
+  const shouldAnimate = animate && !motion.matches && view.hasChildNodes();
+  const sources = new Map();
+  if (shouldAnimate && document.startViewTransition) {
+    const viewport = main.getBoundingClientRect();
+    for (const node of view.querySelectorAll("[data-shared]")) {
+      const rect = node.getBoundingClientRect();
+      if (rect.height && rect.bottom > viewport.top && rect.top < viewport.bottom) sources.set(node.dataset.shared, node);
+    }
+  }
+  const destination = [...template.content.querySelectorAll("[data-shared]")].find(node => sources.has(node.dataset.shared));
+  const source = destination && sources.get(destination.dataset.shared);
   const update = () => {
     route = { ...next, restart: false, practice: false };
     view.replaceChildren(template.content);
@@ -341,14 +344,28 @@ function render(next, { focus = false, animate = false, scroll } = {}) {
     }
     document.title = (topic?.title ?? ({ missoes: "Missões", cozinha: "Cozinha", estudar: "Domínios", recuperacoes: "Recuperação" })[next.area]) + " · Don’t give up Varesa!";
     main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? 0;
-    if (focus) view.querySelector("h1")?.focus({ preventScroll: true });
+    if (focus) (view.querySelector(".phase-label") ?? view.querySelector("h1"))?.focus({ preventScroll: true });
   };
   template.content.querySelector("h1")?.setAttribute("tabindex", "-1");
-  if (!animate || !source || !document.startViewTransition || motion.matches) { update(); return; }
-  source.classList.add("shared-entry");
-  destination.classList.add("shared-entry");
-  transition = document.startViewTransition(update);
-  transition.finished.catch(() => {}).finally(() => { destination.classList.remove("shared-entry"); });
+  if (!shouldAnimate || !document.startViewTransition) {
+    update();
+    if (shouldAnimate) view.animate?.([{ opacity: .35, transform: "translateY(5px)" },
+      { opacity: 1, transform: "none" }], { duration: 230, easing: "ease-out" });
+    return;
+  }
+  transition?.skipTransition();
+  view.classList.add("view-changing");
+  source?.classList.add("shared-entry");
+  destination?.classList.add("shared-entry");
+  const pending = document.startViewTransition(update);
+  transition = pending;
+  pending.finished.catch(() => {}).finally(() => {
+    destination?.classList.remove("shared-entry");
+    if (transition === pending) {
+      view.classList.remove("view-changing");
+      transition = null;
+    }
+  });
 }
 
 function stashScroll() {
@@ -402,8 +419,7 @@ async function changePhase(session) {
     await saving;
   }
   if (currentRoute !== route) return;
-  render({ ...route, restart: false }, { focus: true, scroll: 0 });
-  view.querySelector(".phase-label")?.focus({ preventScroll: true });
+  render({ ...route, restart: false }, { focus: true, animate: true, scroll: 0 });
 }
 
 function exportData() {
@@ -616,9 +632,9 @@ window.addEventListener("hashchange", async () => {
   stashScroll();
   const hash = location.hash;
   if (transition) {
-    transition.skipTransition();
-    await transition.updateCallbackDone.catch(() => {});
-    transition = null;
+    const pending = transition;
+    pending.skipTransition();
+    await pending.updateCallbackDone.catch(() => {});
   }
   if (journal && hash === location.hash) render(parseRoute(hash), { focus: true, animate: true });
 });

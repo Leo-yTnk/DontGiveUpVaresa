@@ -1,5 +1,5 @@
 import { safeText as e } from "./core.mjs";
-import { bookView } from "./book.mjs?v=4.0.0";
+import { bookView } from "./book.mjs?v=4.1.0";
 import { actNames, numerals, questions, runFor, reward, inventory, score } from "./campaign.mjs";
 
 const href = m => "#missoes/" + m.key;
@@ -26,7 +26,7 @@ export function missionBoard(all, journal, preferred) {
           <h2 ${shared(featured.key)}>${e(featured.topic.title)}</h2>
           ${link(href(featured), journal.campaign?.[featured.key] ? "Continuar missão" : "Abrir missão")}` :
           `<h2>Você concluiu todas as missões!</h2>${link("#cozinha","Visitar a cozinha")}`}
-      </div><div class="event-scenery" role="img" aria-label="Varesa na paisagem de Natlan"></div>
+      </div><img class="event-scenery" src="./assets/collective-of-plenty.webp" width="1774" height="998" alt="Varesa na paisagem de Natlan" fetchpriority="high" decoding="async">
     </section>
     <section class="event-directory"><header><h2>Escolha uma missão</h2><span>${bag.won.length} de ${all.length} concluídas</span></header>
       ${[...groups.values()].map(group => `<details class="mission-group" ${group[0].subject.id === (featured?.subject.id ?? all[0]?.subject.id) ? "open" : ""}>

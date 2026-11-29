@@ -37,18 +37,23 @@
   }
 }
 
-/* Only the matching mission card participates in the shared transition. */
+/* The masthead stays in place while the page and its shared heading move. */
 :root { view-transition-name: none; }
+.view-changing { view-transition-name: journal-page; }
 .shared-entry { view-transition-name: journal-entry; }
+::view-transition-group(journal-page) { animation-duration: 320ms; }
 ::view-transition-group(journal-entry) {
-  animation-duration: var(--time-shared);
+  z-index: 1;
+  animation-duration: 360ms;
   animation-timing-function: var(--ease-shared);
 }
-::view-transition-old(journal-entry) { display: none; }
-::view-transition-new(journal-entry) {
-  animation: none;
-  mix-blend-mode: normal;
-}
+::view-transition-old(journal-page) { animation: page-exit 110ms ease-in both; }
+::view-transition-new(journal-page) { animation: page-enter 210ms var(--ease-shared) 110ms both; }
+::view-transition-old(journal-entry) { animation: page-exit 150ms ease-out both; }
+::view-transition-new(journal-entry) { animation: shared-reveal 190ms ease-out 50ms both; }
+@keyframes shared-reveal { from { opacity: 0; } }
+@keyframes page-exit { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes page-enter { from { opacity: 0; transform: translateY(7px); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 }
@@ -415,7 +420,7 @@ button, .button {
     url("./assets/livro-varesa.svg?v=3.1.0#mobile-middle")
       left top calc(var(--book-top) - 1px) / 100% calc(100% - var(--book-top) - var(--book-bottom) + 2px) no-repeat;
 }
-.book-chapter, .book-notes, .book-actions, .book-pager, .book-example, .book-reference { max-width: 71ch; margin-inline: auto; }
+.book-chapter, .book-notes, .book-actions, .book-pager { max-width: 71ch; margin-inline: auto; }
 .book-chapter {
   margin-bottom: 19px;
   padding-bottom: 13px;
@@ -431,26 +436,40 @@ button, .button {
 }
 .book-kicker > :last-child { flex: none; font-variant-numeric: tabular-nums; }
 .book-leaf h1, .book-leaf h2 { text-wrap: initial; color: #472a37; }
-.book-leaf h1 { font-size: clamp(1.85rem, 5.4vw, 3.5rem); line-height: 1; }
+.book-leaf h1 { font-size: clamp(1.375rem, 7cqi, 3.25rem); line-height: 1.18; }
 .book-leaf h2 { margin-bottom: 4px; font-size: clamp(1.15rem, 2.4vw, 1.5rem); }
-.book-section + .book-section { margin-top: 15px; }
-.book-section p, .book-example p { line-height: 1.52; }
-.book-reference, .book-example {
-  margin-top: 16px;
-  padding: 11px 13px;
-  border: 1px solid #c6a19e;
-  border-radius: 8px;
-  background: #ead5d5;
+.book-notes, .book-extras { display: grid; gap: clamp(8px, 1.4cqi, 14px); }
+.book-extras { grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); }
+.study-card {
+  --card-fill: #fffaf2;
+  --card-line: #cdb3a6;
+  --card-icon: #8c5061;
+  --card-symbol: "◆";
+  min-width: 0;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  padding: clamp(10px, 2cqi, 19px);
+  background: var(--card-fill);
 }
-.book-reference ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-variant-numeric: lining-nums;
-  font-weight: 600;
+.study-card--reference { --card-fill: #f1e1ea; --card-line: #cfadbf; --card-symbol: "∑"; }
+.study-card--example { --card-fill: #f7ebd3; --card-line: #cfb48a; --card-icon: #815c30; --card-symbol: "✓"; }
+.book-leaf .study-card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.study-card-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--card-icon) 12%, var(--card-fill));
+  color: var(--card-icon);
+  font: 700 .85rem var(--font-body);
 }
-.book-reference li + li { margin-top: 4px; }
-.book-example { background: #f3e5ce; border-color: #bb9d76; }
+.study-card-icon::before { content: var(--card-symbol); }
+.study-card-content { line-height: 1.55; overflow-wrap: anywhere; }
+.study-card-content p { margin: 0; }
+.study-card-content ul { margin: 0; padding-inline-start: 1.2em; }
+.study-card-content li + li { margin-top: 4px; }
 .book-actions { display: flex; margin-top: 16px; }
 .book-actions .button {
   border-color: #65364b;
@@ -481,6 +500,6 @@ button, .button {
     padding-bottom: calc(100cqi * .092 + 17px);
   }
   .book-kicker { font-size: .8rem; }
-  .book-leaf h1 { letter-spacing: -.025em; }
+  .book-leaf h1 { letter-spacing: -.025em; hyphens: auto; }
   .book-pager a { flex-basis: 100%; text-align: start !important; }
 }
