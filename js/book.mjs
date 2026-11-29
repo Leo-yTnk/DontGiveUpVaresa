@@ -1,3 +1,4 @@
+import { playSlide } from "./motion.mjs?v=5.4.0";
 import { bootstrapIcon, subjectIcon } from "./ui.mjs?v=5.2.2";
 import { topicVisuals } from "../data/visuais-caderno.mjs?v=5.3.1";
 import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.2.4";
@@ -301,10 +302,7 @@ function stepSlide(reader, delta) {
   if (action) action.hidden = !isLastBookSlide(topic);
   const focused = document.activeElement;
   if (reader.contains(focused) && (focused.disabled || focused.closest("[hidden]"))) page.focus({ preventScroll: true });
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    content.animate?.([{ opacity: .55, transform: `translateX(${delta * 8}px)` }, { opacity: 1, transform: "none" }],
-      { duration: 160, easing: "ease-out" });
-  }
+  playSlide(content, delta);
 }
 
 function bindReader(reader) {

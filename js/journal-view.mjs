@@ -63,7 +63,7 @@ function todayActivities(all, journal, subjects, profile, now) {
 }
 
 function todayCard(item) {
-  return `<li><a class="today-card" href="${item.link}">
+  return `<li><a class="today-card card card--stitched" href="${item.link}">
     <span class="today-card-top"><span class="today-card-icon">${subjectIcon(item.subject.id)}</span>
       <span class="today-card-meta">${item.completed ? `<span aria-label="Concluída">${bootstrapIcon("check2-circle")}</span>` : ""}
         <small>${item.minutes} min</small></span></span>
@@ -97,14 +97,14 @@ export function journey(all, journal, subjects, profile, now = new Date(), sched
       </div>
       <img class="journey-art" src="./assets/collective-of-plenty.webp" width="1774" height="998" alt="" fetchpriority="high" decoding="async">
     </section>
-    <section class="journey-plan"><h2>Sessão de hoje</h2>
-      <label for="study-duration">Tempo disponível</label>
-      <select id="study-duration">${[15, 30, 45, 60].map(minutes => `<option value="${minutes}" ${minutes === budget ? "selected" : ""}>${minutes} min</option>`).join("")}</select>
+    <section class="journey-plan"><header class="journey-plan-heading"><h2>Sessão de hoje</h2>
+      <div class="journey-duration"><label for="study-duration">Tempo disponível</label>
+      <select id="study-duration">${[15, 30, 45, 60].map(minutes => `<option value="${minutes}" ${minutes === budget ? "selected" : ""}>${minutes} min</option>`).join("")}</select></div></header>
       ${items.length ? `<ol class="today-cards">${items.map(todayCard).join("")}</ol>` :
         "<p>Sem atividades para o tempo disponível. Você pode continuar uma missão ou consultar o livro.</p>"}
     </section>
     <div class="journey-overview">
-      <section class="journey-exam">
+      <section class="journey-exam card">
         <p class="eyebrow">Próxima prova de recuperação</p>
         ${nextExam ? `<h2>${e(nextExam.title)}</h2>
         <p><time datetime="${nextExam.date}">${shortDate(nextExam.date)}</time> · ${e(timeLabel(nextExam))}${nextExam.date === studyDay(now) ? " · Hoje" : ""}</p>
@@ -112,7 +112,7 @@ export function journey(all, journal, subjects, profile, now = new Date(), sched
         '<h2>Provas encerradas</h2><p class="muted">Consulte a grade e as metas da recuperação.</p>'}
         <a href="#jornada/provas" class="text-link">${bootstrapIcon("calendar3")} Cronograma da recuperação</a>
       </section>
-      <section class="journey-status">
+      <section class="journey-status card">
         <p class="eyebrow">Seu avanço</p>
         <h2>${won.length} de ${all.length} missões concluídas</h2>
         ${progressMeter("Missões concluídas", won.length, all.length)}

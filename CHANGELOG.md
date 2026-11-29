@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.4.0 · Interface e movimento
+
+- Unifica superfícies, tipografia, controles, estados e tons do caderno, da campanha e da cozinha.
+- Reorganiza Jornada, Missões, Progresso e Cozinha e corrige a distribuição das abas no celular.
+- Usa os mesmos tempos e curvas em transições, troca de slides, consulta e recompensas. Respeita a preferência por movimento reduzido.
+
 ## 5.3.2 · Revisão da leitura e da prática
 
 - Reorganiza os cards da sessão, aproxima os cards do papel do caderno e libera a prática no último slide.

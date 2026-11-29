@@ -19,12 +19,12 @@
   --text-body: 1rem;
   --text-entry: 1.125rem;
   --text-section: clamp(1.25rem, 2.25vw, 1.5rem);
-  --text-page: clamp(1.75rem, 3.5vw, 2rem);
-  --text-hero: clamp(2rem, 4.4vw, 2.5rem);
-  --canvas: #faf6ef;
-  --surface: #fffaf3;
+  --text-page: clamp(2rem, 4vw, 2.75rem);
+  --text-hero: clamp(2.45rem, 5vw, 4.2rem);
+  --canvas: #f8f2eb;
+  --surface: #fffbf6;
   --surface-inset: #fffdf9;
-  --surface-soft: #f2e9dd;
+  --surface-soft: #f3e9df;
   --ink: #2c222a;
   --secondary: #655764;
   --line: #e1d4ca;
@@ -35,8 +35,18 @@
   --control-ink: #fffaf6;
   --positive: #335b45;
   --positive-soft: #e5eee4;
+  --negative: #762f24;
+  --negative-soft: #f9e9e2;
+  --kitchen-ink: #3b2a21;
+  --kitchen-green: #205747;
+  --kitchen-paper: #fff8eb;
+  --kitchen-paper-soft: #f8ecd8;
+  --kitchen-line: #ddc49d;
+  --kitchen-wood: #583729;
   --gold: #f3daba;
-  --hero: #2a1b30;
+  --hero: #2b1c31;
+  --hero-lift: #48304d;
+  --hero-line: #f3daba55;
   --hero-ink: #fff5e7;
   --hero-muted: #f2dce2;
   --focus: #713c76;
@@ -45,7 +55,10 @@
   --book-paper: #f3e6df;
   --book-cover: #492d1e;
   --book-trim: #9c6a43;
-  --shadow-surface: 0 8px 28px #4e29300c;
+  --shadow-surface: 0 1px 2px #46253a0c, 0 6px 20px #46253a0a;
+  --shadow-raised: 0 3px 6px #46253a14, 0 14px 32px #46253a16;
+  --card-pad: clamp(var(--space-4), 3.5vw, var(--space-8));
+  --stitch-offset: 5px;
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -57,17 +70,20 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --radius-control: .75rem;
-  --radius-surface: 1.125rem;
+  --radius-surface: 1.25rem;
+  --radius-feature: 1.6rem;
   --radius-pill: 99rem;
   --control-height: 44px;
   --z-header: 2;
   --z-overlay: 4;
-  --time-quick: 150ms;
-  --time-shared: 260ms;
-  --ease-shared: cubic-bezier(.22,.72,.18,1);
+  --motion-quick: 150ms;
+  --motion-enter: 240ms;
+  --motion-shared: 340ms;
+  --motion-reward: 480ms;
+  --motion-stagger: 32ms;
+  --motion-ease: cubic-bezier(.22,.72,.18,1);
+  --motion-state: var(--motion-quick) var(--motion-ease);
   --gutter: clamp(var(--space-4), 5vw, var(--space-12));
   --content-width: 68rem;
   --study-width: 48rem;
 }
-/* 820px separates the portrait book from the two-page spread.
-   760px stacks the supporting editorial layouts. */

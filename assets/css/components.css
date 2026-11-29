@@ -46,19 +46,16 @@ button, .button {
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--time-quick), transform var(--time-quick);
 }
-:where(button, .button):hover:not(:disabled) { background: var(--accent-dark); color: var(--control-ink); }
-:where(button, .button):active:not(:disabled) { transform: scale(.98); }
 button:disabled { opacity: .5; cursor: default; }
 .button--secondary {
   border-color: var(--line);
   background: var(--surface-soft);
   color: var(--accent-dark);
 }
-.button--secondary:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-dark); }
+.button--secondary { --button-hover-bg: var(--accent-soft); --button-hover-ink: var(--accent-dark); }
 .button--gold { background: var(--gold); color: var(--hero); }
-.button--gold:hover { background: var(--hero-ink); color: var(--hero); }
+.button--gold { --button-hover-bg: var(--hero-ink); --button-hover-ink: var(--hero); }
 .button--gold:focus-visible { outline-color: var(--gold); }
 .text-link {
   display: inline-flex;
@@ -78,16 +75,17 @@ progress {
   display: block;
   appearance: none;
   inline-size: 100%;
-  block-size: .375rem;
+  block-size: .5rem;
   margin: var(--space-2) 0;
   border: 0;
   border-radius: var(--radius-pill);
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--progress-fill, var(--accent));
+  background: var(--progress-track, var(--accent-soft));
+  outline: 1px solid var(--progress-outline, var(--line));
 }
-progress::-webkit-progress-bar { background: var(--accent-soft); border-radius: inherit; }
-progress::-webkit-progress-value { background: var(--accent); border-radius: inherit; }
-progress::-moz-progress-bar { background: var(--accent); border-radius: inherit; }
+progress::-webkit-progress-bar { background: var(--progress-track, var(--accent-soft)); border-radius: inherit; }
+progress::-webkit-progress-value { background: var(--progress-fill, var(--accent)); border-radius: inherit; }
+progress::-moz-progress-bar { background: var(--progress-fill, var(--accent)); border-radius: inherit; }
 summary { min-height: var(--control-height); padding-block: var(--space-3); cursor: pointer; font-weight: 650; }
 .fold { border-block-start: 1px solid var(--line); margin-block: var(--space-3); }
 .fold[open] { padding-block-end: var(--space-3); }
@@ -135,14 +133,14 @@ legend { padding: 0; margin-block-end: var(--space-4); font: 400 var(--text-sect
 }
 .answer-option:hover { background: var(--surface-soft); }
 .answer-option:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
-.answer-option input[type="radio"] {
+.answer-option input:is([type="radio"], [type="checkbox"]) {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
   margin: 0;
   accent-color: var(--accent);
 }
-:where(input:not([type="radio"]), textarea) {
+:where(input:not([type="radio"], [type="checkbox"]), select, textarea) {
   display: block;
   width: 100%;
   min-height: var(--control-height);
@@ -170,3 +168,51 @@ input::file-selector-button { font: inherit; }
   border-block-start: 1px solid var(--line);
 }
 .journal-footer a { min-height: var(--control-height); display: inline-flex; align-items: center; text-decoration: none; font-weight: 650; font-size: var(--text-ui); }
+
+:where(.card, .act-paper, .study-column, .progress-overview > section, .schedule-next) {
+  border: 1px solid var(--card-line, var(--line));
+  border-radius: var(--radius-surface);
+  background: var(--card-bg, var(--surface));
+  box-shadow: var(--card-shadow, var(--shadow-surface));
+}
+
+.card--stitched {
+  outline: 1px dashed var(--card-stitch, var(--control-border));
+  outline-offset: calc(-1 * var(--stitch-offset));
+}
+.card--stitched:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.mission-state, .today-card-meta small {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: fit-content;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--status-bg, var(--surface-soft));
+  color: var(--status-ink, var(--secondary));
+  font-size: var(--text-meta);
+  font-weight: 650;
+}
+.mission-state[data-state="active"], .today-card-meta small { --status-bg: var(--accent-soft); --status-ink: var(--accent-dark); }
+.mission-state[data-state="complete"] { --status-bg: var(--positive-soft); --status-ink: var(--positive); }
+
+@media (hover: hover) {
+  :is(button, .button):hover:not(:disabled) {
+    background-color: var(--button-hover-bg, var(--accent-dark));
+    color: var(--button-hover-ink, var(--control-ink));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, .button, .world-nav-link, .text-link, .study-entry, .journal-row, .mission-line,
+    .inline-tabs a, details > summary, .answer-option, .today-card) {
+    transition: color var(--motion-state), background-color var(--motion-state),
+      border-color var(--motion-state), box-shadow var(--motion-state), scale var(--motion-state);
+  }
+  :is(button, .button, .world-nav-link, .today-card):active:not(:disabled) { scale: .98; }
+  .mission-group > summary::after { transition: rotate var(--motion-state); }
+  #notice:not(:empty) { animation: notice-in var(--motion-enter) var(--motion-ease); }
+}
+@keyframes notice-in {
+  from { opacity: .65; translate: 0 .5rem; }
+}

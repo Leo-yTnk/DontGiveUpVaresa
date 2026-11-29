@@ -1,8 +1,8 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=5.2.3";
 import { bootstrapIcon, explanation, progressMeter, subjectIcon } from "./ui.mjs?v=5.2.2";
 import { safeText as e } from "./core.mjs";
-import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.3.2";
-import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.3.2";
+import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.4.0";
+import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.4.0";
 import { examPriority, shortDate } from "./recovery.mjs?v=5.3.0";
 import { actNames, numerals, runFor, modernRunFor, visibleAct, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion, questionsForMission } from "./campaign.mjs?v=5.3.2";
 import { displayAnswer, practiceTarget } from "./mission-practice.mjs?v=5.3.0";
@@ -40,7 +40,7 @@ export function missionBoard(all, journal, featured, subjects, profile) {
     <header class="page-heading"><div><h1>Missões</h1><p>Escolha um conteúdo para estudar.</p></div>
       <div class="board-progress"><small>${won.length} de ${all.length} concluídas</small>
       ${progressMeter("Missões concluídas", won.length, all.length)}</div></header>
-    <div class="event-directory">
+    <div class="event-directory card">
       ${[...groups.values()].map(group => {
         const subject = group[0].subject;
         const priority = examPriority(subject, profile);
@@ -289,7 +289,7 @@ export function kitchen(all, journal, meal) {
             : complete ? "Nível máximo alcançado!" : `${bag.ascensions} de 6 ascensões concluídas`}</p>
         </div>
       </section>
-      <section class="kitchen-menu" aria-labelledby="kitchen-menu-title">
+      <section class="kitchen-menu card card--stitched" aria-labelledby="kitchen-menu-title">
         <header class="kitchen-menu-heading">
           <img src="./assets/genshin/escoffier.png" width="56" height="56" alt="" decoding="async">
           <div><h2 id="kitchen-menu-title" tabindex="-1">Receitas desbloqueadas</h2>
@@ -298,7 +298,7 @@ export function kitchen(all, journal, meal) {
         </header>
         ${bag.stocked.length ? `<ul class="kitchen-dishes">${bag.stocked.map(m => {
           const { dish } = reward(m.rewardIndex);
-          return `<li><details class="recipe-card"><summary class="kitchen-dish">${dishIcon(dish[0], m.key)}
+          return `<li><details class="recipe-card"><summary class="kitchen-dish card">${dishIcon(dish[0], m.key)}
             <span class="kitchen-dish-name"><strong>${e(dish[1])}</strong><small>${e(m.topic.title)}</small></span>
             <span aria-hidden="true">＋</span></summary>
             <form class="kitchen-recipe" data-mission="${e(m.key)}"><fieldset><legend>Coloque os ingredientes na tigela</legend>
@@ -330,4 +330,3 @@ export function kitchen(all, journal, meal) {
     </div>
   </div>`;
 }
-

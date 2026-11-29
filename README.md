@@ -1,4 +1,4 @@
-# Don’t Give Up, Varesa! · 5.3.2
+# Don’t Give Up, Varesa! · 5.4.0
 
 Diário de recuperação do 8º ano, com estudos para as provas de 2026.
 
@@ -23,6 +23,12 @@ A encadernação original é HTML e CSS em `js/book-art.mjs`. A moldura preserva
 
 Varesa é uma personagem de Genshin Impact, da HoYoverse. Este é um projeto de fã independente. As licenças dos [ícones](assets/icons/LICENSE-Font-Awesome.txt), da [DM Serif Display](assets/fonts/OFL-DM-Serif-Display.txt) e da [Inter](assets/fonts/OFL-Inter.txt) acompanham o repositório.
 
+
+### Interface e movimento
+
+As cores, fontes, dimensões e durações ficam em `assets/css/tokens.css`. `components.css` define as superfícies, os controles e seus estados. As folhas da campanha e do caderno aplicam essas regras ao layout e aos materiais de cada tela.
+
+`js/motion.mjs` usa os mesmos tempos do CSS nas entradas, trocas de slide, consultas e recompensas. As transições entre telas medem a posição de origem e animam o elemento de destino. Use `data-shared` quando dois elementos representam o mesmo conteúdo em telas consecutivas. Ao revisar uma interação, confira teclado, tela estreita e movimento reduzido.
 
 ### Composição dos slides
 

@@ -1,9 +1,9 @@
-import { captureMotion, playActOpening, playDisclosure, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.2.2";
-import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.3.2";
+import { cancelMotion, captureMotion, playDisclosure, playMotion, playServing } from "./motion.mjs?v=5.4.0";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.4.0";
 import { missions, inventory, applyMove, modernRunFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.3.2";
-import { missionBoard, missionPage, kitchen, readMissionAnswer } from "./campaign-view.mjs?v=5.3.2";
+import { missionBoard, missionPage, kitchen, readMissionAnswer } from "./campaign-view.mjs?v=5.4.0";
 import { gradeExercise } from "./mission-practice.mjs?v=5.3.0";
-import { bookHref, bookView, isLastBookSlide, renderBookContent } from "./book.mjs?v=5.3.2";
+import { bookHref, bookView, isLastBookSlide, renderBookContent } from "./book.mjs?v=5.4.0";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
@@ -347,7 +347,7 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
   }
   const hash = location.hash;
   const navArea = next.area === "recuperacoes" ? ["cronograma", "provas"].includes(next.id) ?
-    "cronograma" : "progresso" : next.area === "cronograma" ? "jornada" : pageArea[next.area] ?? next.area;
+    "jornada" : "progresso" : next.area === "cronograma" ? "jornada" : pageArea[next.area] ?? next.area;
   const title = template.content.querySelector("h1");
   title?.setAttribute("tabindex", "-1");
   if (next.area === "missoes" && !mission && route?.area === "missoes" && route.id) {
@@ -355,7 +355,8 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
       .find(link => link.getAttribute("href") === "#missoes/" + route.id);
     previousMission?.closest("details")?.setAttribute("open", "");
   }
-  const before = animate && captureMotion(view);
+  const before = animate ? captureMotion(view) : new Map();
+  cancelMotion(view);
   const previousAct = view.querySelector("[data-act-scene]")?.dataset.actScene;
   route = { ...next, restart: false, practice: false };
   displayedHash = hash;
@@ -366,8 +367,14 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
     else link.removeAttribute("aria-current");
   });
   document.title = (title?.textContent ?? "Jornada") + " · Don’t Give Up, Varesa!";
-  const targetScroll = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? pageScroll.get(hash) ?? 0;
-  if (scroll === "keep" && view.querySelector(".exercise-card, #practice, .immediate-feedback")) {
+  const exercise = view.querySelector(".exercise-card");
+  let savedExerciseScroll;
+  if (exercise && scroll == null) {
+    try { savedExerciseScroll = Number(sessionStorage.getItem("varesa:exercise-scroll:" + hash)) || undefined; }
+    catch { /* The document still tracks scroll in memory. */ }
+  }
+  const targetScroll = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? pageScroll.get(hash) ?? savedExerciseScroll ?? 0;
+  if (targetScroll > 0 && (exercise || view.querySelector("#practice, .immediate-feedback"))) {
     const shortage = targetScroll - (main.scrollHeight - main.clientHeight);
     if (shortage > 0) view.style.minHeight = (view.offsetHeight + shortage) + "px";
   }
@@ -378,12 +385,16 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
     scheduleTitle.scrollIntoView({ block: "start" });
     if (focus) scheduleTitle.focus({ preventScroll: true });
   } else if (focus) (view.querySelector("[data-phase-focus], .phase-label") ?? view.querySelector("h1"))?.focus({ preventScroll: true });
-  if (before) playMotion(view, before);
   const act = view.querySelector("[data-act-scene]");
-  if (act && act.dataset.actScene !== previousAct) playActOpening(act);
+  const actOpening = Boolean(act && act.dataset.actScene !== previousAct);
+  if (animate || actOpening) playMotion(view, before, { actOpening, feedback: scroll === "keep" });
 }
 
 function stashScroll() {
+  if (route?.area === "missoes" && view.querySelector(".exercise-card")) {
+    try { sessionStorage.setItem("varesa:exercise-scroll:" + displayedHash, String(main.scrollTop)); }
+    catch { /* Storage may be disabled. */ }
+  }
   const session = route?.area === "estudar" && !route.book && journal?.sessions[route.key];
   if (session?.phase && session.phase !== "done" && session.scroll !== main.scrollTop) {
     session.scroll = main.scrollTop;
@@ -515,24 +526,6 @@ async function importData(file) {
   notify("Dados importados.");
 }
 
-async function serveDish(key) {
-  if (motion.matches) return;
-  const dish = view.querySelector('[data-shared="dish-' + key + '"]');
-  const target = view.querySelector(".kitchen-serve-target");
-  if (!dish || !target || !dish.animate) return;
-  const from = dish.getBoundingClientRect();
-  const to = target.getBoundingClientRect();
-  const visible = to.bottom > main.getBoundingClientRect().top && to.top < innerHeight;
-  const x = visible ? to.left + to.width / 2 - from.left - from.width / 2 : 0;
-  const y = visible ? to.top + to.height / 2 - from.top - from.height / 2 : -30;
-  const flight = dish.animate([
-    { transform: "none", opacity: 1 },
-    { transform: `translate(${x * .5}px,${y * .5 - 16}px) scale(.85) rotate(-7deg)`, opacity: 1, offset: .55 },
-    { transform: `translate(${x}px,${y}px) scale(.25)`, opacity: 0 },
-  ], { duration: 330, easing: "ease-in-out", fill: "forwards" });
-  await flight.finished.catch(() => {});
-}
-
 async function campaignMove(key, action, value = "", assisted = false) {
   const mission = campaign.find(item => item.key === key);
   if (!mission || moving || (["read", "study"].includes(action) && !isLastBookSlide(key))) return;
@@ -585,7 +578,11 @@ async function campaignMove(key, action, value = "", assisted = false) {
       gain: afterMeal.level - beforeMeal.level,
       ascended: afterMeal.ascensions > beforeMeal.ascensions,
     };
-    if (meal && route === currentRoute) await serveDish(key);
+    if (meal && route === currentRoute) {
+      const dish = [...view.querySelectorAll(".kitchen-dish .dish-icon")]
+        .find(icon => icon.dataset.shared === "dish-" + key);
+      await playServing(dish, view.querySelector(".kitchen-serve-target"), main);
+    }
     if (route === currentRoute && action === "study") {
       location.hash = "#missoes/" + key;
     } else if (route === currentRoute && meal) {
@@ -730,6 +727,6 @@ journal ??= emptyJournal();
 storedRevision = journal.revision ?? 0;
 subjects = catalog(profile);
 campaign = missions(subjects);
-render(parseRoute(location.hash));
+render(parseRoute(location.hash), { animate: true });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 
