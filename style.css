@@ -255,3 +255,22 @@ strong[data-shared] { display: inline-block; }
   :where(button, .button):active:not(:disabled) { transform: none; }
 }
 
+
+.journey-plan .today-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2); list-style: none; padding: 0; }
+.journey-plan .today-cards > li { display: block; padding: 0; background: none; border: 0; min-width: 0; }
+.journey-plan .today-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-control);
+  color: #fffaf1; background: #503773; text-decoration: none; min-height: 4.25rem;
+}
+.journey-plan .today-card:hover { background: #5d4185; }
+.journey-plan .today-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.today-card-icon { color: #f1cb80; }
+.today-card-icon .icon { width: 1.3rem; height: 1.3rem; }
+.today-card-copy, .today-card-meta { display: grid; gap: .2rem; min-width: 0; }
+.today-card-copy > span { color: #f0e4ff; overflow-wrap: anywhere; }
+.journey-plan .today-card-meta small { color: #fffaf1; background: #392551; padding: .15rem .4rem; border-radius: var(--radius-control); white-space: nowrap; }
+.today-card-meta > span { justify-self: end; color: #c2f4d3; }
+.journey-schedule { min-width: 0; }
+.journey-shortcuts { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.journey-shortcuts a { display: inline-flex; align-items: center; gap: var(--space-2); }

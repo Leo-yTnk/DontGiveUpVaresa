@@ -48,7 +48,7 @@ function studySection(kind, title, content) {
 }
 
 function editorialBlock(resource) {
-  const { kind, title, columns, rows, entries, caption, text, answer } = resource;
+  const { kind, title, columns, rows, entries, caption, text, items, src, alt, steps, value, unit } = resource;
   if (columns) {
     return `<div class="book-section book-table-scroll" role="region" aria-label="${e(title)}" tabindex="0">
       <table class="book-table"><caption><span>${bootstrapIcon("list-check")}${e(title)}</span></caption>
@@ -66,49 +66,77 @@ function editorialBlock(resource) {
     return studySection(kind, title, `<ol class="book-timeline">${entries.map(([step, description]) =>
       `<li><strong>${e(step)}</strong> · ${e(description)}</li>`).join("")}</ol>`);
   }
-  if (kind === "diagram") {
+  if (kind === "diagram" && !steps) {
     return studySection(kind, title, `<figure class="book-figure">
       <div class="book-triangle" aria-hidden="true"><span>3</span><span>4</span><span>5</span></div>
       <figcaption>${e(caption)}</figcaption>
     </figure>`);
   }
-  if (kind === "practice") {
-    return studySection("example", title, `<p>${e(text)}</p><details><summary>Conferir resposta-modelo</summary><p>${e(answer)}</p></details>`);
+  if (kind === "image") return studySection(kind, title, `<figure class="book-figure">
+    <img src="${e(src)}" alt="${e(alt)}" loading="lazy" decoding="async"><figcaption>${e(caption)}</figcaption></figure>`);
+  if (kind === "indicator") return studySection(kind, title, `<p><strong>${e(value)} ${e(unit ?? "")}</strong></p><p>${e(text)}</p>`);
+  if (kind === "graph") return studySection(kind, title, `<figure class="book-figure"><ul class="book-bars">${entries.map(([label, amount]) =>
+    `<li>${e(label)} <meter min="0" max="${Math.max(1, ...entries.map(([, number]) => number))}" value="${Number(amount)}"></meter> ${e(amount)}</li>`).join("")}</ul>
+    <figcaption>${e(caption)}</figcaption></figure>`);
+  if (kind === "paragraph") return `<p>${e(text)}</p>`;
+  if (kind === "subtitle") return `<h2>${e(title)}</h2>`;
+  if (kind === "title") return `<h2 class="book-slide-title">${e(title)}</h2>`;
+  if (items || steps) {
+    const list = kind === "list" ? "ul" : "ol";
+    return studySection(kind, title, `<${list}>${(items ?? steps).map(item => `<li>${e(item)}</li>`).join("")}</${list}>`);
   }
   return studySection(kind, title, `<p>${e(text)}</p>`);
 }
 
 export const bookHref = (subject, topic) => "#estudar/" + e(subject.id) + "/" + e(topic.key) + "/livro";
 
-function studyBlocks(subject, topic, includeChecks = true) {
+function chapterBlocks(subject, topic) {
   const page = subject.topics.indexOf(topic);
   const canonical = topic.key === subject.id + "-" + (page + 1);
   const { headings = [], reference = [] } = canonical ? chapters[subject.id]?.[page] ?? {} : {};
-  const sections = topic.notes.map((note, index) =>
-    studySection("concept", topic.noteHeadings?.[index] ?? headings[index] ?? (index ? "Complemento " + index : "Ideia principal"), `<p>${e(note)}</p>`));
   const bank = learningBank(topic.key);
-  const blocks = [...sections];
-  if (topic.visual) blocks.push(editorialBlock(topic.visual));
-  blocks.push(...(editorialResources[topic.key] ?? []).filter(resource => includeChecks || resource.kind !== "practice").map(editorialBlock));
-  if (reference.length) blocks.push(studySection("reference", "Fórmulas e regras",
-    `<ul>${reference.map(line => `<li>${e(line)}</li>`).join("")}</ul>`));
-  if (topic.example) blocks.push(studySection("example", "Exemplo resolvido", `<p>${e(topic.example)}</p>`));
-  if (includeChecks && bank) {
-    if (!topic.visual) blocks.unshift(studySection("reference", "Antes de começar", `<p>${e(bank.prerequisite)}</p>
-      <p>Ao terminar, resolva um caso de ${e(topic.title.toLocaleLowerCase("pt-BR"))} e explique o motivo de cada decisão.</p>`));
-    if (bank.extension) blocks.push(studySection("concept", "Por trás do raciocínio", `<p>${e(bank.extension)}</p>`));
-    if (topic.question && topic.answer) blocks.push(
-      studySection("example", "Pare e tente de memória",
-        `<p>${e(topic.question)}</p><details><summary>Conferir explicação</summary><p>${e(topic.answer)}</p></details>`));
+  const blocks = topic.notes.map((text, index) => ({
+    kind: "concept",
+    title: topic.noteHeadings?.[index] ?? headings[index] ?? (index ? "Complemento " + index : "Ideia principal"),
+    text,
+  }));
+  if (bank?.prerequisite && !topic.visual) blocks.unshift({ kind: "reference", title: "Pré-requisitos", text: bank.prerequisite });
+  if (topic.visual) blocks.push(topic.visual);
+  for (const resource of editorialResources[topic.key] ?? []) {
+    // Preserve the explanation as theory until the case exists in the exercise bank.
+    blocks.push(resource.kind === "practice"
+      ? { kind: "example", title: "Caso resolvido", text: resource.answer }
+      : resource);
   }
-  if (!sections.length) blocks.unshift(studySection("concept","Material de estudo","<p>O resumo ainda está pendente.</p>"));
-  if (includeChecks && !bank && topic.question && topic.answer) blocks.push(studySection("example","Verificação de aprendizagem",
-    `<p><strong>${e(topic.question)}</strong></p><details><summary>Conferir explicação</summary><p>${e(topic.answer)}</p></details>`));
-  const check = topic.questions?.find(q=>q.key===topic.key+"-check");
-  if (includeChecks && check?.solution) blocks.push(studySection("reference","Aplicação orientada",`<p><strong>${e(check.prompt)}</strong></p><p>${e(check.solution)}</p>`));
-  if (includeChecks && bank && (headings.length || reference.length)) blocks.push(studySection("synthesis", "Síntese",
-    `<ul>${(reference.length ? reference : headings).map(line => `<li>${e(line)}</li>`).join("")}</ul>`));
+  if (reference.length) blocks.push({ kind: "formula", title: "Fórmulas e regras", items: reference });
+  if (topic.example) blocks.push({ kind: "example", title: "Exemplo resolvido", text: topic.example });
+  if (bank?.extension) blocks.push({ kind: "concept", title: "Por trás do raciocínio", text: bank.extension });
+  if (headings.length || reference.length) blocks.push({ kind: "synthesis", title: "Síntese", items: reference.length ? reference : headings });
   return blocks;
+}
+
+const layouts = new Set(["row", "column", "grid", "split", "full"]);
+
+function renderComponent(component) {
+  if (!layouts.has(component.kind)) return editorialBlock(component);
+  return `<div class="book-composition book-composition--${component.kind}">${component.children.map(renderComponent).join("")}</div>`;
+}
+
+export function chapterSlides(subject, topic) {
+  if (topic.slides?.length) return topic.slides;
+  const slides = [];
+  for (const block of chapterBlocks(subject, topic)) {
+    const previous = slides.at(-1);
+    const companion = previous?.[0];
+    const compact = item => item.text && item.text.length < 340 && !item.items;
+    if (previous?.length === 1 && companion.kind === "concept" && ["example", "observation"].includes(block.kind) &&
+        compact(companion) && compact(block)) {
+      previous[0] = { kind: "split", children: [companion, block] };
+    } else {
+      slides.push([block]);
+    }
+  }
+  return slides.length ? slides : [[]];
 }
 
 export function chapterConcepts(subject, topic) {
@@ -117,35 +145,104 @@ export function chapterConcepts(subject, topic) {
 }
 
 export function studyReference(subject, topic) {
-  return studyBlocks(subject, topic, false).join("");
+  return chapterSlides(subject, topic).flat().map(renderComponent).join("");
 }
 
-export function bookView(subject, topic, { controls, act = "", lead = "" } = {}) {
-  const page = subject.topics.indexOf(topic);
-  const previous = subject.topics[page - 1];
-  const next = subject.topics[page + 1];
-  const arrow = (neighbor, direction, label) => neighbor ?
-    `<a href="${bookHref(subject, neighbor)}" rel="${direction}" aria-label="${label}: ${e(neighbor.title)}" title="${label}">${bootstrapIcon(direction === "prev" ? "arrow-left" : "arrow-right")}</a>` :
-    '<span aria-hidden="true"></span>';
-  return `<article class="field-book" data-topic="${e(topic.key)}" aria-label="Livro de estudos">
-    <div class="book-leaf">
-      <section class="book-page" aria-label="Página de leitura" tabindex="0">
-        <header class="book-chapter">
-          <p class="book-kicker">${subjectIcon(subject.id)}<span>${e(subject.name)}${act ? " · " + e(act) : ""}</span></p>
-          <h1 data-shared="topic-${e(topic.key)}">${e(topic.title)}</h1>
-        </header>
-        ${lead}${studyBlocks(subject, topic).join("")}
-      </section>
-      <footer class="book-footer">
-        <nav class="spread-controls" aria-label="Tópicos do livro">
-          ${arrow(previous, "prev", "Tema anterior")}
-          <span class="book-page-status" aria-label="Tema ${page + 1} de ${subject.topics.length}">${page + 1} / ${subject.topics.length}</span>
-          ${arrow(next, "next", "Próximo tema")}
-        </nav>
-        <div class="book-actions">${controls ?? ""}</div>
-      </footer>
-    </div>
-  </article>`;
+const readers = new Map();
+const recentPositions = new Map();
+
+function readPosition(topic, total) {
+  let index = recentPositions.get(topic);
+  if (index === undefined) {
+    try { index = Number(localStorage.getItem("varesa:slide:" + topic)); } catch { index = 0; }
+  }
+  return Number.isInteger(index) ? Math.max(0, Math.min(total - 1, index)) : 0;
+}
+
+function slideBody(slides, index) {
+  return slides[index].map(renderComponent).join("");
+}
+
+export function bookView(subject, topic, { controls, act = "" } = {}) {
+  const slides = chapterSlides(subject, topic);
+  readers.set(topic.key, slides);
+  const index = readPosition(topic.key, slides.length);
+  return `<div class="book-reader" data-topic="${e(topic.key)}">
+    <article class="field-book" data-topic="${e(topic.key)}" aria-label="Livro de estudos">
+      <div class="book-leaf">
+        <section class="book-page" aria-label="Página de leitura" tabindex="0">
+          <header class="book-chapter">
+            <p class="book-kicker">${subjectIcon(subject.id)}<span>${e(subject.name)}${act ? " · " + e(act) : ""}</span></p>
+            <h1 data-shared="topic-${e(topic.key)}">${e(topic.title)}</h1>
+          </header>
+          <div class="book-slide">${slideBody(slides, index)}</div>
+        </section>
+      </div>
+    </article>
+    <footer class="book-footer">
+      <nav class="spread-controls" aria-label="Slides do caderno">
+        <button type="button" data-book-step="-1" aria-label="Slide anterior" ${index === 0 ? "disabled" : ""}>${bootstrapIcon("arrow-left")}</button>
+        <span class="book-page-status" aria-live="polite">${index + 1} / ${slides.length}</span>
+        <button type="button" data-book-step="1" aria-label="Próximo slide" ${index === slides.length - 1 ? "disabled" : ""}>${bootstrapIcon("arrow-right")}</button>
+      </nav>
+      <progress class="book-slide-progress" aria-label="Progresso da leitura" value="${index + 1}" max="${slides.length}"></progress>
+      <div class="book-actions">${controls ?? ""}</div>
+    </footer>
+  </div>`;
+}
+
+function stepSlide(reader, delta) {
+  const topic = reader.dataset.topic;
+  const slides = readers.get(topic);
+  const index = readPosition(topic, slides.length);
+  const next = index + delta;
+  if (next < 0 || next >= slides.length) return;
+  recentPositions.set(topic, next);
+  try { localStorage.setItem("varesa:slide:" + topic, String(next)); } catch { /* The reading position remains in memory. */ }
+  const page = reader.querySelector(".book-page");
+  const content = page.querySelector(".book-slide");
+  content.innerHTML = slideBody(slides, next);
+  page.scrollTop = 0;
+  positions.delete(topic);
+  reader.querySelector(".book-page-status").textContent = (next + 1) + " / " + slides.length;
+  reader.querySelector("progress").value = next + 1;
+  const back = reader.querySelector('[data-book-step="-1"]');
+  const forward = reader.querySelector('[data-book-step="1"]');
+  back.disabled = next === 0;
+  forward.disabled = next === slides.length - 1;
+  if (reader.contains(document.activeElement) && document.activeElement.disabled) page.focus({ preventScroll: true });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    content.animate?.([{ opacity: .55, transform: `translateX(${delta * 8}px)` }, { opacity: 1, transform: "none" }],
+      { duration: 160, easing: "ease-out" });
+  }
+}
+
+function bindReader(reader) {
+  reader.addEventListener("click", event => {
+    const button = event.target.closest("[data-book-step]");
+    if (button) stepSlide(reader, Number(button.dataset.bookStep));
+  });
+  reader.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.closest("input, textarea, select, [contenteditable], .book-table-scroll")) return;
+    event.preventDefault();
+    stepSlide(reader, event.key === "ArrowLeft" ? -1 : 1);
+  });
+  let touch;
+  reader.addEventListener("touchstart", event => {
+    touch = event.touches.length === 1 && !event.target.closest("button, a, .book-table-scroll") ? event.touches[0] : undefined;
+  }, { passive: true });
+  reader.addEventListener("touchcancel", () => { touch = undefined; }, { passive: true });
+  reader.addEventListener("touchend", event => {
+    if (!touch) return;
+    const end = Array.from(event.changedTouches).find(point => point.identifier === touch.identifier);
+    if (!end) { touch = undefined; return; }
+    const { clientX, clientY } = end;
+    const x = clientX - touch.clientX;
+    const y = clientY - touch.clientY;
+    touch = undefined;
+    if (Math.abs(x) >= 55 && Math.abs(x) > 1.6 * Math.abs(y)) stepSlide(reader, x < 0 ? 1 : -1);
+  }, { passive: true });
 }
 
 // The artwork is parsed on first use. Subsequent reading views reuse its
@@ -158,7 +255,8 @@ function rememberBook() {
   }
 }
 
-function fitBook(book) {
+function fitBook(reader) {
+  const book = reader.querySelector(".field-book");
   const width = book.clientWidth;
   const height = book.clientHeight;
   if (!width || !height) return;
@@ -180,8 +278,10 @@ function fitBook(book) {
   art.style.setProperty("--art-strip-offset", bookSeam * (scale - 1) + "px");
 }
 
-function createBook(book) {
-  new ResizeObserver(() => fitBook(book)).observe(book);
+function createBook(reader) {
+  bindReader(reader);
+  const book = reader.querySelector(".field-book");
+  new ResizeObserver(() => fitBook(reader)).observe(book);
   import("./book-art.mjs?v=4.4.2").then(({ originalBookHTML }) => {
     const template = document.createElement("template");
     template.innerHTML = originalBookHTML;
@@ -202,14 +302,14 @@ function createBook(book) {
       artwork.append(layer);
     }
     book.prepend(artwork);
-    fitBook(book);
+    fitBook(reader);
   }).catch(() => { /* The reading layer also works with its CSS paper fallback. */ });
-  return book;
+  return reader;
 }
 
 export function renderBookContent(view, fragment) {
   rememberBook();
-  const incoming = fragment.querySelector(".field-book");
+  const incoming = fragment.querySelector(".book-reader");
   if (!incoming) {
     view.replaceChildren(fragment);
     return;
@@ -221,7 +321,9 @@ export function renderBookContent(view, fragment) {
   } else {
     persistentBook.dataset.topic = topic;
     const leaf = incoming.querySelector(".book-leaf");
+    persistentBook.querySelector(".field-book").dataset.topic = topic;
     persistentBook.querySelector(".book-leaf").replaceChildren(...leaf.childNodes);
+    persistentBook.querySelector(".book-footer").replaceWith(incoming.querySelector(".book-footer"));
     const oldParent = persistentBook.parentNode;
     const newParent = incoming.parentNode;
     const sameParent = view.contains(persistentBook) && (

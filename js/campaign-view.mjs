@@ -1,9 +1,9 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=5.2.3";
 import { bootstrapIcon, explanation, progressMeter, subjectIcon } from "./ui.mjs?v=5.2.2";
 import { safeText as e } from "./core.mjs";
-import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.2.3";
-import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.2.3";
-import { examPriority, shortDate } from "./recovery.mjs?v=5.2.3";
+import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.3.0-draft.1";
+import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.3.0-draft.1";
+import { examPriority, shortDate } from "./recovery.mjs?v=5.3.0-draft.1";
 import { actNames, numerals, questions, runFor, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion } from "./campaign.mjs?v=5.2.3";
 import { hintLevels, learningBank, skillEvidence } from "./mastery.mjs?v=5.2.3";
 import { studyDay, track } from "./learning.mjs?v=5.2.3";

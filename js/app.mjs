@@ -1,12 +1,12 @@
 import { captureMotion, playActOpening, playDisclosure, playMotion, reducedMotion as motion } from "./motion.mjs?v=5.2.2";
-import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.2.3";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.3.0-draft.1";
 import { missions, inventory, applyMove, runFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.2.3";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.2.3";
-import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.2.4";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=5.3.0-draft.1";
+import { bookHref, bookView, renderBookContent } from "./book.mjs?v=5.3.0-draft.1";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
-import { recoveryPage, recoverySchedule, shortDate, timeLabel } from "./recovery.mjs?v=5.2.3";
+import { recoveryPage, shortDate, timeLabel } from "./recovery.mjs?v=5.3.0-draft.1";
 import { bootstrapIcon, btn, heading, progressMeter, explanation, subjectIcon } from "./ui.mjs?v=5.2.2";
 import {
   catalog, correct, dailyPlan, emptyJournal, isObjective, marks,
@@ -329,11 +329,12 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
   const template = document.createElement("template");
   const mission = next.area === "missoes" && campaign.find(item => item.key === next.id);
   switch (next.area) {
-    case "jornada": template.innerHTML = journey(campaign, journal, subjects, profile); break;
+    case "jornada":
+    case "cronograma":
+      template.innerHTML = journey(campaign, journal, subjects, profile, undefined, next.id === "grade" ? "cronograma" : "provas");
+      break;
     case "missoes": template.innerHTML = mission ? missionPage(mission, campaign, journal) :
       missionBoard(campaign, journal, nextMission(campaign, journal, subjects, profile), subjects, profile); break;
-    case "cronograma": template.innerHTML = heading("Cronograma") +
-      recoverySchedule(next.id === "grade" ? "cronograma" : "provas", subjects, profile, journal); break;
     case "progresso": template.innerHTML = progressPage(campaign, journal, subjects, profile); break;
     case "cozinha": template.innerHTML = kitchen(campaign, journal, meal); break;
     case "recuperacoes": template.innerHTML = next.id === "dados" ? deviceData() :
@@ -344,7 +345,7 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
   }
   const hash = location.hash;
   const navArea = next.area === "recuperacoes" ? ["cronograma", "provas"].includes(next.id) ?
-    "cronograma" : "progresso" : pageArea[next.area] ?? next.area;
+    "cronograma" : "progresso" : next.area === "cronograma" ? "jornada" : pageArea[next.area] ?? next.area;
   const title = template.content.querySelector("h1");
   title?.setAttribute("tabindex", "-1");
   if (next.area === "missoes" && !mission && route?.area === "missoes" && route.id) {
@@ -356,7 +357,7 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
   const previousAct = view.querySelector("[data-act-scene]")?.dataset.actScene;
   route = { ...next, restart: false, practice: false };
   displayedHash = hash;
-  main.dataset.area = next.area;
+  main.dataset.area = next.area === "cronograma" ? "jornada" : next.area;
   renderBookContent(view, template.content);
   navLinks.forEach(link => {
     if (link.dataset.section === navArea) link.setAttribute("aria-current", "page");
@@ -364,7 +365,12 @@ function render(next, { focus = false, animate = false, scroll, meal } = {}) {
   });
   document.title = (title?.textContent ?? "Jornada") + " · Don’t Give Up, Varesa!";
   main.scrollTop = scroll === "keep" ? previousScroll : scroll ?? session?.scroll ?? pageScroll.get(hash) ?? 0;
-  if (focus) (view.querySelector("[data-phase-focus], .phase-label") ?? view.querySelector("h1"))?.focus({ preventScroll: true });
+  const scheduleRoute = next.area === "cronograma" || (next.area === "jornada" && ["grade", "provas"].includes(next.id));
+  const scheduleTitle = scheduleRoute && view.querySelector("#journey-schedule-title");
+  if (scheduleTitle && scroll !== "keep") {
+    scheduleTitle.scrollIntoView({ block: "start" });
+    if (focus) scheduleTitle.focus({ preventScroll: true });
+  } else if (focus) (view.querySelector("[data-phase-focus], .phase-label") ?? view.querySelector("h1"))?.focus({ preventScroll: true });
   if (before) playMotion(view, before);
   const act = view.querySelector("[data-act-scene]");
   if (act && act.dataset.actScene !== previousAct) playActOpening(act);

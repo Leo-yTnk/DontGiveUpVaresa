@@ -16,7 +16,7 @@ export function examPriority(subject, profile, now = new Date()) {
   return days <= 2 || (marksFor(subject, profile).min ?? 0) >= 7 ? "Prioridade alta" : "Recuperação";
 }
 
-export function recoverySchedule(mode, subjects, profile, journal, { legacy = false, now = new Date() } = {}) {
+export function recoverySchedule(mode, subjects, profile, journal, { legacy = false, now = new Date(), links, showNext = true } = {}) {
   const onlyExams = mode === "provas";
   const today = studyDay(now);
   const bySubject = new Map(subjects.map(subject => [subject.id, subject]));
@@ -46,9 +46,9 @@ export function recoverySchedule(mode, subjects, profile, journal, { legacy = fa
       <ul>${rows}</ul></details>`;
   }).join("");
   const archived = (profile?.isDemo ? [] : profile?.events ?? []).filter(event => !isRemovedSubject(event.title));
-  const tests = legacy ? "#recuperacoes/provas" : "#cronograma";
-  const full = legacy ? "#recuperacoes/cronograma" : "#cronograma/grade";
-  return `${next ? `<section class="schedule-next">
+  const tests = links?.tests ?? (legacy ? "#recuperacoes/provas" : "#cronograma");
+  const full = links?.full ?? (legacy ? "#recuperacoes/cronograma" : "#cronograma/grade");
+  return `${showNext && next ? `<section class="schedule-next">
       <p class="eyebrow">Próxima prova de recuperação</p><h2 class="subject-title">${subjectIcon(next.subject)}${e(next.title)}</h2>
       <p>${e(fullDate(next.date))} · ${e(timeLabel(next))}</p>
       ${bySubject.get(next.subject)?.topics.length ? `<a class="button" href="#estudar/${e(next.subject)}">Preparar para a prova</a>` : ""}

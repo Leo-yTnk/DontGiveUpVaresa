@@ -2,8 +2,8 @@ import { safeText as e } from "./core.mjs";
 import { actNames, inventory, numerals, runFor, score } from "./campaign.mjs?v=5.2.3";
 import { dailyPlan, dueReviews, marksFor, preparation, recommend, studyDay, track, upcoming } from "./learning.mjs?v=5.2.3";
 import { skillEvidence } from "./mastery.mjs?v=5.2.3";
-import { formatMark, shortDate, timeLabel, recoveryReport, recoveryResults } from "./recovery.mjs?v=5.2.3";
-import { bootstrapIcon, heading, progressMeter, row } from "./ui.mjs?v=5.2.2";
+import { formatMark, shortDate, timeLabel, recoveryReport, recoveryResults, recoverySchedule } from "./recovery.mjs?v=5.3.0-draft.1";
+import { bootstrapIcon, heading, progressMeter, row, subjectIcon } from "./ui.mjs?v=5.2.2";
 
 export const missionLink = mission => "#missoes/" + mission.key;
 
@@ -25,10 +25,58 @@ export function nextMission(all, journal, subjects, profile, now = new Date()) {
   return ranked.map(({ topic }) => pending.find(mission => mission.key === topic.key)).find(Boolean) ?? pending[0];
 }
 
-export function journey(all, journal, subjects, profile, now = new Date()) {
+function todayActivities(all, journal, subjects, profile, now) {
+  const { budget, done, spent } = dailyPlan({ ...journal, studyMinutes: journal.studyMinutes ?? 15 }, subjects, profile, now);
+  const missionByTopic = new Map(all.map(mission => [mission.key, mission]));
+  const topics = new Map(subjects.flatMap(subject => subject.topics.map(topic => [topic.key, { subject, topic }])));
+  const due = dueReviews(journal, subjects, profile, now);
+  const practiceDone = done.flatMap(session => session.topics.map(key => ({
+    ...topics.get(key), minutes: Math.max(1, Math.round(session.minutes / session.topics.length)), completed: true,
+  }))).filter(item => item.topic);
+  const examRanks = new Map(upcoming(now, new Set(subjects.map(subject => subject.id))).map((exam, index) => [exam.subject, index]));
+  const candidates = new Map();
+  for (const activity of recommend(journal, subjects, profile, now)) {
+    const key = activity.topic.key;
+    if (!candidates.has(key) && (activity.recall || runFor(journal, key).phase !== 4)) {
+      candidates.set(key, { ...activity, minutes: 8 });
+    }
+  }
+  for (const activity of due) {
+    candidates.set(activity.topic.key, { ...candidates.get(activity.topic.key), ...activity, minutes: 6, recall: true });
+  }
+  const ranked = [...candidates.values()].sort((left, right) =>
+    (examRanks.get(left.subject.id) ?? Infinity) - (examRanks.get(right.subject.id) ?? Infinity) ||
+    Number(Boolean(right.recall)) - Number(Boolean(left.recall)) ||
+    (right.score ?? 0) - (left.score ?? 0));
+  let remaining = Math.max(0, budget - spent);
+  const selected = [];
+  for (const item of ranked) {
+    if (item.minutes > remaining) continue;
+    remaining -= item.minutes;
+    selected.push(item);
+  }
+  const items = [...selected, ...practiceDone].map(item => {
+    const mission = missionByTopic.get(item.topic.key);
+    const base = `#estudar/${e(item.subject.id)}/${e(item.topic.key)}`;
+    return { ...item, link: item.recall ? base + "/relembrar" : mission ? missionLink(mission) : base + "/livro" };
+  });
+  return { budget, items };
+}
+
+function todayCard(item) {
+  return `<li><a class="today-card" href="${item.link}">
+    <span class="today-card-icon">${subjectIcon(item.subject.id)}</span>
+    <span class="today-card-copy"><strong>${e(item.subject.name)}</strong>
+      <span>${item.recall ? "Revisar · " : ""}${e(item.topic.title)}</span></span>
+    <span class="today-card-meta">${item.completed ? `<span aria-label="Concluída">${bootstrapIcon("check2-circle")}</span>` : ""}
+      <small>${item.minutes} min</small></span>
+  </a></li>`;
+}
+
+export function journey(all, journal, subjects, profile, now = new Date(), scheduleMode = "provas") {
   const next = nextMission(all, journal, subjects, profile, now);
   const reviews = dueReviews(journal, subjects, profile, now);
-  const { budget, plan } = dailyPlan({ ...journal, studyMinutes: journal.studyMinutes ?? 15 }, subjects, profile, now);
+  const { budget, items } = todayActivities(all, journal, subjects, profile, now);
   const due = reviews[0];
   const recallHref = item => `#estudar/${e(item.subject.id)}/${e(item.topic.key)}/relembrar`;
   const nextExam = upcoming(now, new Set(subjects.map(({ id }) => id)))[0];
@@ -53,18 +101,8 @@ export function journey(all, journal, subjects, profile, now = new Date()) {
     <section class="journey-plan"><h2>Sessão de hoje</h2>
       <label for="study-duration">Tempo disponível</label>
       <select id="study-duration">${[15, 30, 45, 60].map(minutes => `<option value="${minutes}" ${minutes === budget ? "selected" : ""}>${minutes} min</option>`).join("")}</select>
-      ${reviews.length || plan.length ? `<ol>${[
-        ...reviews.map(item => ({ ...item, minutes: 6, link: recallHref(item), kind: "Revisar" })),
-        ...plan.filter(item => !reviews.some(review => review.topic === item.topic)).map(item => {
-          const mission = all.find(m => m.key === item.topic.key);
-          return { ...item, kind: item.recall ? "Revisar" : "Estudar",
-            link: item.recall ? recallHref(item) : mission ? missionLink(mission) : `#estudar/${e(item.subject.id)}/${e(item.topic.key)}/livro` };
-        }),
-      ].reduce((session, item) => {
-        const used = session.reduce((total, step) => total + step.minutes, 0);
-        return used + item.minutes <= budget ? [...session, item] : session;
-      }, []).map(item => `<li><a href="${item.link}">${item.kind} · ${e(item.topic.title)}</a> <small>${item.minutes} min</small></li>`).join("")}</ol>`
-        : "<p>Sem revisões pendentes. Você pode continuar uma missão ou consultar o livro.</p>"}
+      ${items.length ? `<ol class="today-cards">${items.map(todayCard).join("")}</ol>` :
+        "<p>Sem atividades para o tempo disponível. Você pode continuar uma missão ou consultar o livro.</p>"}
     </section>
     <div class="journey-overview">
       <section class="journey-exam">
@@ -73,16 +111,25 @@ export function journey(all, journal, subjects, profile, now = new Date()) {
         <p><time datetime="${nextExam.date}">${shortDate(nextExam.date)}</time> · ${e(timeLabel(nextExam))}${nextExam.date === studyDay(now) ? " · Hoje" : ""}</p>
         ${target == null ? "" : `<p class="exam-target">Meta na prova <strong>${formatMark(target)}</strong></p>`}` :
         '<h2>Provas encerradas</h2><p class="muted">Consulte a grade e as metas da recuperação.</p>'}
-        <a href="#cronograma" class="text-link">${bootstrapIcon("calendar3")} Abrir cronograma</a>
+        <a href="#jornada/provas" class="text-link">${bootstrapIcon("calendar3")} Cronograma da recuperação</a>
       </section>
       <section class="journey-status">
         <p class="eyebrow">Seu avanço</p>
         <h2>${won.length} de ${all.length} missões concluídas</h2>
         ${progressMeter("Missões concluídas", won.length, all.length)}
         <p class="muted">Varesa · nível ${level}</p>
-        <a href="#progresso" class="text-link">${bootstrapIcon("graph-up")} Ver desempenho e recompensas</a>
+        <div class="journey-shortcuts">
+          <a href="#progresso" class="text-link">${bootstrapIcon("graph-up")} Ver desempenho</a>
+          <a href="#cozinha" class="text-link">${bootstrapIcon("basket2")} Cozinha</a>
+        </div>
       </section>
     </div>
+    <section id="cronograma" class="journey-schedule" aria-labelledby="journey-schedule-title">
+      <h2 id="journey-schedule-title" tabindex="-1">Cronograma da recuperação</h2>
+      ${recoverySchedule(scheduleMode, subjects, profile, journal, {
+        now, links: { tests: "#jornada/provas", full: "#jornada/grade" }, showNext: false,
+      })}
+    </section>
     <footer class="journal-footer"><a class="text-link" href="#estudar">${bootstrapIcon("book")} Livros e materiais</a></footer>
   </div>`;
 }
