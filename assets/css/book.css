@@ -1,0 +1,129 @@
+/* Responsive HTML diary, based on the layered Varesa reference.
+   The top leaf is the actual content box; all decoration is a sibling or an inert overlay. */
+main:has(.field-book) {
+  min-height:0; min-width:0; overflow:hidden;
+  padding:clamp(8px,1.5vw,18px) clamp(8px,2.6vw,38px) max(8px,env(safe-area-inset-bottom));
+}
+main:has(.field-book)>#view {
+  box-sizing:border-box; width:100%; max-width:1240px; height:100%; min-height:0;
+  display:flex; flex-direction:column; gap:6px; margin-inline:auto;
+}
+main:has(.field-book) .back-link { flex:none; align-self:flex-start; margin:0; }
+.event-mission:has(.field-book) {
+  display:flex; flex-direction:column; flex:1 1 0; min-height:0; min-width:0; width:100%; max-width:none; gap:5px;
+}
+.event-mission:has(.field-book) .mission-toolbar {flex:none;margin:0;}
+.event-mission:has(.field-book) .mission-progress {
+  flex:none; width:100%; max-width:none; margin:0 0 4px;
+}
+.event-mission:has(.field-book) .mission-progress .act-track {max-width:none;margin-top:4px;}
+.event-mission:has(.field-book) .mission-progress progress {margin:4px 0;}
+.field-book {
+  --outer-x:clamp(5px,1.6cqi,20px);
+  --cover-top:clamp(14px,3.4cqi,41px);
+  --cover-bottom:clamp(15px,2.4cqi,30px);
+  --paper-edge:clamp(7px,2.1cqi,26px);
+  --frame-inset:clamp(6px,1.05cqi,13px);
+  --leaf-padding:clamp(15px,2.7cqi,34px);
+  --gold:linear-gradient(135deg,#986331,#e7b45e 27%,#fff0bd 46%,#d5a451 62%,#f0c06b 80%,#895728);
+  position:relative; isolation:isolate; container-type:inline-size; box-sizing:border-box;
+  flex:1 1 0; display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr);
+  min-height:0; min-width:0; width:100%; max-width:none; margin:0;
+  padding:var(--cover-top) calc(var(--outer-x) + var(--paper-edge)) var(--cover-bottom);
+  color:#3e2929;
+}
+.book-decoration {position:absolute;inset:0;z-index:0;pointer-events:none;user-select:none;}
+.book-cover-layer {
+  position:absolute; inset:calc(var(--cover-top) - 13px) var(--outer-x) calc(var(--cover-bottom) - 13px);
+  border:2px solid #2e1a0c; border-radius:clamp(10px,2cqi,24px);
+  background:linear-gradient(166deg,#be8a64 0%,#88573b 10%,#694229 48%,#855337 81%,#9e694a);
+  box-shadow:inset 0 0 0 3px #654129,inset 0 0 0 5px #a97551,0 3px 0 #422917,0 6px 13px #42291728;
+}
+.book-paper-layer {
+  position:absolute; inset:var(--cover-top) calc(var(--outer-x) + var(--paper-edge)); border-radius:9px;
+  border:1px solid #ad8254;
+}
+.book-paper-bottom {background:#c69f67;transform:translateY(7px) scaleX(1.014);}
+.book-paper-middle {background:#e7d4bb;transform:translateY(4px) scaleX(1.008);}
+.book-paper-upper {background:#f7e9d6;transform:translateY(2px) scaleX(1.004);}
+.book-clasp {
+  position:absolute; right:0; width:clamp(9px,2.1cqi,25px); height:clamp(30px,10%,75px);
+  border:1px solid #38200e; border-radius:3px 7px 7px 3px;
+  background:linear-gradient(150deg,#986447,#653f25 47%,#4e3018 65%,#6d4a2b);
+  box-shadow:inset -3px 0 #b07b51; transform:rotate(3deg);
+}
+.book-clasp-top {top:27%;} .book-clasp-bottom {bottom:27%;transform:rotate(-3deg);}
+.book-clasp::before {content:"";position:absolute;inset:7% 25%;border:2px solid #b78a4c;border-radius:3px;}
+.book-gold {
+  position:absolute;left:50%;translate:-50% 0;width:clamp(36px,10cqi,118px);height:clamp(10px,2cqi,24px);
+  border:1px solid #70451e;background:var(--gold);border-radius:35% 35% 50% 50%;
+}
+.book-gold-top {top:calc(var(--cover-top) - 14px);}
+.book-gold-bottom {bottom:calc(var(--cover-bottom) - 15px);}
+.book-ticket {
+  position:absolute;right:24%;top:1px;width:clamp(55px,19cqi,212px);height:clamp(25px,5.5cqi,66px);
+  transform:rotate(6.2deg);background:linear-gradient(160deg,#f5d395,#bf8d50,#efc68b);
+  border:1px solid #462b17;border-radius:8px;padding:4px;box-sizing:border-box;
+}
+.book-ticket span {display:block;height:100%;border:1px solid #634424;border-radius:4px;background:linear-gradient(145deg,#2b4861,#365977,#1b3651,#182b43);}
+.book-ticket span::after {content:"";position:absolute;inset:9px 10px;border:1px solid #b59359;border-radius:3px;}
+.book-medallion {
+  position:absolute;z-index:3;right:22%;top:clamp(1px,1.7cqi,20px);width:clamp(25px,5.2cqi,60px);aspect-ratio:1;
+  border-radius:50%;border:1px solid #6d4726;background:radial-gradient(circle at 36% 27%,#fff1b7,#f5cc80 49%,#c58b46 68%,#a46833);
+  box-shadow:inset 0 0 0 2px #e9b76c,0 1px 2px #42291755;transform:rotate(4deg);
+}
+.book-medallion i,.book-medallion b {position:absolute;display:block;background:#ac7645;border-radius:55%;box-shadow:inset 0 1px 1px #87532d55;}
+.book-medallion i {width:13%;height:20%;top:29%;} .book-medallion i:nth-child(1){left:19%;top:40%;rotate:-24deg}
+.book-medallion i:nth-child(2){left:34%;top:25%;rotate:-12deg}
+.book-medallion i:nth-child(3){right:34%;top:25%;rotate:12deg}
+.book-medallion i:nth-child(4){right:19%;top:40%;rotate:24deg}
+.book-medallion b{width:35%;height:27%;left:32.5%;top:51%;border-radius:55% 55% 38% 38%;}
+.book-ribbon {position:absolute;right:30%;bottom:0;width:clamp(15px,4.7cqi,54px);height:clamp(18px,4cqi,45px);background:linear-gradient(167deg,#8f201b,#c4322e,#a62522);clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);}
+.book-leaf {
+  position:relative; z-index:1; box-sizing:border-box; min-width:0; min-height:0;
+  width:100%; height:100%; margin:0; padding:var(--leaf-padding);
+  display:flex;flex-direction:column;gap:clamp(6px,1cqi,12px);
+  background:radial-gradient(ellipse at 48% 40%,#f4ebe9,#f3e9e6 55%,#eee1d5);
+  border:1px solid #e1c8b5; border-radius:clamp(6px,1.2cqi,15px);
+  box-shadow:inset 0 0 0 1px #fff7ed,0 2px 2px #79533330;
+}
+.book-frame {position:absolute;inset:var(--frame-inset);border:1px solid #dfbea3;border-radius:3px;pointer-events:none;}
+.book-frame::after {content:"";position:absolute;inset:3px;border:1px solid #dfbea380;border-radius:2px;}
+.book-corner {position:absolute;width:36px;height:34px;background:#d8b79c;transform:scale(.58);transform-origin:center;clip-path:path('M12 3 C11 8 12 11 9 11 L5 8 C3 8 2 10 4 12 L7 15 L3 18 C1 20 2 22 5 21 L11 18 C14 20 14 23 15 26 C16 29 19 28 19 25 L19 20 C21 18 24 19 27 17 C30 14 27 12 23 12 C19 11 19 8 17 4 C16 1 13 0 12 3Z M4 25 C1 25 0 27 1 30 C3 34 7 34 9 31 C11 28 7 23 4 25Z M28 4 C29 1 32 0 34 1 C36 3 36 7 34 9 C31 11 27 7 28 4Z M26 21 C27 20 29 20 30 22 C31 24 28 27 25 26 C24 25 24 23 26 21Z');}
+.book-corner.top-left {top:-10px;left:-10px;}
+.book-corner.top-right {top:-10px;right:-10px;transform:scale(-.58,.58);}
+.book-corner.bottom-left {bottom:-10px;left:-10px;transform:scale(.58,-.58);}
+.book-corner.bottom-right {bottom:-10px;right:-10px;transform:scale(-.58,-.58);}
+.book-leaf>:not(.book-frame) {position:relative;z-index:1;min-width:0;}
+.book-chapter,.book-actions,.book-pager {width:100%;max-width:none;flex:none;margin:0;}
+.book-chapter {padding-bottom:8px;margin:0;border-bottom:1px solid #d6b9a4;}
+.book-kicker {margin:0 0 4px;}
+.book-leaf h1 {font-size:clamp(1.25rem,3cqi,2.15rem);margin:0;overflow-wrap:anywhere;}
+.book-scroll {flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 3px 4px 0;}
+.book-notes {max-width:none;width:100%;margin:0;display:block;}
+.book-spread {display:grid;gap:10px;min-width:0;}
+.book-actions {justify-content:flex-end;}
+.book-actions:empty {display:none;}
+.book-pager {padding-top:6px;gap:6px 12px;}
+.book-pager a {font-size:.8rem;min-height:32px;}
+.spread-controls {display:none;}
+@media(min-width:760px){
+ .book-spread {display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(12px,2cqi,24px);}
+ .book-spread.is-current {display:grid;}
+ .spread-controls {flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;}
+ .spread-controls button {min-height:36px;padding:5px 12px;}
+ .spread-controls button:disabled {opacity:.45;cursor:default;}
+}
+@media(max-width:759px){
+ .field-book {--cover-top:20px;--cover-bottom:17px;--paper-edge:5px;--outer-x:5px;--leaf-padding:15px;}
+ .book-medallion {top:0;}
+ .book-spread+.book-spread {margin-top:10px;}
+ .book-actions .event-button,.book-actions .button {width:100%;}
+ .book-pager a {flex:1 1 40%;text-align:start!important;}
+ .book-pager a:last-child:not(:first-child) {text-align:end!important;}
+}
+@media(max-height:540px){
+ main:has(.field-book) {overflow:auto;}
+ main:has(.field-book)>#view {height:auto;min-height:100%;}
+ .field-book {flex:none;height:clamp(340px,75dvh,600px);}
+}

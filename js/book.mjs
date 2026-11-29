@@ -60,7 +60,22 @@ export function bookView(subject, topic, { controls, standalone = false, sharedK
   const spreads = [];
   for(let i=0;i<cards.length;i+=2) spreads.push(cards.slice(i,i+2));
   return `<article class="field-book" aria-label="Livro de estudos">
+    <div class="book-decoration" aria-hidden="true">
+      <div class="book-cover-layer"></div>
+      <div class="book-clasp book-clasp-top"></div><div class="book-clasp book-clasp-bottom"></div>
+      <div class="book-gold book-gold-top"></div><div class="book-gold book-gold-bottom"></div>
+      <div class="book-ticket"><span></span></div>
+      <div class="book-medallion"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="book-paper-layer book-paper-bottom"></div>
+      <div class="book-paper-layer book-paper-middle"></div>
+      <div class="book-paper-layer book-paper-upper"></div>
+      <div class="book-ribbon"></div>
+    </div>
     <div class="book-leaf">
+      <div class="book-frame" aria-hidden="true">
+        <span class="book-corner top-left"></span><span class="book-corner top-right"></span>
+        <span class="book-corner bottom-left"></span><span class="book-corner bottom-right"></span>
+      </div>
       <header class="book-chapter">
         <p class="book-kicker"><span>${e(subject.name)}</span><span aria-label="Tópico ${page + 1} de ${subject.topics.length}">${page + 1} / ${subject.topics.length}</span></p>
         <h1 data-shared="${e(sharedKey)}">${e(topic.title)}</h1>

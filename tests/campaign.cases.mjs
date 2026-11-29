@@ -102,3 +102,13 @@ test("materiais seguem as seis ascensões e preservam o nível existente",()=>{
  assert.equal(ascensions.length,6);
  assert.equal(materialBundle(1,all.length)["vajrada-gema"],undefined);
 });
+
+import {bookView} from "../js/book.mjs";
+test("livro em HTML mantém decoração separada da folha superior e conteúdo paginado",()=>{
+ const {subject,topic}=all[0],html=bookView(subject,topic,{standalone:true,controls:"<button>Continuar</button>"});
+ assert.ok(html.indexOf('class="book-decoration"')<html.indexOf('class="book-leaf"'));
+ assert.ok(html.indexOf('class="book-leaf"')<html.indexOf('class="book-scroll"'));
+ assert.ok(html.includes('data-book-turn="1"'));
+ assert.ok(html.includes('class="book-frame"'));
+ assert.ok(!html.includes("livro-varesa.svg"));
+});

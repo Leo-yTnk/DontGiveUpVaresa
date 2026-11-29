@@ -1,7 +1,7 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=4.4.0";
 import { explanation, progressMeter } from "./ui.mjs?v=4.2.0";
 import { safeText as e } from "./core.mjs";
-import { bookView } from "./book.mjs?v=4.3.1";
+import { bookView } from "./book.mjs?v=4.4.1";
 import { actNames, numerals, questions, runFor, reward, inventory, passMark, score } from "./campaign.mjs?v=4.3.0";
 
 const href = m => "#missoes/" + m.key;

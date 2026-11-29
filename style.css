@@ -397,27 +397,6 @@ button, .button {
 }
 
 /* Three slices keep the original book ornament proportional as the page grows. */
-.field-book {
-  container-type: inline-size;
-  position: relative;
-  isolation: isolate;
-  width: min(100%, 1000px);
-  margin: 0 auto;
-  color: #3e2929;
-}
-.book-leaf {
-  --book-top: calc(100cqi * 370 / 1598);
-  --book-bottom: calc(100cqi * 380 / 1598);
-  display: flow-root;
-  min-height: calc(100cqi * 880 / 1598);
-  padding: calc(100cqi * .073 + 13px) calc(100cqi * .13 + 12px)
-    calc(100cqi * .092 + 18px) calc(100cqi * .08 + 12px);
-  background:
-    url("./assets/livro-varesa.svg?v=3.1.0#mobile-top") left top / 100% var(--book-top) no-repeat,
-    url("./assets/livro-varesa.svg?v=3.1.0#mobile-bottom") left bottom / 100% var(--book-bottom) no-repeat,
-    url("./assets/livro-varesa.svg?v=3.1.0#mobile-middle")
-      left top calc(var(--book-top) - 1px) / 100% calc(100% - var(--book-top) - var(--book-bottom) + 2px) no-repeat;
-}
 .book-chapter, .book-notes, .book-actions, .book-pager { max-width: 71ch; margin-inline: auto; }
 .book-chapter {
   margin-bottom: 19px;
@@ -491,11 +470,6 @@ button, .button {
 @media (max-width: 560px) {
   main:has(.field-book) { padding-inline: 6px; }
   main:has(.field-book) .back-link { margin-inline-start: 12px; }
-  .book-leaf {
-    padding-inline: calc(100cqi * .074 + 8px) calc(100cqi * .114 + 8px);
-    padding-top: calc(100cqi * .061 + 12px);
-    padding-bottom: calc(100cqi * .092 + 17px);
-  }
   .book-kicker { font-size: .8rem; }
   .book-leaf h1 { letter-spacing: -.025em; hyphens: auto; }
   .book-pager a { flex-basis: 100%; text-align: start !important; }
