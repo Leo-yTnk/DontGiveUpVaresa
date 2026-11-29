@@ -22,7 +22,7 @@ test("dezessete missões exigem os quatro atos e permitem chegar ao nível 90", 
     assert.equal(r.phase,2);
     applyMove(r,m,"test");
     const exam = questions(m,true);
-    assert.equal(new Set([...questions(m,false),...exam].map(q=>q.prompt)).size,5);
+    assert.equal(new Set([...questions(m,false),...exam].map(q=>q.prompt)).size,10);
     exam.forEach((q,i)=>answer(r,m,q,i!==0));
     assert.equal(r.phase,4);
     assert.equal(applyMove(r,m,"feed"),true);
@@ -52,4 +52,16 @@ test("reprovação libera revisão, sem prêmio, e preserva o resultado até a n
   next.slice(1).forEach(q=>answer(r,m,q));
   assert.equal(inventory(all,journal).stocked.length,1);
   validateCampaign(journal.campaign,subjects);
+});
+
+test("uma aprovação anterior continua válida com o banco ampliado", () => {
+  const m = all[0], r = blankRun();
+  r.practice = questions(m, false).slice(0, 2).map(q => ({ value: q.answer, ok: true }));
+  r.lastFinal = questions(m, true).slice(0, 3).map(q => ({ value: q.answer, ok: true }));
+  r.final = r.lastFinal.slice();
+  r.phase = 4;
+  r.tries = 1;
+  r.fed = true;
+  validateCampaign({[m.key]: r}, subjects);
+  assert.equal(inventory(all, {campaign: {[m.key]: r}}).fed, 1);
 });

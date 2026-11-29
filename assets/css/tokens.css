@@ -1,25 +1,25 @@
 @font-face {
-  font-family: Prata;
-  src: url("../fonts/prata-latin.woff2") format("woff2");
+  font-family: "DM Serif Display";
+  src: url("../fonts/dm-serif-display.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("../fonts/plus-jakarta-sans.woff2") format("woff2");
-  font-weight: 200 800;
+  font-family: Inter;
+  src: url("../fonts/inter-variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 
 :root {
   color-scheme: dark;
-  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-title: Prata, Georgia, serif;
-  --text-body: 1rem;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-title: "DM Serif Display", Georgia, serif;
+  --text-body: .9375rem;
   --text-ui: .875rem;
   --text-meta: .875rem;
-  --text-section: 1.375rem;
+  --text-section: 1.3rem;
   --text-entry: 1.125rem;
   --ink: #fff1dc;
   --secondary: #d2c2d0;

@@ -1,7 +1,7 @@
 import { breaks, schoolDays } from "../data/recuperacao-2026.mjs";
 import { safeText as e } from "./core.mjs";
-import { marks, marksFor, preparation } from "./learning.mjs?v=3.0.0";
-import { heading, row } from "./ui.mjs";
+import { marks, marksFor, preparation } from "./learning.mjs?v=4.2.0";
+import { heading, row } from "./ui.mjs?v=4.2.0";
 
 export const shortDate = (date) => date.slice(5).split("-").reverse().join("/");
 export const fullDate = (date) => new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" })

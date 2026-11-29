@@ -155,3 +155,45 @@ main[data-area="missoes"] > #view, main[data-area="cozinha"] > #view { max-width
   .gear-grid { gap: 12px; }
   .event-kitchen .kitchen-heading img { max-width: 32%; height: auto; }
 }
+
+/* Consistent rhythm for reading, navigation, and assessment. */
+:root { --screen-gutter: clamp(18px, 5.5vw, 88px); }
+main:not([data-area="hoje"]) { padding-inline: var(--screen-gutter); }
+main[data-area="missoes"], main[data-area="cozinha"] {
+  padding-block: clamp(22px, 3.6vw, 52px) max(40px, env(safe-area-inset-bottom));
+}
+.event-cover { min-height: 280px; }
+.cover-copy { gap: 4px; padding: clamp(22px, 4.2vw, 54px); }
+.event-board h1, .event-kitchen h1 { font-size: clamp(2.4rem, 5.4vw, 4.45rem); }
+.cover-copy h2 { font-size: clamp(1.45rem, 2.6vw, 2.15rem); }
+.act-heading h1 { font-size: clamp(1.6rem, 3.7vw, 2.75rem); line-height: 1.18; }
+.event-directory > header, .mission-progress > span { font-size: .875rem; }
+.event-directory > progress { margin: 0 0 20px; }
+.mission-progress { max-width: 760px; margin: 10px 0 clamp(20px, 3vw, 32px); }
+.mission-progress > span { color: var(--secondary); }
+.mission-progress progress, .act-paper progress, .event-directory > progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+}
+.mission-progress progress { margin: 6px 0 10px; }
+.mission-progress .act-track { margin: 10px 0 0; }
+.act-paper { padding: clamp(22px, 4.4vw, 45px); }
+.act-paper progress { margin: 8px 0 18px; }
+.act-paper legend, .act-paper h2 { font-size: clamp(1.32rem, 2.45vw, 1.85rem); }
+.event-option { padding: 12px 14px; font-size: .9375rem; }
+.correction { margin-block: 12px; padding: clamp(14px, 3vw, 24px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.correction h3 { font-size: 1.18rem; font-weight: 400; }
+.correction h4 { margin: 14px 0 6px; font-size: .875rem; }
+.answer-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; margin: 12px 0; }
+.answer-comparison div { padding: 9px 12px; background: var(--surface-soft); border-radius: 8px; }
+.answer-comparison dt { color: var(--secondary); font-weight: 600; font-size: .78rem; }
+.answer-comparison dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.solution-steps { padding-inline-start: 1.3em; margin: 6px 0; }
+.solution-steps li + li { margin-top: 8px; }
+.solution-details { padding: 8px 0; }
+@media (max-width: 650px) {
+  main:has(.field-book) { padding-inline: 8px; }
+  .event-mission:has(.field-book) .mission-progress { margin-inline: 12px; }
+  .act-track li { font-size: .75rem; }
+}

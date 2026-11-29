@@ -1,15 +1,15 @@
-import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.1.0";
+import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=4.2.0";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.2.0";
 import { bookHref, bookView } from "./book.mjs?v=4.1.0";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
-import { recoveryPage, shortDate, timeLabel } from "./recovery.mjs?v=3.0.0";
-import { btn, heading, progressMeter } from "./ui.mjs";
+import { recoveryPage, shortDate, timeLabel } from "./recovery.mjs?v=4.2.0";
+import { btn, heading, progressMeter, explanation } from "./ui.mjs?v=4.2.0";
 import {
   catalog, correct, dailyPlan, emptyJournal, isObjective, marks,
   nextReviewDate, preparation, questProgress, questionsForRecall, recordAttempt, reviewItems, studyDay, track,
-} from "./learning.mjs?v=3.0.0";
+} from "./learning.mjs?v=4.2.0";
 import { materials } from "../data/materiais-2026.mjs";
 
 const main = document.querySelector("main");
@@ -19,7 +19,7 @@ const navLinks = [...document.querySelectorAll(".world-nav-link")];
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const keys = { journal: "learning-v1", profile: "profile" };
 const rank = document.querySelector("#rank");
-const durations = { lesson: 8, recall: 6, review: 6, exam: 12 };
+const durations = { lesson: 8, recall: 6, review: 6, exam: 30 };
 const legacyRoutes = {
   0: "hoje", 1: "hoje", 2: "hoje", 3: "estudar", 4: "estudar", 5: "estudar",
   6: "recuperacoes/cronograma", 7: "recuperacoes/notas", 8: "hoje",
@@ -78,6 +78,16 @@ function parseRoute(hash) {
     recall: target[3] === "relembrar", book: target[3] === "livro", practice: target[3] === "praticar" };
 }
 
+function examQuestions(subject) {
+  const groups = subject.topics.map(topic => {
+    const checks = topic.questions.filter(question => question.key === topic.key + "-check" || question.key === topic.key + "-apply");
+    return [...checks, ...topic.questions.filter(question => question.challenge).filter((_, index) => index % 2 === 0),
+      ...topic.questions.filter(question => question.legacy && isObjective(question))];
+  });
+  return Array.from({ length: Math.max(0, ...groups.map(group => group.length)) }, (_, index) =>
+    groups.flatMap(group => group[index] ? [group[index]] : [])).flat();
+}
+
 function startSession(subject, { key, restart, recall, practice }) {
   const previous = journal.sessions[key];
   if (previous?.sid === subject.id && (!restart || previous.phase !== "done")) {
@@ -95,13 +105,9 @@ function startSession(subject, { key, restart, recall, practice }) {
   const topic = subject.topics.find((item) => item.key === key);
   const mode = topic ? recall ? "recall" : "lesson" : key === "revisao-" + subject.id ? "review" : key === "simulado-" + subject.id ? "exam" : "";
   if (!mode) return null;
-  const questions = mode === "lesson" ? topic.questions.filter((question) => question.key !== key + "-apply") :
+  const questions = mode === "lesson" ? topic.questions.filter((question) => !question.challenge && question.key !== key + "-apply") :
     mode === "recall" ? questionsForRecall(journal, topic, profile) :
-    mode === "review" ? reviewItems(journal, subject, profile) : subject.topics.flatMap((item) => {
-      const applied = item.questions.find((question) => question.key === item.key + "-apply");
-      return applied ? [applied, ...item.questions.filter((question) => question.legacy && isObjective(question))] :
-        item.questions.filter(isObjective);
-    });
+    mode === "review" ? reviewItems(journal, subject, profile) : examQuestions(subject);
   if (mode !== "lesson" && !questions.length) return previous ?? null;
   const now = new Date();
   const minutes = dailyPlan(journal, subjects, profile, now).plan.find((item) => item.topic.key === key)?.minutes;
@@ -179,7 +185,7 @@ function subjectView(subject) {
         <span>Ler no livro</span></a>`).join("")}</section>` : ""}
     ${canSimulate || reviewCount ? `<section class="chapter-list"><h2>Prática</h2>
       ${reviewCount ? `<a href="${topicUrl(subject.id, "revisao-" + subject.id)}" class="journal-row">Rever erros <span>${reviewCount}</span></a>` : ""}
-      ${canSimulate ? `<a href="${topicUrl(subject.id, "simulado-" + subject.id)}" class="journal-row">Fazer minissimulado <span aria-hidden="true">→</span></a>` : ""}
+      ${canSimulate ? `<a href="${topicUrl(subject.id, "simulado-" + subject.id)}" class="journal-row">Fazer simulado <span>${examQuestions(subject).length} questões</span></a>` : ""}
     </section>` : ""}
     ${sourcesFor(subject)}
   </div>`;
@@ -227,11 +233,13 @@ function correctionView(question, session) {
 
 function sessionReview(session, questions) {
   const wrong = session.ids.filter((key) => session.first?.[key] === false || session.results[key] === false);
-  return `<h2>${session.mode === "exam" ? "Correção do minissimulado" : wrong.length ? "Revisão de erros" : "O que ficou desta sessão"}</h2>
+  return `<h2>${session.mode === "exam" ? "Correção do simulado" : wrong.length ? "Revisão de erros" : "O que ficou desta sessão"}</h2>
+    ${session.mode === "exam" ? `<p>${session.ids.length - wrong.length} de ${session.ids.length} acertos</p>` : ""}
     ${(session.mode === "exam" ? session.ids : wrong).filter((key) => questions.has(key)).map((key) => {
       const question = questions.get(key);
       return `<section class="review-note"><h3>${e(question.topic.title)}</h3>
-        <p>${e(question.prompt)}</p><p>${e(formatAnswer(question))}</p>
+        <p>${e(question.prompt)}</p><p><strong>Resposta esperada</strong> · ${e(question.answer)}</p>
+        ${explanation(formatAnswer(question))}
         <p class="muted">${session.first?.[key] === false && session.results[key] === true ? "Corrigido na nova tentativa" :
           session.results[key] ? "Acertou" : "Precisa revisar"} · Primeira resposta: ${e(session.firstAnswers?.[key] ?? session.answers[key])}</p></section>`;
     }).join("") || "<p>Você conferiu as respostas desta sessão. Volte ao tópico em outro dia para testar o que lembra.</p>"}
@@ -253,7 +261,7 @@ function finishView(session, topic) {
   const revisit = nextReviewDate(journal, session);
   return `<div class="answer-feedback milestone" data-result="correct"><h2>Missão concluída!</h2>
     ${earned ? `<span class="xp-badge">${sigil()} +${earned} XP</span>` : ""}
-    <p>${e(topic?.title ?? (session.mode === "exam" ? "Minissimulado" : "Revisão de erros"))}</p>
+    <p>${e(topic?.title ?? (session.mode === "exam" ? "Simulado" : "Revisão de erros"))}</p>
     <p>${run.total ? `<strong>${run.correct} de ${run.total}</strong> respostas acertadas na primeira tentativa${run.self ? " · inclui autocorreção" : ""}.` :
       "Leitura concluída. Ainda sem exercícios avaliados neste tópico."}</p>
     ${reviewTitles.length ? `<p>Para revisar: ${e(reviewTitles.join(", "))}.</p>` : ""}
@@ -263,7 +271,7 @@ function finishView(session, topic) {
 
 function sessionView(session) {
   const { subject, topic, questions, question } = sessionContext(session);
-  const title = topic?.title ?? (session.mode === "exam" ? "Minissimulado" : "Revisão de erros");
+  const title = topic?.title ?? (session.mode === "exam" ? "Simulado" : "Revisão de erros");
   const phaseNames = { practice: session.mode === "recall" ? "Recuperar de memória" :
     "Praticar", correct: "Corrigir", review: "Revisar", done: "Concluir" };
   let body;
@@ -281,7 +289,7 @@ function sessionView(session) {
     <header class="chapter-heading"${share(session.key)}><p class="eyebrow">${e(subject.name)}</p><h1>${e(title)}</h1></header>
     <p class="phase-label" tabindex="-1">${phaseNames[session.phase]}${question && ["practice", "correct"].includes(session.phase) ?
       " · Questão " + (session.index + 1) + " de " + session.ids.length : ""}</p>
-    ${question && ["practice", "correct"].includes(session.phase) ? progressMeter("Progresso da prática", session.index + 1, session.ids.length) : ""}
+    ${question && ["practice", "correct"].includes(session.phase) ? progressMeter(session.mode === "exam" ? "Progresso do simulado" : "Progresso da prática", session.index + Number(session.phase === "correct"), session.ids.length) : ""}
     ${body}
   </article>`;
 }
@@ -413,8 +421,8 @@ async function changePhase(session) {
   session.scroll = 0;
   const currentRoute = route;
   const saving = persist();
-  if (session.phase === "done") {
-    const finish = view.querySelector('[data-a="complete"], [data-a="learned"]');
+  if (session.phase === "done" || (session.mode === "exam" && session.phase === "review")) {
+    const finish = view.querySelector('[data-a="complete"], [data-a="learned"], #practice button');
     if (finish) finish.disabled = true;
     await saving;
   }
@@ -533,7 +541,7 @@ async function campaignMove(key, action, value = "") {
       recordAttempt(snapshot, { ...answered, key: answered.key ?? key + (final ? "-test-" : "-practice-") + answered.prompt },
         { id: "mission-" + key, sid: mission.subject.id, retries: {} }, sheet.at(-1).ok);
       if (run.phase === 4) snapshot.completed.push({ id: "mission-" + key, date: currentDay(), mode: "exam",
-        sid: mission.subject.id, topics: [key], correct: score(run.final), total: 3, minutes: 8, self: false });
+        sid: mission.subject.id, topics: [key], correct: score(run.final), total: run.final.length, minutes: 12, self: false });
     }
     if (storageAvailable) storedRevision = await writeStudy(snapshot, storedRevision);
     journal.campaign = snapshot.campaign;

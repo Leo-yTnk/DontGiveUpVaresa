@@ -1,5 +1,5 @@
 import { acts } from "../data/atos.mjs";
-import { correct } from "./learning.mjs?v=3.0.0";
+import { correct } from "./learning.mjs?v=4.2.0";
 
 export const actNames = ["Leitura", "Prática", "Revisão", "Teste final"];
 export const numerals = ["I", "II", "III", "IV"];
@@ -20,14 +20,18 @@ export function missions(subjects) {
 
 export const blankRun = () => ({ phase: 0, practice: [], final: [], lastFinal: [], tries: 0, fed: false });
 export const runFor = (journal, key) => journal.campaign?.[key] ?? blankRun();
+export const passMark = total => Math.ceil(total * 2 / 3);
 export const score = (answers) => answers.filter(answer => answer.ok).length;
 
 export function questions(mission, final, round = 0) {
   const { key, topic, index } = mission;
   const [extra, ...test] = acts[key];
-  const items = final ? [topic.questions.find(q => q.key === key + "-apply"), ...test] :
+  const base = final ? [topic.questions.find(q => q.key === key + "-apply"), ...test] :
     [topic.questions.find(q => q.key === key + "-check"), extra];
-  const rotated = final ? [...items.slice(round % items.length), ...items.slice(0, round % items.length)] : items;
+  const added = topic.questions.filter(question => question.challenge);
+  const offset = round % base.length;
+  const rotated = final ? [...base.slice(offset), ...base.slice(0, offset), ...added.slice(2)] :
+    [...base, ...added.slice(0, 2)];
   return rotated.map((question, i) => {
     if (!question.options) return question;
     const offset = (index + i + round + 1) % question.options.length;
@@ -53,7 +57,7 @@ export function applyMove(run, mission, action, value = "") {
       else {
         run.lastFinal = sheet.slice();
         run.tries++;
-        run.phase = score(sheet) >= 2 ? 4 : 2;
+        run.phase = score(sheet) >= passMark(sheet.length) ? 4 : 2;
       }
     }
   } else return false;
@@ -85,15 +89,16 @@ export function validateCampaign(saved, subjects) {
   const byKey = new Map(missions(subjects).map(m => [m.key, m]));
   for (const [key, r] of Object.entries(saved)) {
     const mission = byKey.get(key);
-    const validSheet = (sheet, final, round) => Array.isArray(sheet) && sheet.length <= (final ? 3 : 2) &&
+    const validSheet = (sheet, final, round) => Array.isArray(sheet) && sheet.length <= questions(mission, final, round).length &&
       sheet.every((a,i) => a && typeof a.value === "string" && a.value.length <= 100 &&
         a.ok === correct(questions(mission, final, round)[i], a.value));
     if (!mission || !r || !Number.isInteger(r.phase) || r.phase < 0 || r.phase > 4 ||
       !Number.isSafeInteger(r.tries) || r.tries < 0 || typeof r.fed !== "boolean" ||
       !validSheet(r.practice, false, 0) || !validSheet(r.lastFinal,true, Math.max(0,r.tries-1)) ||
       !validSheet(r.final,true, r.phase === 3 ? r.tries : Math.max(0,r.tries-1)) ||
-      (r.phase >= 2 && r.practice.length !== 2) || (r.phase === 1 && r.practice.length >= 2) ||
-      (r.phase === 3 && r.final.length >= 3) || (r.phase === 4 && (r.lastFinal.length !== 3 || score(r.lastFinal)<2)) ||
+      (r.phase >= 2 && ![2, 4].includes(r.practice.length)) || (r.phase === 1 && r.practice.length >= 4) ||
+      (r.phase === 3 && r.final.length >= 6) ||
+      (r.phase === 4 && (![3, 6].includes(r.lastFinal.length) || score(r.lastFinal) < passMark(r.lastFinal.length))) ||
       (r.fed && r.phase !== 4)) throw Error("Há um ato incompatível neste backup.");
   }
 }

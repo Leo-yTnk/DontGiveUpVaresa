@@ -34,3 +34,9 @@ export const empty = (message) => message ? `<p class="muted">${text(message)}</
 export const kicker = (label) => `<p class="eyebrow">${text(label)}</p>`;
 export const progressMeter = (label, value, max) =>
   `<progress aria-label="${text(label)}" value="${text(value)}" max="${text(max)}"></progress>`;
+
+export function explanation(solution) {
+  const lines = String(solution).split("\n");
+  return lines.length > 1 ? `<ol class="solution-steps">${lines.map(line => `<li>${text(line)}</li>`).join("")}</ol>` :
+    `<p>${text(lines[0])}</p>`;
+}

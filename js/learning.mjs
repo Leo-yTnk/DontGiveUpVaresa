@@ -1,3 +1,4 @@
+import { extraQuestions } from "../data/desafios.mjs";
 import { annual, grade } from "./core.mjs";
 import { disciplines, recoveryMarks, schoolEvents, schoolSubject } from "../data/recuperacao-2026.mjs";
 import { studyGuides } from "../data/resumos-2026.mjs";
@@ -36,6 +37,11 @@ export function catalog(profile) {
           { key: key + "-recall", prompt: section.question, answer: section.answer },
           { key: key + "-apply", prompt: challenge, answer: alternatives ? values[0] : values, solution: explanation,
             ...(alternatives ? { options: [...values.slice(rotation), ...values.slice(0, rotation)] } : { numeric: true }) },
+          ...extraQuestions(key).map((question, i) => {
+            const offset = (index + i + 1) % (question.options?.length ?? 1);
+            return { ...question, key: key + "-challenge-" + (i + 1), challenge: true,
+              ...(question.options ? { options: [...question.options.slice(offset), ...question.options.slice(0, offset)] } : {}) };
+          }),
         ],
       };
     });
