@@ -4,38 +4,53 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  actions: read
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
-env:
-  PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
 jobs:
-  publicar:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      artifact_name: ${{ steps.package.outputs.name }}
     steps:
       - uses: actions/checkout@v4
       - run: node --test tests/core.test.mjs
       - uses: actions/configure-pages@v5
-      - run: |
+      - name: Preparar site
+        run: |
           mkdir public
           cp -r index.html manifest.webmanifest sw.js style.css js assets data public/
+          node --input-type=module -e 'import fs from "node:fs"; const m=JSON.parse(fs.readFileSync("public/assets/genshin/manifest.json")); for(const a of Object.values(m.assets))if(!fs.existsSync("public/assets/genshin/"+a.filename))throw Error(a.filename);'
+      - name: Nome do pacote
+        id: package
+        run: echo "name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
-          name: ${{ env.PAGES_ARTIFACT }}
-      - name: Aguardar o pacote de publicação
+          name: ${{ steps.package.outputs.name }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Confirmar artefato publicado
         env:
           GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT: ${{ needs.build.outputs.artifact_name }}
         run: |
           for attempt in {1..12}; do
-            if [ "$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f name="$PAGES_ARTIFACT" --jq '.total_count')" = 1 ]; then
+            if [ "$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f name="$PAGES_ARTIFACT" --jq '[.artifacts[] | select(.expired == false)] | length')" = 1 ]; then
+              sleep 5
               exit 0
             fi
             sleep 5
@@ -45,4 +60,4 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deploy
         with:
-          artifact_name: ${{ env.PAGES_ARTIFACT }}
+          artifact_name: ${{ needs.build.outputs.artifact_name }}

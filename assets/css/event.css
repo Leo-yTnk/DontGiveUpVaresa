@@ -273,3 +273,17 @@ main:has(.field-book)>#view {height:100%;min-height:0;display:flex;flex-directio
 @media(prefers-reduced-motion:no-preference){
  .act-paper,.mission-group[open] .mission-line,.event-kitchen .level-strip,.prize .dish-icon {animation:none}
 }
+
+/* Genshin inventory */
+.material-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin:12px 0 20px}
+.material-card{display:grid;justify-items:center;align-content:start;text-align:center;gap:5px;border:1px solid #ddcfc0;border-radius:11px;background:#fffaf3;padding:8px 5px;font-size:.75rem;overflow-wrap:anywhere;min-width:0}
+.material-card img{width:64px;height:64px;object-fit:contain;border-radius:9px;background:#e7e0d4}
+.material-card.rarity-2 img{background:linear-gradient(145deg,#e0eee0,#7ca78b)}
+.material-card.rarity-3 img{background:linear-gradient(145deg,#dbe9f6,#7195bb)}
+.material-card.rarity-4 img{background:linear-gradient(145deg,#ece0f6,#ac82c5)}
+.material-card.rarity-5 img{background:linear-gradient(145deg,#fff0cf,#d7a15c)}
+.material-card small{font-variant-numeric:tabular-nums;color:#674750}
+.chef-portrait{width:clamp(110px,24vw,230px);height:auto;max-height:240px;object-fit:contain;flex:none}
+.kitchen-heading{align-items:center}
+.reward-preview{grid-template-columns:repeat(2,minmax(0,1fr))}
+.level-strip .dining-portrait{object-fit:contain;display:block;margin:8px auto 0}

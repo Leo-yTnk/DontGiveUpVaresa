@@ -1,3 +1,4 @@
+import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=4.4.0";
 import { explanation, progressMeter } from "./ui.mjs?v=4.2.0";
 import { safeText as e } from "./core.mjs";
 import { bookView } from "./book.mjs?v=4.3.1";
@@ -9,6 +10,11 @@ const button = (key, move, label) => `<button class="event-button" data-move="${
 const status = run => run.phase === 4 ? "Concluída" : "Em andamento · Ato " + numerals[run.phase] + " · " + actNames[run.phase];
 const shared = key => `data-shared="mission-${key}"`;
 const dishIcon = (icon, key) => `<span class="dish-icon" data-shared="dish-${key}" aria-hidden="true">${icon}</span>`;
+const materialCard = (id,n,have) => {
+ const a=materials[id];
+ return `<div class="material-card rarity-${a.rarity??1}"><img src="./assets/genshin/${a.filename}" width="64" height="64" alt="" decoding="async"><strong>${e(a.name)}</strong><small>${have===undefined ? "×"+n.toLocaleString("pt-BR") : have.toLocaleString("pt-BR")+" / "+n.toLocaleString("pt-BR")}</small></div>`;
+};
+const materialCards = (cost,stock) => Object.entries(cost).filter(([,n])=>n>0).map(([id,n])=>materialCard(id,n,stock===undefined?undefined:Math.max(0,stock[id]??0))).join("");
 const courseIcons = { juridico: "§", estatistica: "Σ", fiscal: "≡", matematica: "√", economia: "%" };
 
 export function missionBoard(all, journal, preferred) {
@@ -88,11 +94,14 @@ function review(m, run) {
 }
 function prize(m, run, all, journal) {
   const loot = reward(m.index);
+  const bag = inventory(all,journal);
+  const {ordered}=materialInventory(all,journal,bag);
+  const bundle=materialBundle(ordered.indexOf(m.key)+1,all.length);
   const next = [...all.slice(m.index+1),...all.slice(0,m.index)].find(n => runFor(journal,n.key).phase!==4);
   return `<section class="act-paper prize"><p class="event-label">Teste aprovado · ${score(run.lastFinal)} de ${run.lastFinal.length}</p>
     <div class="serving-scene">${run.fed ? "" : dishIcon(loot.dish[0],m.key)}
     <img class="dining-portrait" src="./assets/varesa.webp" alt="Varesa" width="68" height="88"></div><h2>${e(loot.dish[1])}</h2><p>Escoffier preparou este prato para a Varesa.</p>
-    <p class="loot-line">${e(loot.item)} · 1 cristal de ascensão</p>
+    <p class="loot-line">${e(loot.item)}</p><div class="material-grid">${materialCards(bundle)}</div>
     ${run.fed ? `<p class="fed-note">Varesa já comeu. Nível atual: ${inventory(all,journal).level}.</p>` : button(m.key,"feed","Alimentar a Varesa")}
     ${next ? link(href(next),"Próxima missão",!run.fed) : link("#cozinha","Ver a cozinha",!run.fed)}
     <a class="event-textlink" href="#estudar/${m.subject.id}/${m.key}/relembrar">Revisar este conteúdo de memória</a>
@@ -105,16 +114,16 @@ const actDescriptions = [
   "Reveja os erros, compare as respostas e entenda a resolução antes do teste.",
   "Demonstre o que aprendeu sem consultar o material. A correção aparece ao terminar."
 ];
-function acceptPage(m) {
+function acceptPage(m, all, journal) {
   const loot = reward(m.index);
+  const bundle=materialBundle(inventory(all,journal).won.length+1,all.length);
   return `<section class="act-paper mission-accept"><img class="cover-sigil" src="./assets/sigil.svg" alt="" width="56" height="56">
     <p class="event-label">Missão disponível · ${e(m.subject.name)}</p><h1 ${shared(m.key)}>${e(m.topic.title)}</h1>
     <p>Estude este conteúdo em quatro atos: leitura, prática, revisão e teste final.</p>
     <h2>Recompensas da missão</h2><div class="reward-preview">
       <div>${dishIcon(loot.dish[0],m.key)}<strong>${e(loot.dish[1])}</strong></div>
       <div><span aria-hidden="true">✦</span><strong>${e(loot.item)}</strong></div>
-      <div><span aria-hidden="true">◇</span><strong>1 cristal de ascensão</strong></div>
-    </div><p>Receba as recompensas ao acertar pelo menos dois terços do teste final.</p>
+      </div><p class="event-label">Materiais da próxima aprovação</p><div class="material-grid">${materialCards(bundle)}</div><p>Receba as recompensas ao acertar pelo menos dois terços do teste final.</p>
     ${button(m.key,"accept","Aceitar missão")}</section>`;
 }
 function actCover(m, run) {
@@ -133,7 +142,7 @@ export function missionPage(m, all, journal) {
   const run = runFor(journal,m.key);
   const accepted = Boolean(journal.campaign?.[m.key]);
   const cover = run.phase < 4 && run.startedPhase !== run.phase;
-  const body = !accepted ? acceptPage(m) :
+  const body = !accepted ? acceptPage(m,all,journal) :
     run.pendingFeedback ? immediateFeedback(m,run) :
     cover ? actCover(m,run) :
     run.phase===0 ? bookView(m.subject,m.topic,{ sharedKey: "mission-"+m.key, controls: button(m.key,"read","Concluir leitura e praticar") }) :
@@ -145,12 +154,13 @@ export function missionPage(m, all, journal) {
 }
 export function kitchen(all, journal) {
   const bag = inventory(all,journal);
+  const {stock,next}=materialInventory(all,journal,bag);
   return `<div class="event-kitchen"><header class="kitchen-heading"><div><p class="event-label">Escoffier</p><h1>Cozinha</h1>
     <p>Cada prato servido ajuda Varesa a chegar ao nível 90.</p></div>
-    <img class="dining-portrait" src="./assets/varesa.webp" width="120" height="160" alt="Varesa"></header>
+    <img class="chef-portrait" src="./assets/genshin/escoffier.png" width="220" height="200" alt="Escoffier" decoding="async"></header>
     <section class="level-strip" data-shared="kitchen-level"><h2>Varesa · nível ${bag.level}</h2>
     <progress value="${bag.level}" max="90" aria-label="Nível de Varesa até 90"></progress>
-    <p>${bag.fed} de ${all.length} pratos servidos · ${bag.ascensions} de 6 ascensões</p></section>
+    <p>${bag.fed} de ${all.length} pratos servidos · ${bag.ascensions} de 6 ascensões</p><img class="dining-portrait" src="./assets/varesa.webp" width="68" height="88" alt="Varesa"></section>
     <section class="kitchen-section"><h2>Pratos prontos</h2>
     ${bag.stocked.length ? bag.stocked.map(m=>{const {dish}=reward(m.index);return `<div class="dish-row">${dishIcon(dish[0],m.key)}
       <span><strong>${e(dish[1])}</strong><small>${e(m.topic.title)}</small></span>${button(m.key,"feed","Servir")}</div>`}).join("") :
@@ -159,6 +169,5 @@ export function kitchen(all, journal) {
     ${["Artefatos","Arma","Talentos"].map((label,i)=>`<div><h3>${label}</h3>${bag.gear[i].size ?
        [...bag.gear[i]].map(([name,n])=>`<p>${e(name)} · ${i===2 ? "nível" : "grau"} ${n}</p>`).join("") :
        '<p>A obter nas missões.</p>'}</div>`).join("")}
-    <div><h3>Materiais de ascensão</h3><p>${bag.crystals} cristais disponíveis. Um cristal é usado automaticamente ao passar dos níveis 20, 40, 50, 60, 70 e 80.</p></div>
-    </div></section></div>`;
+    </div></section><section class="kitchen-section"><h2>Materiais de ascensão</h2>${next?`<p>Próxima ascensão · nível ${next.level}</p><div class="material-grid">${materialCards(next.cost,stock)}</div>`:"<p>Todas as ascensões concluídas!</p>"}<h3>Inventário</h3><div class="material-grid">${materialCards(Object.fromEntries(Object.keys(materials).filter(id=>id!=="escoffier").map(id=>[id,Math.max(0,stock[id]??0)])))||"<p>Os materiais aparecem após a primeira missão aprovada.</p>"}</div><details><summary>Consultar todas as fases de ascensão</summary>${ascensions.map(t=>`<h3>Nível ${t.level}</h3><div class="material-grid">${materialCards(t.cost)}</div>`).join("")}</details></section></div>`;
 }

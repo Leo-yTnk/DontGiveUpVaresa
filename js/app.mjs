@@ -1,5 +1,5 @@
 import { missions, inventory, applyMove, runFor, validateCampaign, questions as actQuestions, score } from "./campaign.mjs?v=4.3.0";
-import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.3.1";
+import { missionBoard, missionPage, kitchen } from "./campaign-view.mjs?v=4.4.0";
 import { bookHref, bookView } from "./book.mjs?v=4.3.1";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";

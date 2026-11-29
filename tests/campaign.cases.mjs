@@ -86,3 +86,19 @@ test("aceite, capa de ato e feedback persistente na prática",()=>{
  assert.equal(applyMove(r,m,"start"),true);
  assert.equal(r.startedPhase,2);
 });
+
+import {materialBundle,materialInventory,ascensions} from "../js/materials.mjs";
+test("materiais seguem as seis ascensões e preservam o nível existente",()=>{
+ const journal=emptyJournal();journal.campaign={};
+ for(let i=0;i<all.length;i++){
+  journal.campaign[all[i].key]={...blankRun(),phase:4,fed:true};
+  const bag=inventory(all,journal),{stock}=materialInventory(all,journal,bag);
+  assert.ok(Object.values(stock).every(n=>n>=0));
+ }
+ const bag=inventory(all,journal),{stock}=materialInventory(all,journal,bag);
+ assert.equal(bag.level,90);
+ assert.equal(stock["vajrada-gema"],0);
+ assert.equal(stock.mora,10000);
+ assert.equal(ascensions.length,6);
+ assert.equal(materialBundle(1,all.length)["vajrada-gema"],undefined);
+});

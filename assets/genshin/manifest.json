@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "assetStatus": "awaiting PNG import; do not precache until files exist",
+  "assetStatus": "imported",
   "assets": {
     "escoffier": {
       "name": "Escoffier",
@@ -30,7 +30,7 @@
     "florgema-celeste": {
       "name": "Florgema Celeste",
       "filename": "florgema-celeste.png",
-      "rarity": null
+      "rarity": 1
     },
     "presa-juvenil": {
       "name": "Presa Juvenil",
@@ -55,7 +55,7 @@
     "mora": {
       "name": "Mora",
       "filename": "mora.png",
-      "rarity": null
+      "rarity": 3
     }
   },
   "ascensions": [
@@ -121,8 +121,7 @@
     }
   ],
   "references": [
-    "https://genshin-impact.fandom.com/pt-br/wiki/Varesa",
-    "https://genshin.ch/c/10000111/en"
+    "https://genshin-center.com/pt/characters/varesa"
   ],
-  "notes": "Custos originais do jogo para referência; não alteram o progresso escolar salvo."
+  "notes": "Custos de ascensão do jogo. As recompensas são distribuídas conforme missões aprovadas; o nível continua dependendo dos pratos servidos."
 }
