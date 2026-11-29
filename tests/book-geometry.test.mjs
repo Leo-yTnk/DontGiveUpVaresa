@@ -12,3 +12,14 @@ for (const [w,h] of [[1008,640],[1264,590],[1424,765],[1904,945],[2544,945],[780
   });
 }
 test("ultrawide cannot increase height-limited scale",()=>assert.equal(bookGeometry(1920,700).scale,bookGeometry(2560,700).scale));
+
+test("portrait grows the reading area without scaling the original art unevenly", () => {
+  for (const [width, height] of [[304, 453], [374, 728], [576, 800]]) {
+    const g = bookGeometry(width, height, true);
+    assert.equal(g.scale, width / 1672);
+    assert.ok(Math.abs((941 + g.growth) * g.scale - height) < 1e-7);
+    assert.ok(Math.abs((g.right - g.left) / g.scale - 1274) < 1e-7);
+    assert.ok(Math.abs((g.bottom - g.top) / (g.scale * g.stretch) - 645) < 1e-7);
+    assert.ok(g.left >= 0 && g.right <= width && g.top >= 0 && g.bottom <= height);
+  }
+});

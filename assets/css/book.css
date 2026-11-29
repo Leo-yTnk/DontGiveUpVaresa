@@ -112,29 +112,28 @@ main:has(.field-book) > #view > .back-link { display: flex; padding-inline: var(
 .book-pager a:hover { text-decoration: underline; }
 @media (max-width: 819px) {
   .field-book {
-    box-sizing: border-box;
     height: clamp(26rem, calc(100vh - 7.25rem), 50rem);
     height: clamp(26rem, calc(100svh - 7.25rem), 50rem);
     width: min(100%, 36rem);
-    padding: .5rem .55rem .65rem;
-    border: 1px solid var(--book-cover);
-    border-radius: var(--radius-surface);
-    background: url("../book-textures/grain.webp"), linear-gradient(145deg, #69482f, var(--book-cover));
-    box-shadow: var(--shadow-surface);
   }
-  .book-art { display: none; }
-  .field-book .book-leaf {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: 100%;
-    padding: clamp(.75rem, 3.5cqi, 1.25rem);
-    border-radius: var(--radius-control);
-    background:
-      linear-gradient(#f3e6dfe8, #f3e6dfe8),
-      url("../book-textures/fiber.webp") center / 16rem,
-      var(--book-paper);
-    box-shadow: 0 2px #d7b5a7, 0 4px #a57e67;
+  .book-leaf { padding: clamp(.5rem, 2.15cqi, 1rem); }
+
+  /* Extend the cover, paper and frame. Move the ornaments with their attachment
+     points so every object keeps the same uniform scale and original transform. */
+  .book-art :is(#capa, #bloco-de-folhas, #pagina-superior),
+  .book-art #ornamentos-pagina > :first-child {
+    transform-origin: 0 84px;
+    scale: 1 var(--book-stretch, 1);
+  }
+  .book-art #fecho-superior { translate: 0 calc(var(--book-growth, 0px) * .26); }
+  .book-art #fecho-inferior { translate: 0 calc(var(--book-growth, 0px) * .7); }
+  .book-art :is(#encaixe-superior, #cartao, #medalhao) { translate: 0 calc(var(--book-growth, 0px) * .035); }
+  .book-art :is(#encaixe-inferior, #marcador) { translate: 0 calc(var(--book-growth, 0px) * .96); }
+  .book-art #ornamentos-pagina > :last-child > :nth-child(-n+2) {
+    translate: 0 calc(var(--book-growth, 0px) * .07);
+  }
+  .book-art #ornamentos-pagina > :last-child > :nth-child(n+3) {
+    translate: 0 calc(var(--book-growth, 0px) * .91);
   }
   .book-leaf h1 { font-size: clamp(1.35rem, 4.5cqi, 1.65rem); }
   .book-scroll { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }

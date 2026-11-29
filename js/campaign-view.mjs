@@ -1,7 +1,7 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=4.4.0";
 import { explanation, progressMeter } from "./ui.mjs?v=4.2.0";
 import { safeText as e } from "./core.mjs";
-import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.1.0";
+import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.1.1";
 import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.1.0";
 import { examPriority, shortDate } from "./recovery.mjs?v=5.0.0";
 import { actNames, numerals, questions, runFor, reward, inventory, passMark, score } from "./campaign.mjs?v=5.0.0";
