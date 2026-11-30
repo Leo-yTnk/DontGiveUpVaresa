@@ -366,19 +366,24 @@ function fitBook(reader) {
   art.style.setProperty("--art-strip-offset", bookSeam * (scale - 1) + "px");
 }
 
-function createBook(reader) {
-  bindReader(reader);
-  const book = reader.querySelector(".field-book");
-  new ResizeObserver(() => fitBook(reader)).observe(book);
-  import("./book-art.mjs?v=4.4.2").then(({ originalBookHTML }) => {
+const bookTextures = {
+  "--grao": new URL("../assets/book-textures/grain.webp", import.meta.url),
+  "--fibra": new URL("../assets/book-textures/fiber.webp", import.meta.url),
+};
+let artworkReady;
+let texturesReady;
+
+function prepareArtwork() {
+  return artworkReady ??= import("./book-art.mjs?v=4.4.2").then(({ originalBookHTML }) => {
     const template = document.createElement("template");
     template.innerHTML = originalBookHTML;
     const art = template.content.firstElementChild;
     const artwork = document.createElement("div");
     artwork.className = "book-artwork";
     artwork.setAttribute("aria-hidden", "true");
-    artwork.style.setProperty("--grao", `url("${new URL("../assets/book-textures/grain.webp", import.meta.url)}")`);
-    artwork.style.setProperty("--fibra", `url("${new URL("../assets/book-textures/fiber.webp", import.meta.url)}")`);
+    for (const [property, url] of Object.entries(bookTextures)) {
+      artwork.style.setProperty(property, `url("${url}")`);
+    }
     art.classList.add("book-art", "book-art--top");
     artwork.append(art);
     for (const band of ["strip", "bottom"]) {
@@ -389,6 +394,25 @@ function createBook(reader) {
       layer.classList.replace("book-art--top", "book-art--" + band);
       artwork.append(layer);
     }
+    return artwork;
+  }).catch(() => null);
+}
+
+export function prepareBook() {
+  texturesReady ??= Promise.allSettled(Object.values(bookTextures).map(url => {
+    const image = new Image();
+    image.src = url.href;
+    return image.decode();
+  }));
+  return Promise.all([prepareArtwork(), texturesReady]);
+}
+
+function createBook(reader) {
+  bindReader(reader);
+  const book = reader.querySelector(".field-book");
+  new ResizeObserver(() => fitBook(reader)).observe(book);
+  prepareArtwork().then(artwork => {
+    if (!artwork) return;
     book.prepend(artwork);
     fitBook(reader);
   }).catch(() => { /* The reading layer also works with its CSS paper fallback. */ });

@@ -13,10 +13,96 @@
     <link rel="stylesheet" href="./style.css?v=5.4.2">
     <link rel="stylesheet" href="./assets/css/event.css?v=5.4.3">
     <link rel="stylesheet" href="./assets/css/book.css?v=5.4.2">
+    <style>
+      #startup {
+        position: fixed;
+        z-index: 10;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        overflow: auto;
+        background: radial-gradient(ellipse at 50% 0, #f4eaf0, transparent 48rem), #fcf8f3;
+        color: #2c222a;
+        font: 1rem/1.5 var(--font-body, system-ui, sans-serif);
+      }
+      .startup-card {
+        position: relative;
+        box-sizing: border-box;
+        inline-size: min(100%, 25rem);
+        padding: clamp(1.5rem, 6vw, 2.75rem);
+        text-align: center;
+        border: 1px solid #e1d4ca;
+        border-radius: 1.6rem;
+        background: #fffbf6;
+        box-shadow: 0 14px 32px #46253a16;
+      }
+      .startup-card::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border: 2px dashed #e6d8df;
+        border-radius: calc(1.6rem - 8px);
+        pointer-events: none;
+      }
+      .startup-card h1 {
+        margin: .6rem 0;
+        font: 400 clamp(1.65rem, 6vw, 2.2rem)/1.1 var(--font-title, Georgia, serif);
+      }
+      .startup-card p { margin: .75rem 0 0; color: #655764; }
+      .startup-track {
+        width: min(100%, 11rem);
+        height: .3rem;
+        margin: 1.25rem auto 0;
+        overflow: hidden;
+        border-radius: 1rem;
+        background: #efe0ea;
+      }
+      .startup-track::after {
+        content: "";
+        display: block;
+        width: 38%;
+        height: 100%;
+        border-radius: inherit;
+        background: #703f62;
+        animation: startup-progress 1.25s ease-in-out infinite alternate;
+      }
+      @keyframes startup-progress {
+        from { transform: translateX(0); }
+        to { transform: translateX(163%); }
+      }
+      .startup-retry {
+        min-block-size: 44px;
+        margin-top: 1rem;
+        padding: .45rem 1rem;
+        border: 0;
+        border-radius: .75rem;
+        background: #703f62;
+        color: #fffaf6;
+        font: inherit;
+        cursor: pointer;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .startup-track::after { animation: none; margin-inline: auto; }
+      }
+    </style>
   </head>
   <body>
-    <a class="skip" id="skip-to-main" href="#main">Pular para o conteúdo</a>
-    <header class="masthead">
+    <section id="startup" aria-labelledby="startup-title">
+      <div class="startup-card">
+        <img src="./assets/book-icon.svg" width="44" height="44" alt="">
+        <h1 id="startup-title">Don’t Give Up, Varesa!</h1>
+        <p id="startup-status" role="status">Abrindo o diário…</p>
+        <div class="startup-track" aria-hidden="true"></div>
+        <button class="startup-retry" type="button" hidden>Tentar novamente</button>
+        <noscript>
+          <style>#startup-status, .startup-track { display: none; }</style>
+          <p>Ative o JavaScript para abrir o diário.</p>
+        </noscript>
+      </div>
+    </section>
+    <a inert class="skip" id="skip-to-main" href="#main">Pular para o conteúdo</a>
+    <header inert class="masthead">
       <a class="brand" href="#jornada" aria-label="Don’t Give Up, Varesa! — Jornada">
         <span>Don’t Give Up, Varesa!</span>
       </a>
@@ -26,9 +112,25 @@
         <a class="world-nav-link" href="#progresso" data-section="progresso"><svg class="icon" aria-hidden="true"><use href="./assets/icons/bootstrap.svg?v=5.2.2#graph-up"></use></svg><span>Progresso</span></a>
       </nav>
     </header>
-    <main id="main" tabindex="-1"><div id="view"></div></main>
+    <main inert aria-busy="true" id="main" tabindex="-1"><div id="view"></div></main>
     <output id="notice" role="status"></output>
-    <script type="module" src="./js/app.mjs?v=5.4.2"></script>
+    <script type="module">
+      const screen = document.getElementById("startup");
+      const status = screen.querySelector("#startup-status");
+      const retry = screen.querySelector(".startup-retry");
+
+      function showRetry(message) {
+        status.textContent = message;
+        screen.querySelector(".startup-track").hidden = true;
+        retry.hidden = false;
+      }
+
+      retry.addEventListener("click", () => location.reload());
+      const slowStart = setTimeout(() => showRetry("O diário está demorando para abrir."), 15000);
+      import("./js/startup.mjs").then(({ start }) => start(screen, status))
+        .catch(() => showRetry("Não foi possível abrir o diário."))
+        .finally(() => clearTimeout(slowStart));
+    </script>
   </body>
 </html>
 

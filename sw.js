@@ -1,5 +1,5 @@
 const prefix = "varesa:" + self.registration.scope + ":",
-  cacheName = prefix + "5.4.3";
+  cacheName = prefix + "5.4.4";
 const files = [
   "./",
   "./index.html",
@@ -8,7 +8,8 @@ const files = [
   "./style.css?v=5.4.2",
   "./assets/css/event.css?v=5.4.3",
   "./manifest.webmanifest",
-  "./js/app.mjs?v=5.4.2",
+  "./js/startup.mjs",
+  "./js/app.mjs?v=5.4.4",
   "./js/motion.mjs?v=5.4.2",
   "./js/journal-view.mjs?v=5.4.2",
   "./js/recovery.mjs?v=5.3.0",
@@ -26,7 +27,7 @@ const files = [
   "./data/resumos-2026.mjs",
   "./data/recursos-editoriais.mjs?v=5.2.4",
   "./js/ui.mjs?v=5.2.2",
-  "./js/book.mjs?v=5.4.2",
+  "./js/book.mjs?v=5.4.4",
   "./data/visuais-caderno.mjs?v=5.3.1",
   "./js/book-geometry.mjs?v=5.2.4",
   "./js/campaign.mjs?v=5.3.2",

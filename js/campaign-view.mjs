@@ -1,7 +1,7 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=5.2.3";
 import { bootstrapIcon, explanation, progressMeter, subjectIcon } from "./ui.mjs?v=5.2.2";
 import { safeText as e } from "./core.mjs";
-import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.4.2";
+import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.4.4";
 import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.4.2";
 import { examPriority, shortDate } from "./recovery.mjs?v=5.3.0";
 import { actNames, numerals, runFor, modernRunFor, visibleAct, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion, questionsForMission } from "./campaign.mjs?v=5.3.2";
