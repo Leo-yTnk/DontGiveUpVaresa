@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "lang": "pt-BR",
-  "background_color": "#f8f2eb",
-  "theme_color": "#f8f2eb",
+  "background_color": "#fcf8f3",
+  "theme_color": "#fcf8f3",
   "icons": [
     {
       "src": "./assets/book-icon.svg",

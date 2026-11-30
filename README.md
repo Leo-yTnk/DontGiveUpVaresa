@@ -1,4 +1,4 @@
-# Don’t Give Up, Varesa! · 5.4.0
+# Don’t Give Up, Varesa! · 5.4.1
 
 Diário de recuperação do 8º ano, com estudos para as provas de 2026.
 

@@ -1,4 +1,4 @@
-import { playSlide } from "./motion.mjs?v=5.4.0";
+import { playSlide } from "./motion.mjs?v=5.4.1";
 import { bootstrapIcon, subjectIcon } from "./ui.mjs?v=5.2.2";
 import { topicVisuals } from "../data/visuais-caderno.mjs?v=5.3.1";
 import { editorialResources } from "../data/recursos-editoriais.mjs?v=5.2.4";

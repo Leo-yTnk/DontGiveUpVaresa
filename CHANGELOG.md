@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.4.1 · Domínios e listas
+
+- Suaviza costuras, fundos e hovers e uniformiza os separadores das listas.
+- Alinha as matérias e missões em um fluxo vertical e anima a altura das listas ao abrir.
+- Reorganiza o domínio em tópicos, prática e materiais, com uma hierarquia própria para a prova e a próxima ação.
+
 ## 5.4.0 · Interface e movimento
 
 - Unifica superfícies, tipografia, controles, estados e tons do caderno, da campanha e da cozinha.

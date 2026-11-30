@@ -21,7 +21,13 @@
   --text-section: clamp(1.25rem, 2.25vw, 1.5rem);
   --text-page: clamp(2rem, 4vw, 2.75rem);
   --text-hero: clamp(2.45rem, 5vw, 4.2rem);
-  --canvas: #f8f2eb;
+  --canvas: #fcf8f3;
+  --canvas-glow: #f4eaf0;
+  --hover-surface: #f7eff4;
+  --hover-primary: #673853;
+  --hover-gold: #f8e4ca;
+  --stitch-color: #dcc8d3;
+  --stitch-width: 2px;
   --surface: #fffbf6;
   --surface-inset: #fffdf9;
   --surface-soft: #f3e9df;
@@ -78,6 +84,7 @@
   --z-overlay: 4;
   --motion-quick: 150ms;
   --motion-enter: 240ms;
+  --motion-expand: 280ms;
   --motion-shared: 340ms;
   --motion-reward: 480ms;
   --motion-stagger: 32ms;

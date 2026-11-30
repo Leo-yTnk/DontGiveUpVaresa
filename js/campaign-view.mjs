@@ -1,8 +1,8 @@
 import { materials, ascensions, materialBundle, materialInventory } from "./materials.mjs?v=5.2.3";
 import { bootstrapIcon, explanation, progressMeter, subjectIcon } from "./ui.mjs?v=5.2.2";
 import { safeText as e } from "./core.mjs";
-import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.4.0";
-import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.4.0";
+import { bookView, chapterConcepts, studyReference } from "./book.mjs?v=5.4.1";
+import { missionLink as href, missionStatus } from "./journal-view.mjs?v=5.4.1";
 import { examPriority, shortDate } from "./recovery.mjs?v=5.3.0";
 import { actNames, numerals, runFor, modernRunFor, visibleAct, reward, inventory, mealGoal, passMark, score, campaignItems, campaignQuestion, questionsForMission } from "./campaign.mjs?v=5.3.2";
 import { displayAnswer, practiceTarget } from "./mission-practice.mjs?v=5.3.0";
@@ -48,7 +48,7 @@ export function missionBoard(all, journal, featured, subjects, profile) {
         <summary><span class="subject-mark">${subjectIcon(subject.id)}</span>
         <span><strong>${e(subject.name)}</strong>${subject.exam ? `<small>Prova em ${shortDate(subject.exam.date)}${priority ? " · " + e(priority) : ""}</small>` : ""}</span>
         <small class="group-count">${group.filter(m => runFor(journal,m.key).phase===4).length} / ${group.length}</small></summary>
-        <ul>${group.map(m => {
+        <ul class="divided-list">${group.map(m => {
           const run = journal.campaign?.[m.key];
           return `<li><a class="mission-line" href="${href(m)}">
           <span><strong ${shared(m.key)}>${e(m.topic.title)}</strong><small>${run ? visibleAct(modernRunFor(journal, m.key)) + " de 3 atos concluídos" : "Começa pelo caderno"}</small></span>
@@ -57,7 +57,7 @@ export function missionBoard(all, journal, featured, subjects, profile) {
         }).join("")}</ul></details>`;
       }).join("")}
       ${unavailable.length ? `<details class="mission-group unavailable"><summary>Matérias sem missão <small>${unavailable.length}</small></summary>
-        <ul>${unavailable.map(subject => `<li><a class="mission-line" href="#estudar/${e(subject.id)}"><strong class="subject-title">${subjectIcon(subject.id)}${e(subject.name)}</strong>
+        <ul class="divided-list">${unavailable.map(subject => `<li><a class="mission-line" href="#estudar/${e(subject.id)}"><strong class="subject-title">${subjectIcon(subject.id)}${e(subject.name)}</strong>
           <span class="mission-state" data-state="locked">${subject.topics.length ? "Materiais disponíveis" : "Bloqueada · sem material"}</span></a></li>`).join("")}</ul>
       </details>` : ""}
     </div>
@@ -309,7 +309,7 @@ export function kitchen(all, journal, meal) {
         }).join("")}</ul>` : complete ? "" : link("#missoes", "Ver missões")}
       </section>
     </div>
-    <div class="kitchen-collection">
+    <div class="kitchen-collection card">
       <details class="kitchen-fold"><summary>Pratos servidos</summary>
         ${bag.fed ? `<ul>${bag.won.filter(m => runFor(journal,m.key).fed).map(m =>
           `<li>${e(reward(m.rewardIndex).dish[1])} · ${e(m.topic.title)}</li>`).join("")}</ul>` :

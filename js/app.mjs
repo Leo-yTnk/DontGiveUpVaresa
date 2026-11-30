@@ -1,9 +1,9 @@
-import { cancelMotion, captureMotion, playDisclosure, playMotion, playServing } from "./motion.mjs?v=5.4.0";
-import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.4.0";
+import { cancelMotion, captureMotion, playDisclosure, playMotion, playServing } from "./motion.mjs?v=5.4.1";
+import { journey, nextMission, progressPage } from "./journal-view.mjs?v=5.4.1";
 import { missions, inventory, applyMove, modernRunFor, validateCampaign, campaignQuestion, questionStage, score } from "./campaign.mjs?v=5.3.2";
-import { missionBoard, missionPage, kitchen, readMissionAnswer } from "./campaign-view.mjs?v=5.4.0";
+import { missionBoard, missionPage, kitchen, readMissionAnswer } from "./campaign-view.mjs?v=5.4.1";
 import { gradeExercise } from "./mission-practice.mjs?v=5.3.0";
-import { bookHref, bookView, isLastBookSlide, renderBookContent } from "./book.mjs?v=5.4.0";
+import { bookHref, bookView, isLastBookSlide, renderBookContent } from "./book.mjs?v=5.4.1";
 import { safeText as e, uid } from "./core.mjs";
 import { read, writeStudy } from "./store.mjs";
 import { validate } from "./validate.mjs";
@@ -144,13 +144,14 @@ function sourcesFor(subject) {
   const documents = materials[subject.id] ?? [];
   const references = subject.guide?.references ?? [];
   if (!subject.guide && !documents.length && !subject.official?.materials) return "";
-  return `<details class="fold"><summary>Materiais e fontes</summary>
+  const resources = [...documents.map(([title, path]) => [title, "./assets/materiais/" + path]), ...references];
+  return `<details class="card domain-sources"><summary>Materiais e fontes</summary>
+    <div class="domain-source-content">
     ${subject.guide ? `<p>${e(subject.guide.source)}</p>` : ""}
-    ${documents.length ? `<ul class="resource-list">${documents.map(([title, path]) =>
-      `<li><a href="./assets/materiais/${path}" target="_blank" rel="noopener">${e(title)}</a></li>`).join("")}</ul>` : ""}
-    ${references.length ? `<ul class="resource-list">${references.map(([title, href]) =>
+    ${resources.length ? `<ul class="resource-list divided-list">${resources.map(([title, href]) =>
       `<li><a href="${e(href)}" target="_blank" rel="noopener">${e(title)}</a></li>`).join("")}</ul>` : ""}
     ${subject.official?.materials ? `<p class="private-copy">${e(subject.official.materials)}</p>` : ""}
+    </div>
   </details>`;
 }
 
@@ -172,24 +173,48 @@ function subjectView(subject) {
   const first = planned?.topic ?? subject.topics.find((topic) => !done.has(topic.key)) ?? subject.topics[0];
   const reviewCount = reviewItems(journal, subject, profile).length;
   const canSimulate = subject.topics.some((topic) => topic.questions.some(isObjective));
-  return back("#estudar", "Domínios") + `<div class="study-column lesson-panel">
-    <header class="chapter-heading"><h1 class="subject-title"${share("subject-" + subject.id)}>${subjectIcon(subject.id)}${e(subject.name)}</h1>
-      ${subject.exam ? `<p class="muted">Prova em ${shortDate(subject.exam.date)} · ${timeLabel(subject.exam)}</p>` : ""}
+  const start = first ? action(unfinished ? sessionUrl(unfinished) :
+    campaign.some(m => m.key === first.key) ? "#missoes/" + first.key : topicUrl(subject.id, first.key, planned?.recall),
+    unfinished ? "Retomar missão" : planned?.recall ? "Iniciar revisão" :
+    done.size === subject.topics.length ? "Rever conteúdo" : "Iniciar missão") : "";
+  const sources = sourcesFor(subject);
+  const practice = canSimulate || reviewCount ? `<section class="card domain-section"><h2>Prática</h2>
+    <ul class="divided-list">
+      ${reviewCount ? `<li><a href="${topicUrl(subject.id, "revisao-" + subject.id)}" class="journal-row">
+        <span>Rever erros</span><small>${reviewCount}</small></a></li>` : ""}
+      ${canSimulate ? `<li><a href="${topicUrl(subject.id, "simulado-" + subject.id)}" class="journal-row">
+        <span>Fazer simulado</span><small>${examQuestions(subject).length} questões</small></a></li>` : ""}
+    </ul></section>` : "";
+  return `<div class="domain-page">
+    ${back("#estudar", "Domínios")}
+    <header class="card card--stitched domain-header">
+      <div class="domain-heading">
+        <span class="subject-mark">${subjectIcon(subject.id)}</span>
+        <div><h1${share("subject-" + subject.id)}>${e(subject.name)}</h1>
+          ${subject.exam ? `<p class="domain-exam">${bootstrapIcon("calendar3")}
+            <span>Prova em <time datetime="${e(subject.exam.date)}">${shortDate(subject.exam.date)}</time> · ${timeLabel(subject.exam)}</span></p>` : ""}
+        </div>
+      </div>
+      ${start}
     </header>
-    ${subject.guide ? `<p>${e(subject.guide.preparation)}</p>` : ""}
-    ${first ? action(unfinished ? sessionUrl(unfinished) : campaign.some(m => m.key === first.key) ? "#missoes/" + first.key : topicUrl(subject.id, first.key, planned?.recall),
-      unfinished ? "Retomar missão" : planned?.recall ? "Iniciar revisão" : done.size === subject.topics.length ? "Rever conteúdo" : "Iniciar missão") :
-      "<p>Os materiais desta matéria ainda não estão disponíveis.</p>"}
-    <p class="muted">${e(preparation(journal, subject, profile))}</p>
-    ${subject.topics.length ? `<section class="chapter-list"><h2>Tópicos da prova</h2>
-      ${subject.topics.map((topic) => `<a class="journal-row chapter-row" href="${bookHref(subject, topic)}">
-        <span><strong${share("topic-" + topic.key)}>${e(topic.title)}</strong><small>${topicStatus(topic, done.has(topic.key))}</small></span>
-        <span>Ler no livro</span></a>`).join("")}</section>` : ""}
-    ${canSimulate || reviewCount ? `<section class="chapter-list"><h2>Prática</h2>
-      ${reviewCount ? `<a href="${topicUrl(subject.id, "revisao-" + subject.id)}" class="journal-row">Rever erros <span>${reviewCount}</span></a>` : ""}
-      ${canSimulate ? `<a href="${topicUrl(subject.id, "simulado-" + subject.id)}" class="journal-row">Fazer simulado <span>${examQuestions(subject).length} questões</span></a>` : ""}
-    </section>` : ""}
-    ${sourcesFor(subject)}
+    <div class="domain-layout">
+      <section class="card domain-section domain-topics">
+        <h2>${subject.exam ? "Tópicos da prova" : "Tópicos de estudo"}</h2>
+        ${subject.guide ? `<p class="domain-guide">${e(subject.guide.preparation)}</p>` : ""}
+        ${subject.topics.length ? `<ul class="divided-list">${subject.topics.map((topic) =>
+          `<li><a class="journal-row chapter-row" href="${bookHref(subject, topic)}">
+            <span><strong${share("topic-" + topic.key)}>${e(topic.title)}</strong><small>${topicStatus(topic, done.has(topic.key))}</small></span>
+            <span class="chapter-action">${bootstrapIcon("book")} <span>Ler no livro</span></span>
+          </a></li>`).join("")}</ul>` : "<p>Os materiais desta matéria ainda não estão disponíveis.</p>"}
+      </section>
+      <div class="domain-sidebar">
+        <section class="card domain-section domain-preparation">
+          <h2>Preparação</h2><p>${e(preparation(journal, subject, profile))}</p>
+        </section>
+        ${practice}
+        ${sources}
+      </div>
+    </div>
   </div>`;
 }
 
@@ -601,13 +626,12 @@ async function campaignMove(key, action, value = "", assisted = false) {
   finally { moving = false; }
 }
 
-let activatedDetails;
 view.addEventListener("click", (event) => {
-  const summary = event.target.closest("summary");
-  if (summary?.parentElement.matches(".exercise-question .lesson-consult")) {
-    const consult = summary.parentElement;
-    if (!consult.open) consult.closest("#act-answer").dataset.assisted = "true";
-  } else if (summary?.parentElement.matches("details")) activatedDetails = summary.parentElement;
+  const details = event.target.closest("summary")?.parentElement;
+  if (!event.defaultPrevented && details?.matches("details:not(.exercise-question .lesson-consult)")) {
+    event.preventDefault();
+    playDisclosure(details);
+  }
   const move = event.target.closest("[data-move]");
   if (move) { campaignMove(move.dataset.mission, move.dataset.move); return; }
   const button = event.target.closest("[data-a]");
@@ -664,10 +688,6 @@ view.addEventListener("keydown", (event) => {
 });
 
 view.addEventListener("toggle", (event) => {
-  if (event.target === activatedDetails) {
-    activatedDetails = undefined;
-    playDisclosure(event.target);
-  }
   if (event.target.open && event.target.matches(".lesson-consult")) {
     const form = event.target.closest("#act-answer");
     if (form) form.dataset.assisted = "true";

@@ -6,6 +6,7 @@ const entrances = [
   ".journey-copy", ".journey-art", ".journey-plan-heading", ".today-card", ".journey-overview > section",
   ".page-heading", ".mission-group", ".study-entry", ".chapter-row", ".chapter-heading",
   ".schedule-next", ".progress-overview > section", ".book-chapter",
+  ".domain-section", ".domain-sidebar > *",
   ".book-slide", ".act-cover", ".act-paper", ".exercise-feedback", ".answer-feedback",
   ".kitchen-title", ".kitchen-scene", ".kitchen-menu",
 ].join(",");
@@ -137,13 +138,24 @@ export function playSlide(content, direction) {
 }
 
 export function playDisclosure(details) {
-  if (!details.open || reducedMotion?.matches) {
+  if (details.open) {
     cancelMotion(details);
+    details.removeAttribute("data-expanding");
+    details.open = false;
     return;
   }
+  const collapsed = details.getBoundingClientRect().height;
+  details.open = true;
+  if (reducedMotion?.matches || !details.animate) return;
+  const expanded = details.getBoundingClientRect().height;
+  if (expanded <= collapsed) return;
   const { duration, easing } = timing();
-  [...details.children].filter(node => node.localName !== "summary").slice(0, 4).forEach((node, index) => {
-    reveal(node, "disclosure", "0 -5px", { duration: duration("enter"), delay: index * duration("stagger"), easing });
+  details.setAttribute("data-expanding", "");
+  const animation = play(details, "disclosure", [
+    { height: collapsed + "px" }, { height: expanded + "px" },
+  ], { duration: duration("expand"), easing });
+  animation?.finished.catch(() => {}).finally(() => {
+    if (!channels.get(details)?.has("disclosure")) details.removeAttribute("data-expanding");
   });
 }
 
