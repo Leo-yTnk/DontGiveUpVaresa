@@ -64,7 +64,8 @@
   --shadow-surface: 0 1px 2px #46253a0c, 0 6px 20px #46253a0a;
   --shadow-raised: 0 3px 6px #46253a14, 0 14px 32px #46253a16;
   --card-pad: clamp(var(--space-4), 3.5vw, var(--space-8));
-  --stitch-offset: 5px;
+  --stitch-offset: 8px;
+  --stitch-padding: var(--space-1);
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;

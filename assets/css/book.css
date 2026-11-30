@@ -137,6 +137,7 @@ main:has(.field-book) > #view > .back-link { display: flex; padding-inline: var(
   background-color: var(--book-section-bg, var(--book-paper));
 }
 .book-section:is(.book-section--example, .book-section--common-error) {
+  padding: calc(clamp(.75rem, 2.4cqi, 1.125rem) + var(--stitch-padding));
   outline: var(--stitch-width) dashed var(--stitch-color);
   outline-offset: calc(-1 * var(--stitch-offset));
 }

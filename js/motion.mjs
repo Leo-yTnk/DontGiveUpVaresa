@@ -138,24 +138,34 @@ export function playSlide(content, direction) {
 }
 
 export function playDisclosure(details) {
-  if (details.open) {
-    cancelMotion(details);
-    details.removeAttribute("data-expanding");
-    details.open = false;
+  const direction = details.dataset.disclosureMotion;
+  const opening = direction === "closing" || !details.open;
+  const start = details.getBoundingClientRect().height;
+  cancelMotion(details);
+  if (reducedMotion?.matches || !details.animate) {
+    details.open = opening;
+    delete details.dataset.disclosureMotion;
     return;
   }
-  const collapsed = details.getBoundingClientRect().height;
-  details.open = true;
-  if (reducedMotion?.matches || !details.animate) return;
-  const expanded = details.getBoundingClientRect().height;
-  if (expanded <= collapsed) return;
+
+  details.dataset.disclosureMotion = opening ? "opening" : "closing";
+  if (opening) details.open = true;
+  let end = details.getBoundingClientRect().height;
+  if (!opening) {
+    const summary = details.querySelector(":scope > summary");
+    const style = getComputedStyle(details);
+    end = summary.getBoundingClientRect().height +
+      parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
+      parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+  }
   const { duration, easing } = timing();
-  details.setAttribute("data-expanding", "");
   const animation = play(details, "disclosure", [
-    { height: collapsed + "px" }, { height: expanded + "px" },
+    { height: start + "px" }, { height: end + "px" },
   ], { duration: duration("expand"), easing });
-  animation?.finished.catch(() => {}).finally(() => {
-    if (!channels.get(details)?.has("disclosure")) details.removeAttribute("data-expanding");
+  animation.finished.catch(() => {}).finally(() => {
+    if (channels.get(details)?.has("disclosure") || !details.dataset.disclosureMotion) return;
+    details.open = opening;
+    delete details.dataset.disclosureMotion;
   });
 }
 

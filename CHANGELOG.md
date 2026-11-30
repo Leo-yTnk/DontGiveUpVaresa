@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.4.2 · Fechamento e leitura
+
+- Anima a altura das listas ao fechar e permite inverter o movimento durante a transição.
+- Aumenta a distância da costura à borda e o padding dos cards costurados.
+- Aplica a tipografia de corpo aos temas da Jornada.
+
 ## 5.4.1 · Domínios e listas
 
 - Suaviza costuras, fundos e hovers e uniformiza os separadores das listas.

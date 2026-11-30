@@ -29,7 +29,7 @@
   rotate: 45deg;
   margin-inline: var(--space-1);
 }
-.mission-group[open] > summary::after { rotate: 225deg; }
+.mission-group[open]:not([data-disclosure-motion="closing"]) > summary::after { rotate: 225deg; }
 .mission-group small { display: block; font-weight: 400; }
 .mission-group .group-count, .mission-group.unavailable summary small { margin-inline-start: auto; white-space: nowrap; }
 .subject-mark {
@@ -271,7 +271,7 @@
 .kitchen-menu {
   display: grid;
   gap: var(--space-4);
-  padding: var(--card-pad);
+  padding: calc(var(--card-pad) + var(--stitch-padding));
   --card-bg: var(--kitchen-paper);
   --card-line: var(--kitchen-line);
   --card-stitch: #e4d0b4;
@@ -296,7 +296,7 @@
 }
 .kitchen-dish::-webkit-details-marker { display: none; }
 .recipe-card[open] > .kitchen-dish { background-color: var(--kitchen-paper-soft); }
-.recipe-card[open] .recipe-toggle { rotate: 45deg; }
+.recipe-card[open]:not([data-disclosure-motion="closing"]) .recipe-toggle { rotate: 45deg; }
 .recipe-toggle { display: grid; place-items: center; font-size: var(--text-entry); color: var(--kitchen-green); }
 @media (hover: hover) {
   .kitchen-menu .recipe-card > .kitchen-dish:hover { background-color: #fbf1e3; color: var(--kitchen-ink); }
@@ -323,7 +323,7 @@
   .kitchen-stage .dining-portrait { width: clamp(29rem, 108%, 45rem); }
 }
 @media (max-width: 380px) {
-  .kitchen-menu { padding: var(--space-3); }
+  .kitchen-menu { padding: calc(var(--space-3) + var(--stitch-padding)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .kitchen-scene--served .dining-portrait { animation: kitchen-cheer var(--motion-reward) var(--motion-ease); }

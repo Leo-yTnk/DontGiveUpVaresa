@@ -88,7 +88,7 @@ progress::-webkit-progress-value { background: var(--progress-fill, var(--accent
 progress::-moz-progress-bar { background: var(--progress-fill, var(--accent)); border-radius: inherit; }
 summary { min-height: var(--control-height); padding-block: var(--space-3); cursor: pointer; font-weight: 650; }
 .fold { border-block-start: 1px solid var(--line); margin-block: var(--space-3); }
-.fold[open] { padding-block-end: var(--space-3); }
+.fold[open]:not([data-disclosure-motion="closing"]) { padding-block-end: var(--space-3); }
 .fold > p + p { margin-block-start: var(--space-3); }
 .row {
   display: flex;
@@ -99,8 +99,8 @@ summary { min-height: var(--control-height); padding-block: var(--space-3); curs
   border-block-end: 1px solid var(--line);
 }
 .row small { display: block; }
-:where(details[data-expanding]) { overflow: hidden; }
-details[data-expanding] > summary:focus-visible { outline-offset: -2px; }
+:where(details[data-disclosure-motion]) { overflow: hidden; }
+details[data-disclosure-motion] > summary:focus-visible { outline-offset: -2px; }
 .divided-list { list-style: none; margin: 0; padding: 0; }
 .divided-list > li + li { border-block-start: 1px solid var(--line); }
 .row strong { font-weight: 650; }
