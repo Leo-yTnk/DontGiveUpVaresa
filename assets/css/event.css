@@ -274,7 +274,7 @@
   padding: calc(var(--card-pad) + var(--stitch-padding));
   --card-bg: var(--kitchen-paper);
   --card-line: var(--kitchen-line);
-  --card-stitch: #e4d0b4;
+  --card-stitch: #ebdeca;
 }
 .kitchen-menu > .button { justify-self: start; }
 .kitchen-menu-heading { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
